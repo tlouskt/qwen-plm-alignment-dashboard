@@ -1,15 +1,16 @@
 {
-  "scope": "preliminary 58 completed families; remaining 38 not included",
-  "source": "verified terminal 20261114 family_summary.csv and saved checkpoint alignment tables",
-  "dashboard_sha256": "b13a56a983c772dfa12aba761dfe0ecdd1c6694d749fe14c9f2b3c485f6611a1",
+  "scope": "96 verified sequence-scoring families; 95 alignment-valid families",
+  "source": "Verified combined96 family_summary.csv and archived original-order Qwen3 alignment",
+  "dashboard_sha256": "b7ae7f2204346d5b9e09845643e226257bc0431233783cd8f365f28ee16c63df",
   "historical_snapshot": "historical-20261110.html",
   "note": "Website copy adds navigation; provenance.json describes historical November 10 snapshot, not current dashboard.",
   "name_likelihood_scope": "Verified 58-family Qwen3 recovery report, matched to the PPPL plan by family, protein ID and sequence hash",
   "analysis": "Sequence pseudoperplexity versus mKNN; mKNN across Qwen3 sizes; matched ESM-2 per-sequence comparisons. The archived name scores are preserved.",
   "source_hashes": {
-    "sequenceTableSha256": "74b91c14d23a1151bfc75d757c19dd2c320f569b3b2e7bf676b6c9bc36021eee",
+    "sequenceTableSha256": "137c11dd19aedf80966a58ed3225d590110bb79230056d3ca42db895a1c67300",
     "nameTableSha256": "9bb5ebe0c2f098afccbcbb7e3ee17f20d975e32bce0bf53d58258f76cd239c3b",
-    "matchedMemberships": 118784
+    "matchedMemberships": 118784,
+    "matchedSequenceAlignmentMemberships": 152083
   },
   "display": "Raw linear axes by default. Sequence pseudoperplexity comparisons retain the optional log ratio. Protein-name perplexity panels are omitted from the current dashboard.",
   "prott5_display": {
@@ -19,5 +20,11 @@
     "alignment_component": "encoder",
     "pseudoperplexity_components": "encoder and decoder",
     "change_scope": "Display labels and explanatory note only; embedded scientific data unchanged."
-  }
+  },
+  "combined_pppl_checks_sha256": "d607ff46942bbbfe6ca10f339e623a27b259387106c9d23c69f05b4973aec0ec",
+  "absolute_memberships": 152936,
+  "alignment_memberships": 152083,
+  "excluded_from_alignment": [
+    "PF28552"
+  ]
 }

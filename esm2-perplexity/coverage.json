@@ -90,6 +90,14 @@
         "prott5": 2.3557640845569123
       },
       {
+        "esm2": 15.455432177868401,
+        "esm3": 15.13426746962385,
+        "n": 798,
+        "name": "Viral coat protein",
+        "pfam": "PF00286",
+        "prott5": 7.9443016493312015
+      },
+      {
         "esm2": 12.661209353486434,
         "esm3": 2.7315663014582725,
         "n": 2048,
@@ -138,12 +146,36 @@
         "prott5": 4.387380388818441
       },
       {
+        "esm2": 19.136184208753235,
+        "esm3": 19.554726379180007,
+        "n": 1847,
+        "name": "Retroviral Vif (Viral infectivity) protein",
+        "pfam": "PF00559",
+        "prott5": 2.359011833093273
+      },
+      {
+        "esm2": 14.811413727093417,
+        "esm3": 15.210349899043278,
+        "n": 709,
+        "name": "Influenza non-structural protein (NS2)",
+        "pfam": "PF00601",
+        "prott5": 14.759400121807358
+      },
+      {
         "esm2": 14.953164962184259,
         "esm3": 14.58909284394147,
         "n": 2048,
         "name": "Major surface antigen from hepadnavirus",
         "pfam": "PF00695",
         "prott5": 1.4052586758280725
+      },
+      {
+        "esm2": 9.300801723418493,
+        "esm3": 8.951697887457131,
+        "n": 1802,
+        "name": "Calpain inhibitor",
+        "pfam": "PF00748",
+        "prott5": 5.7642533626460155
       },
       {
         "esm2": 11.828022138661208,
@@ -160,6 +192,14 @@
         "name": "Arterivirus GL envelope glycoprotein",
         "pfam": "PF00951",
         "prott5": 5.780346508482577
+      },
+      {
+        "esm2": 16.88663188503506,
+        "esm3": 16.535780273727116,
+        "n": 347,
+        "name": "Bunyavirus nucleocapsid (N) protein",
+        "pfam": "PF00952",
+        "prott5": 16.709130927749467
       },
       {
         "esm2": 12.016742028257553,
@@ -184,6 +224,38 @@
         "name": "Protein prenyltransferase alpha subunit repeat",
         "pfam": "PF01239",
         "prott5": 4.495596086129311
+      },
+      {
+        "esm2": 14.889198930492478,
+        "esm3": 8.253921203746918,
+        "n": 567,
+        "name": "Ribosomal protein S21e",
+        "pfam": "PF01249",
+        "prott5": 4.134377725970544
+      },
+      {
+        "esm2": 12.589582114022061,
+        "esm3": 5.19630676655616,
+        "n": 1537,
+        "name": "3-dehydroquinate synthase II N-terminal domain",
+        "pfam": "PF01959",
+        "prott5": 4.154540111948631
+      },
+      {
+        "esm2": 9.623678170532648,
+        "esm3": 6.329384610375998,
+        "n": 945,
+        "name": "Glycosyl hydrolase family 48",
+        "pfam": "PF02011",
+        "prott5": 2.920608148683372
+      },
+      {
+        "esm2": 8.855276865311787,
+        "esm3": 4.179019181760251,
+        "n": 1755,
+        "name": "Streptomyces extracellular neutral proteinase (M7) family",
+        "pfam": "PF02031",
+        "prott5": 3.3280054385643787
       },
       {
         "esm2": 16.334785702248936,
@@ -250,6 +322,14 @@
         "prott5": 2.7685425384245117
       },
       {
+        "esm2": 12.491148082892186,
+        "esm3": 9.978376649615598,
+        "n": 868,
+        "name": "RNA replicase, beta-chain",
+        "pfam": "PF03431",
+        "prott5": 6.826030434023777
+      },
+      {
         "esm2": 15.246890645217317,
         "esm3": 5.886069196444704,
         "n": 2048,
@@ -280,6 +360,14 @@
         "name": "D-arabinono-1,4-lactone oxidase",
         "pfam": "PF04030",
         "prott5": 3.413286184971318
+      },
+      {
+        "esm2": 10.623797318914376,
+        "esm3": 8.089759138916754,
+        "n": 1064,
+        "name": "Schlafen, AlbA_2",
+        "pfam": "PF04326",
+        "prott5": 4.818269158355416
       },
       {
         "esm2": 12.110020230660101,
@@ -320,6 +408,14 @@
         "name": "La domain",
         "pfam": "PF05383",
         "prott5": 4.101935478656763
+      },
+      {
+        "esm2": 14.141430569372098,
+        "esm3": 13.162718908903257,
+        "n": 1673,
+        "name": "CDK5 regulatory subunit-associated protein 3",
+        "pfam": "PF05600",
+        "prott5": 4.097173480115752
       },
       {
         "esm2": 12.129449395872015,
@@ -370,6 +466,30 @@
         "prott5": 3.811877725559026
       },
       {
+        "esm2": 6.883518160608928,
+        "esm3": 5.758277865614316,
+        "n": 1032,
+        "name": "Leucine Rich Repeat",
+        "pfam": "PF07725",
+        "prott5": 3.7926359885490117
+      },
+      {
+        "esm2": 13.894544309630831,
+        "esm3": 13.748691058241302,
+        "n": 617,
+        "name": "HPC2 and ubinuclein domain",
+        "pfam": "PF08729",
+        "prott5": 5.777729404494428
+      },
+      {
+        "esm2": 15.497688107013586,
+        "esm3": 13.297866966495345,
+        "n": 599,
+        "name": "TM129 PH-like domain",
+        "pfam": "PF10272",
+        "prott5": 5.744648600805791
+      },
+      {
         "esm2": 14.517460059106865,
         "esm3": 2.657473994602611,
         "n": 2048,
@@ -392,6 +512,14 @@
         "name": "N-terminal TM domain of oligopeptide transport permease C",
         "pfam": "PF12911",
         "prott5": 3.589118876831335
+      },
+      {
+        "esm2": 7.62977820316937,
+        "esm3": 5.1451115891729104,
+        "n": 560,
+        "name": "Cytochrome C biogenesis protein transmembrane region",
+        "pfam": "PF13386",
+        "prott5": 4.310398753729052
       },
       {
         "esm2": 8.405819530995055,
@@ -418,6 +546,14 @@
         "prott5": 2.990180372455804
       },
       {
+        "esm2": 7.088496114807401,
+        "esm3": 6.314085802443356,
+        "n": 437,
+        "name": "zinc-finger of a C2HC-type",
+        "pfam": "PF13913",
+        "prott5": 4.230133229937953
+      },
+      {
         "esm2": 12.451005525410665,
         "esm3": 5.921594900808133,
         "n": 2048,
@@ -434,12 +570,116 @@
         "prott5": 4.569138266388819
       },
       {
+        "esm2": 15.490387350876828,
+        "esm3": 14.202614087301386,
+        "n": 425,
+        "name": "Hermansky-Pudlak syndrome 3 protein, N-terminal",
+        "pfam": "PF14761",
+        "prott5": 7.019080242053244
+      },
+      {
+        "esm2": 17.31117631188725,
+        "esm3": 16.353134487572618,
+        "n": 373,
+        "name": "Telomere-associated protein TERB2",
+        "pfam": "PF15101",
+        "prott5": 8.579750334744928
+      },
+      {
+        "esm2": 13.426242572881897,
+        "esm3": 13.18342658423805,
+        "n": 1764,
+        "name": "Golgi-localised syntaxin-1-binding clamp",
+        "pfam": "PF15290",
+        "prott5": 5.162893893646036
+      },
+      {
+        "esm2": 13.120845510519752,
+        "esm3": 13.141885041303551,
+        "n": 353,
+        "name": "Nineteen complex-related protein 2",
+        "pfam": "PF15458",
+        "prott5": 6.639346316993918
+      },
+      {
+        "esm2": 13.53766518436262,
+        "esm3": 12.223736846718584,
+        "n": 398,
+        "name": "Hermansky-Pudlak syndrome 6 protein N-terminal domain",
+        "pfam": "PF15702",
+        "prott5": 11.621358425257267
+      },
+      {
+        "esm2": 7.72180856572968,
+        "esm3": 5.9710545282258565,
+        "n": 673,
+        "name": "GAF and HTH_10 associated domain",
+        "pfam": "PF15915",
+        "prott5": 4.899943296550311
+      },
+      {
+        "esm2": 7.279853572106642,
+        "esm3": 4.475582071087581,
+        "n": 658,
+        "name": "tRNA-binding domain",
+        "pfam": "PF17176",
+        "prott5": 3.5851164100233643
+      },
+      {
+        "esm2": 16.741743472515328,
+        "esm3": 16.76403749885678,
+        "n": 376,
+        "name": "Centrosomal C10orf90",
+        "pfam": "PF17730",
+        "prott5": 14.463652313525063
+      },
+      {
+        "esm2": 11.412362768012638,
+        "esm3": 6.377785829351042,
+        "n": 426,
+        "name": "N-acetylglucosamine binding protein domain 2",
+        "pfam": "PF18416",
+        "prott5": 4.340458882256886
+      },
+      {
+        "esm2": 9.240079283085464,
+        "esm3": 5.911209676273428,
+        "n": 730,
+        "name": "DNA-binding protein BldD-like, C-terminal domain",
+        "pfam": "PF21179",
+        "prott5": 2.311989940210166
+      },
+      {
+        "esm2": 16.23724070646048,
+        "esm3": 13.022614819978362,
+        "n": 1357,
+        "name": "Wntless, GOLD domain",
+        "pfam": "PF21883",
+        "prott5": 2.8404136169820777
+      },
+      {
+        "esm2": 16.424026704509668,
+        "esm3": 6.176278993793,
+        "n": 723,
+        "name": "B12-dependent ribonucleotide reductase, insertion domain",
+        "pfam": "PF21995",
+        "prott5": 4.188337047782265
+      },
+      {
         "esm2": 6.822033493544076,
         "esm3": 3.9477788029851677,
         "n": 2048,
         "name": "Sigma2 domain of PhyR",
         "pfam": "PF22029",
         "prott5": 3.569109512848587
+      },
+      {
+        "esm2": 13.242069607940394,
+        "esm3": 5.340842037149497,
+        "n": 1931,
+        "name": "Nitric oxide reductase subunit B, cytochrome c-like domain",
+        "pfam": "PF22085",
+        "prott5": 3.4017311289802667
       },
       {
         "esm2": 6.361398150697224,
@@ -450,6 +690,14 @@
         "prott5": 2.841529669690606
       },
       {
+        "esm2": 14.137418889060086,
+        "esm3": 11.571569413527692,
+        "n": 610,
+        "name": "Alpha-glucan water dikinase 1 Ig-like N-terminal domain",
+        "pfam": "PF23166",
+        "prott5": 6.633744111229883
+      },
+      {
         "esm2": 8.094939595169302,
         "esm3": 6.96055946549146,
         "n": 2048,
@@ -458,16 +706,602 @@
         "prott5": 3.4131972732910305
       },
       {
+        "esm2": 10.790895081398983,
+        "esm3": 8.061277705195472,
+        "n": 625,
+        "name": "Glucosamine inositolphosphorylceramide transferase 1, N-terminal",
+        "pfam": "PF24793",
+        "prott5": 5.357208402298367
+      },
+      {
+        "esm2": 9.524591011036554,
+        "esm3": 7.530219644454434,
+        "n": 1181,
+        "name": "Ceramide kinase PH domain",
+        "pfam": "PF25382",
+        "prott5": 3.397097039563215
+      },
+      {
+        "esm2": 11.551906514835563,
+        "esm3": 7.662368203873429,
+        "n": 1225,
+        "name": "Mechanosensitive ion channel, transmembrane helix 1",
+        "pfam": "PF25392",
+        "prott5": 4.768545775318727
+      },
+      {
         "esm2": 11.465996479120601,
         "esm3": 7.331354737231312,
         "n": 2048,
         "name": "Ephrin cysteine rich domain",
         "pfam": "PF25599",
         "prott5": 2.464612374824609
+      },
+      {
+        "esm2": 11.671770130609504,
+        "esm3": 11.535988153714197,
+        "n": 1147,
+        "name": "Cilium assembly protein DZIP1 domain",
+        "pfam": "PF25977",
+        "prott5": 4.4083970387650995
+      },
+      {
+        "esm2": 13.248645843207148,
+        "esm3": 6.690010200206384,
+        "n": 694,
+        "name": "IBH1-like, N-terminal domain",
+        "pfam": "PF26576",
+        "prott5": 5.302430949545089
+      },
+      {
+        "esm2": 15.30368797638893,
+        "esm3": 15.289514031291576,
+        "n": 473,
+        "name": "NNF2 middle helical domain",
+        "pfam": "PF28337",
+        "prott5": 8.470049488638844
+      },
+      {
+        "esm2": 11.86559160356207,
+        "esm3": 11.790818393899979,
+        "n": 853,
+        "name": "OTUD7A/B, UBA domain",
+        "pfam": "PF28552",
+        "prott5": 1.9380167776726207
       }
     ],
-    "t30_150M": [],
-    "t33_650M": [],
+    "t30_150M": [
+      {
+        "esm2": 7.369437061234359,
+        "esm3": 7.67641324474936,
+        "n": 2048,
+        "name": "GPCR",
+        "pfam": "PF00001",
+        "prott5": 4.044103827711844
+      },
+      {
+        "esm2": 6.400397461384894,
+        "esm3": 4.517727316188637,
+        "n": 2048,
+        "name": "ATPase family associated with various cellular activities (AAA)",
+        "pfam": "PF00004",
+        "prott5": 3.381944226012141
+      },
+      {
+        "esm2": 5.287907631876898,
+        "esm3": 3.644270129961139,
+        "n": 2048,
+        "name": "ABC transporter",
+        "pfam": "PF00005",
+        "prott5": 3.125503655563213
+      },
+      {
+        "esm2": 5.681423769537543,
+        "esm3": 3.2245305753348865,
+        "n": 2048,
+        "name": "Elongation factor Tu GTP binding domain",
+        "pfam": "PF00009",
+        "prott5": 2.435877121977886
+      },
+      {
+        "esm2": 4.818827088374005,
+        "esm3": 3.1133438251339367,
+        "n": 2048,
+        "name": "Hsp70 protein",
+        "pfam": "PF00012",
+        "prott5": 2.434616099260503
+      },
+      {
+        "esm2": 9.662237977150983,
+        "esm3": 7.705866026210705,
+        "n": 2048,
+        "name": "Homeodomain",
+        "pfam": "PF00046",
+        "prott5": 3.4431821210073292
+      },
+      {
+        "esm2": 16.407641219757238,
+        "esm3": 16.816444218506035,
+        "n": 2048,
+        "name": "Neuraminidase",
+        "pfam": "PF00064",
+        "prott5": 10.57411500486558
+      },
+      {
+        "esm2": 7.076622661517414,
+        "esm3": 6.261419864691708,
+        "n": 2048,
+        "name": "Protein kinase domain",
+        "pfam": "PF00069",
+        "prott5": 4.267314958626733
+      },
+      {
+        "esm2": 5.729519021958308,
+        "esm3": 4.778426085579044,
+        "n": 2048,
+        "name": "Ras family",
+        "pfam": "PF00071",
+        "prott5": 2.960414021707235
+      },
+      {
+        "esm2": 15.215312984831884,
+        "esm3": 3.1075073359820666,
+        "n": 2048,
+        "name": "Ribosomal protein S7p/S5e",
+        "pfam": "PF00177",
+        "prott5": 2.6765616360297555
+      },
+      {
+        "esm2": 5.8252406051455905,
+        "esm3": 2.949173518261832,
+        "n": 2048,
+        "name": "Ribosomal Proteins L2, RNA binding N-terminal domain",
+        "pfam": "PF00181",
+        "prott5": 2.3557640845569123
+      },
+      {
+        "esm2": 15.220856547118865,
+        "esm3": 15.13426746962385,
+        "n": 798,
+        "name": "Viral coat protein",
+        "pfam": "PF00286",
+        "prott5": 7.9443016493312015
+      },
+      {
+        "esm2": 4.5511221755932585,
+        "esm3": 2.7315663014582725,
+        "n": 2048,
+        "name": "Ribosomal protein L6",
+        "pfam": "PF00347",
+        "prott5": 2.6910240829527976
+      },
+      {
+        "esm2": 5.981263887345801,
+        "esm3": 6.290743739268199,
+        "n": 2048,
+        "name": "Transferrin",
+        "pfam": "PF00405",
+        "prott5": 3.725852102473916
+      },
+      {
+        "esm2": 4.138375366164806,
+        "esm3": 3.326601168564641,
+        "n": 2048,
+        "name": "Adenylate kinase",
+        "pfam": "PF00406",
+        "prott5": 2.8662363666197828
+      },
+      {
+        "esm2": 7.336972616285959,
+        "esm3": 7.977509072455506,
+        "n": 2048,
+        "name": "LIM domain",
+        "pfam": "PF00412",
+        "prott5": 2.7161747736220097
+      },
+      {
+        "esm2": 15.329913939390513,
+        "esm3": 16.161337048686274,
+        "n": 2048,
+        "name": "Haemagglutinin",
+        "pfam": "PF00509",
+        "prott5": 2.5151023107397967
+      },
+      {
+        "esm2": 5.9352405373247805,
+        "esm3": 5.246195208892782,
+        "n": 2048,
+        "name": "His Kinase A (phospho-acceptor) domain",
+        "pfam": "PF00512",
+        "prott5": 4.387380388818441
+      },
+      {
+        "esm2": 19.33771892514212,
+        "esm3": 19.554726379180007,
+        "n": 1847,
+        "name": "Retroviral Vif (Viral infectivity) protein",
+        "pfam": "PF00559",
+        "prott5": 2.359011833093273
+      },
+      {
+        "esm2": 14.358451157167687,
+        "esm3": 15.210349899043278,
+        "n": 709,
+        "name": "Influenza non-structural protein (NS2)",
+        "pfam": "PF00601",
+        "prott5": 14.759400121807358
+      },
+      {
+        "esm2": 14.926551615364527,
+        "esm3": 14.58909284394147,
+        "n": 2048,
+        "name": "Major surface antigen from hepadnavirus",
+        "pfam": "PF00695",
+        "prott5": 1.4052586758280725
+      },
+      {
+        "esm2": 4.997003225610851,
+        "esm3": 3.017599557682445,
+        "n": 2048,
+        "name": "Dihydroxy-acid/6-phosphogluconate dehydratase N-terminal",
+        "pfam": "PF00920",
+        "prott5": 2.36028266647124
+      },
+      {
+        "esm2": 15.990343154412448,
+        "esm3": 16.151507697920337,
+        "n": 2048,
+        "name": "Arterivirus GL envelope glycoprotein",
+        "pfam": "PF00951",
+        "prott5": 5.780346508482577
+      },
+      {
+        "esm2": 16.60313436788806,
+        "esm3": 16.535780273727116,
+        "n": 347,
+        "name": "Bunyavirus nucleocapsid (N) protein",
+        "pfam": "PF00952",
+        "prott5": 16.709130927749467
+      },
+      {
+        "esm2": 7.536656628257967,
+        "esm3": 4.375165375780479,
+        "n": 2048,
+        "name": "NADH ubiquinone oxidoreductase, 20 Kd subunit",
+        "pfam": "PF01058",
+        "prott5": 3.1490609647935157
+      },
+      {
+        "esm2": 15.2138267745118,
+        "esm3": 13.633120794238573,
+        "n": 2048,
+        "name": "Pre-mRNA-splicing factor BUD31",
+        "pfam": "PF01125",
+        "prott5": 2.286759927785582
+      },
+      {
+        "esm2": 6.754592414000269,
+        "esm3": 6.763252020878086,
+        "n": 2048,
+        "name": "Protein prenyltransferase alpha subunit repeat",
+        "pfam": "PF01239",
+        "prott5": 4.495596086129311
+      },
+      {
+        "esm2": 6.842942725212457,
+        "esm3": 4.179019181760251,
+        "n": 1755,
+        "name": "Streptomyces extracellular neutral proteinase (M7) family",
+        "pfam": "PF02031",
+        "prott5": 3.3280054385643787
+      },
+      {
+        "esm2": 15.62640601598472,
+        "esm3": 10.373828331584653,
+        "n": 2048,
+        "name": "PAZ domain",
+        "pfam": "PF02170",
+        "prott5": 2.8265512228960445
+      },
+      {
+        "esm2": 5.125456887447821,
+        "esm3": 4.005489710694812,
+        "n": 2048,
+        "name": "YceG-like family",
+        "pfam": "PF02618",
+        "prott5": 3.7764138551870463
+      },
+      {
+        "esm2": 6.466123457934721,
+        "esm3": 5.297013701195448,
+        "n": 2048,
+        "name": "Large ribosomal RNA subunit accumulation protein YceD",
+        "pfam": "PF02620",
+        "prott5": 4.684720790759849
+      },
+      {
+        "esm2": 15.98324073680995,
+        "esm3": 15.41151375003258,
+        "n": 2048,
+        "name": "Transcription initiation factor IIA, gamma subunit",
+        "pfam": "PF02751",
+        "prott5": 2.773638335723517
+      },
+      {
+        "esm2": 5.012501709875329,
+        "esm3": 3.581558073718468,
+        "n": 2048,
+        "name": "Acyl-CoA dehydrogenase, N-terminal domain",
+        "pfam": "PF02771",
+        "prott5": 2.881951577928152
+      },
+      {
+        "esm2": 5.968787540946344,
+        "esm3": 4.360438497436292,
+        "n": 2048,
+        "name": "GH3 family N-terminal domain",
+        "pfam": "PF03321",
+        "prott5": 3.2036297837035415
+      },
+      {
+        "esm2": 5.066568439980744,
+        "esm3": 3.339732161798952,
+        "n": 2048,
+        "name": "UDP-3-O-acyl N-acetylglycosamine deacetylase",
+        "pfam": "PF03331",
+        "prott5": 2.956391146443652
+      },
+      {
+        "esm2": 5.502070299414102,
+        "esm3": 5.407116742426807,
+        "n": 2048,
+        "name": "Snf7",
+        "pfam": "PF03357",
+        "prott5": 2.7685425384245117
+      },
+      {
+        "esm2": 8.390790278439374,
+        "esm3": 5.886069196444704,
+        "n": 2048,
+        "name": "Peptidase family M49",
+        "pfam": "PF03571",
+        "prott5": 3.1091407268532354
+      },
+      {
+        "esm2": 10.398956610733423,
+        "esm3": 12.276307201561409,
+        "n": 2048,
+        "name": "Nitrogen Permease regulator of amino acid transport activity 3",
+        "pfam": "PF03666",
+        "prott5": 4.662192705112371
+      },
+      {
+        "esm2": 6.908792963559841,
+        "esm3": 6.309052352275141,
+        "n": 2048,
+        "name": "Autotransporter beta-domain",
+        "pfam": "PF03797",
+        "prott5": 4.736402524692415
+      },
+      {
+        "esm2": 5.493995113151619,
+        "esm3": 4.383698701916531,
+        "n": 2048,
+        "name": "D-arabinono-1,4-lactone oxidase",
+        "pfam": "PF04030",
+        "prott5": 3.413286184971318
+      },
+      {
+        "esm2": 5.45836415007925,
+        "esm3": 4.4888243251777045,
+        "n": 2048,
+        "name": "ApaG domain",
+        "pfam": "PF04379",
+        "prott5": 3.3329798201750114
+      },
+      {
+        "esm2": 5.923177229966471,
+        "esm3": 4.720091730862287,
+        "n": 2048,
+        "name": "Peptidase family M28",
+        "pfam": "PF04389",
+        "prott5": 3.8700801674046756
+      },
+      {
+        "esm2": 8.17834647578742,
+        "esm3": 8.300300531520776,
+        "n": 2048,
+        "name": "Glycosyltransferase 61",
+        "pfam": "PF04577",
+        "prott5": 5.692632847715362
+      },
+      {
+        "esm2": 5.641513575780194,
+        "esm3": 4.426900808704068,
+        "n": 2048,
+        "name": "RNA 3'-terminal phosphate cyclase (RTC), insert domain",
+        "pfam": "PF05189",
+        "prott5": 3.4035658076091964
+      },
+      {
+        "esm2": 7.084686175117792,
+        "esm3": 6.8699959258865,
+        "n": 2048,
+        "name": "Immunoglobulin V-set domain",
+        "pfam": "PF07686",
+        "prott5": 3.828096746077057
+      },
+      {
+        "esm2": 12.487710101240692,
+        "esm3": 13.297866966495345,
+        "n": 599,
+        "name": "TM129 PH-like domain",
+        "pfam": "PF10272",
+        "prott5": 5.744648600805791
+      },
+      {
+        "esm2": 6.6407702406533575,
+        "esm3": 6.314085802443356,
+        "n": 437,
+        "name": "zinc-finger of a C2HC-type",
+        "pfam": "PF13913",
+        "prott5": 4.230133229937953
+      },
+      {
+        "esm2": 13.803760217033469,
+        "esm3": 14.202614087301386,
+        "n": 425,
+        "name": "Hermansky-Pudlak syndrome 3 protein, N-terminal",
+        "pfam": "PF14761",
+        "prott5": 7.019080242053244
+      },
+      {
+        "esm2": 15.200297364334764,
+        "esm3": 16.353134487572618,
+        "n": 373,
+        "name": "Telomere-associated protein TERB2",
+        "pfam": "PF15101",
+        "prott5": 8.579750334744928
+      },
+      {
+        "esm2": 12.202567165263764,
+        "esm3": 13.141885041303551,
+        "n": 353,
+        "name": "Nineteen complex-related protein 2",
+        "pfam": "PF15458",
+        "prott5": 6.639346316993918
+      },
+      {
+        "esm2": 16.674320267152062,
+        "esm3": 16.76403749885678,
+        "n": 376,
+        "name": "Centrosomal C10orf90",
+        "pfam": "PF17730",
+        "prott5": 14.463652313525063
+      },
+      {
+        "esm2": 7.113304582048037,
+        "esm3": 6.377785829351042,
+        "n": 426,
+        "name": "N-acetylglucosamine binding protein domain 2",
+        "pfam": "PF18416",
+        "prott5": 4.340458882256886
+      },
+      {
+        "esm2": 7.632929262125484,
+        "esm3": 5.911209676273428,
+        "n": 730,
+        "name": "DNA-binding protein BldD-like, C-terminal domain",
+        "pfam": "PF21179",
+        "prott5": 2.311989940210166
+      },
+      {
+        "esm2": 6.866906641113639,
+        "esm3": 6.96055946549146,
+        "n": 2048,
+        "name": "Kelch repeats",
+        "pfam": "PF24681",
+        "prott5": 3.4131972732910305
+      },
+      {
+        "esm2": 9.362509085916955,
+        "esm3": 6.690010200206384,
+        "n": 694,
+        "name": "IBH1-like, N-terminal domain",
+        "pfam": "PF26576",
+        "prott5": 5.302430949545089
+      }
+    ],
+    "t33_650M": [
+      {
+        "esm2": 14.200028031157466,
+        "esm3": 15.13426746962385,
+        "n": 798,
+        "name": "Viral coat protein",
+        "pfam": "PF00286",
+        "prott5": 7.9443016493312015
+      },
+      {
+        "esm2": 18.922166742716907,
+        "esm3": 19.554726379180007,
+        "n": 1847,
+        "name": "Retroviral Vif (Viral infectivity) protein",
+        "pfam": "PF00559",
+        "prott5": 2.359011833093273
+      },
+      {
+        "esm2": 15.018741745682881,
+        "esm3": 15.210349899043278,
+        "n": 709,
+        "name": "Influenza non-structural protein (NS2)",
+        "pfam": "PF00601",
+        "prott5": 14.759400121807358
+      },
+      {
+        "esm2": 16.48885982335998,
+        "esm3": 16.535780273727116,
+        "n": 347,
+        "name": "Bunyavirus nucleocapsid (N) protein",
+        "pfam": "PF00952",
+        "prott5": 16.709130927749467
+      },
+      {
+        "esm2": 4.227371000794139,
+        "esm3": 4.179019181760251,
+        "n": 1755,
+        "name": "Streptomyces extracellular neutral proteinase (M7) family",
+        "pfam": "PF02031",
+        "prott5": 3.3280054385643787
+      },
+      {
+        "esm2": 5.389205120909557,
+        "esm3": 13.297866966495345,
+        "n": 599,
+        "name": "TM129 PH-like domain",
+        "pfam": "PF10272",
+        "prott5": 5.744648600805791
+      },
+      {
+        "esm2": 7.972217634256254,
+        "esm3": 16.353134487572618,
+        "n": 373,
+        "name": "Telomere-associated protein TERB2",
+        "pfam": "PF15101",
+        "prott5": 8.579750334744928
+      },
+      {
+        "esm2": 8.950263553027723,
+        "esm3": 13.141885041303551,
+        "n": 353,
+        "name": "Nineteen complex-related protein 2",
+        "pfam": "PF15458",
+        "prott5": 6.639346316993918
+      },
+      {
+        "esm2": 15.149951339327277,
+        "esm3": 16.76403749885678,
+        "n": 376,
+        "name": "Centrosomal C10orf90",
+        "pfam": "PF17730",
+        "prott5": 14.463652313525063
+      },
+      {
+        "esm2": 3.3131841506255633,
+        "esm3": 5.911209676273428,
+        "n": 730,
+        "name": "DNA-binding protein BldD-like, C-terminal domain",
+        "pfam": "PF21179",
+        "prott5": 2.311989940210166
+      },
+      {
+        "esm2": 5.28519810699734,
+        "esm3": 6.690010200206384,
+        "n": 694,
+        "name": "IBH1-like, N-terminal domain",
+        "pfam": "PF26576",
+        "prott5": 5.302430949545089
+      }
+    ],
     "t6_8M": [
       {
         "esm2": 9.999034662175129,
@@ -558,6 +1392,14 @@
         "prott5": 2.3557640845569123
       },
       {
+        "esm2": 15.515171708554798,
+        "esm3": 15.13426746962385,
+        "n": 798,
+        "name": "Viral coat protein",
+        "pfam": "PF00286",
+        "prott5": 7.9443016493312015
+      },
+      {
         "esm2": 13.442006004648674,
         "esm3": 2.7315663014582725,
         "n": 2048,
@@ -606,12 +1448,36 @@
         "prott5": 4.387380388818441
       },
       {
+        "esm2": 19.41336847724829,
+        "esm3": 19.554726379180007,
+        "n": 1847,
+        "name": "Retroviral Vif (Viral infectivity) protein",
+        "pfam": "PF00559",
+        "prott5": 2.359011833093273
+      },
+      {
+        "esm2": 15.09144741511289,
+        "esm3": 15.210349899043278,
+        "n": 709,
+        "name": "Influenza non-structural protein (NS2)",
+        "pfam": "PF00601",
+        "prott5": 14.759400121807358
+      },
+      {
         "esm2": 14.969658665390048,
         "esm3": 14.58909284394147,
         "n": 2048,
         "name": "Major surface antigen from hepadnavirus",
         "pfam": "PF00695",
         "prott5": 1.4052586758280725
+      },
+      {
+        "esm2": 9.979725275112152,
+        "esm3": 8.951697887457131,
+        "n": 1802,
+        "name": "Calpain inhibitor",
+        "pfam": "PF00748",
+        "prott5": 5.7642533626460155
       },
       {
         "esm2": 14.110805162223572,
@@ -628,6 +1494,14 @@
         "name": "Arterivirus GL envelope glycoprotein",
         "pfam": "PF00951",
         "prott5": 5.780346508482577
+      },
+      {
+        "esm2": 16.72517550690106,
+        "esm3": 16.535780273727116,
+        "n": 347,
+        "name": "Bunyavirus nucleocapsid (N) protein",
+        "pfam": "PF00952",
+        "prott5": 16.709130927749467
       },
       {
         "esm2": 15.05735633996533,
@@ -652,6 +1526,38 @@
         "name": "Protein prenyltransferase alpha subunit repeat",
         "pfam": "PF01239",
         "prott5": 4.495596086129311
+      },
+      {
+        "esm2": 15.517723833628487,
+        "esm3": 8.253921203746918,
+        "n": 567,
+        "name": "Ribosomal protein S21e",
+        "pfam": "PF01249",
+        "prott5": 4.134377725970544
+      },
+      {
+        "esm2": 13.545552008216463,
+        "esm3": 5.19630676655616,
+        "n": 1537,
+        "name": "3-dehydroquinate synthase II N-terminal domain",
+        "pfam": "PF01959",
+        "prott5": 4.154540111948631
+      },
+      {
+        "esm2": 11.807404436297702,
+        "esm3": 6.329384610375998,
+        "n": 945,
+        "name": "Glycosyl hydrolase family 48",
+        "pfam": "PF02011",
+        "prott5": 2.920608148683372
+      },
+      {
+        "esm2": 10.026653446249943,
+        "esm3": 4.179019181760251,
+        "n": 1755,
+        "name": "Streptomyces extracellular neutral proteinase (M7) family",
+        "pfam": "PF02031",
+        "prott5": 3.3280054385643787
       },
       {
         "esm2": 16.744287810074898,
@@ -718,6 +1624,14 @@
         "prott5": 2.7685425384245117
       },
       {
+        "esm2": 15.970040072232838,
+        "esm3": 9.978376649615598,
+        "n": 868,
+        "name": "RNA replicase, beta-chain",
+        "pfam": "PF03431",
+        "prott5": 6.826030434023777
+      },
+      {
         "esm2": 15.867531448207377,
         "esm3": 5.886069196444704,
         "n": 2048,
@@ -748,6 +1662,14 @@
         "name": "D-arabinono-1,4-lactone oxidase",
         "pfam": "PF04030",
         "prott5": 3.413286184971318
+      },
+      {
+        "esm2": 14.228271942961102,
+        "esm3": 8.089759138916754,
+        "n": 1064,
+        "name": "Schlafen, AlbA_2",
+        "pfam": "PF04326",
+        "prott5": 4.818269158355416
       },
       {
         "esm2": 14.132814324933399,
@@ -788,6 +1710,14 @@
         "name": "La domain",
         "pfam": "PF05383",
         "prott5": 4.101935478656763
+      },
+      {
+        "esm2": 14.349410459119806,
+        "esm3": 13.162718908903257,
+        "n": 1673,
+        "name": "CDK5 regulatory subunit-associated protein 3",
+        "pfam": "PF05600",
+        "prott5": 4.097173480115752
       },
       {
         "esm2": 12.7395634749362,
@@ -838,6 +1768,30 @@
         "prott5": 3.811877725559026
       },
       {
+        "esm2": 9.93961335934539,
+        "esm3": 5.758277865614316,
+        "n": 1032,
+        "name": "Leucine Rich Repeat",
+        "pfam": "PF07725",
+        "prott5": 3.7926359885490117
+      },
+      {
+        "esm2": 14.205635318789708,
+        "esm3": 13.748691058241302,
+        "n": 617,
+        "name": "HPC2 and ubinuclein domain",
+        "pfam": "PF08729",
+        "prott5": 5.777729404494428
+      },
+      {
+        "esm2": 16.520552093052437,
+        "esm3": 13.297866966495345,
+        "n": 599,
+        "name": "TM129 PH-like domain",
+        "pfam": "PF10272",
+        "prott5": 5.744648600805791
+      },
+      {
         "esm2": 15.116697619618737,
         "esm3": 2.657473994602611,
         "n": 2048,
@@ -860,6 +1814,14 @@
         "name": "N-terminal TM domain of oligopeptide transport permease C",
         "pfam": "PF12911",
         "prott5": 3.589118876831335
+      },
+      {
+        "esm2": 9.712551187707577,
+        "esm3": 5.1451115891729104,
+        "n": 560,
+        "name": "Cytochrome C biogenesis protein transmembrane region",
+        "pfam": "PF13386",
+        "prott5": 4.310398753729052
       },
       {
         "esm2": 15.475840901135388,
@@ -886,6 +1848,14 @@
         "prott5": 2.990180372455804
       },
       {
+        "esm2": 7.707936409469767,
+        "esm3": 6.314085802443356,
+        "n": 437,
+        "name": "zinc-finger of a C2HC-type",
+        "pfam": "PF13913",
+        "prott5": 4.230133229937953
+      },
+      {
         "esm2": 13.099850340381927,
         "esm3": 5.921594900808133,
         "n": 2048,
@@ -902,12 +1872,116 @@
         "prott5": 4.569138266388819
       },
       {
+        "esm2": 16.413020439499647,
+        "esm3": 14.202614087301386,
+        "n": 425,
+        "name": "Hermansky-Pudlak syndrome 3 protein, N-terminal",
+        "pfam": "PF14761",
+        "prott5": 7.019080242053244
+      },
+      {
+        "esm2": 17.472754208140984,
+        "esm3": 16.353134487572618,
+        "n": 373,
+        "name": "Telomere-associated protein TERB2",
+        "pfam": "PF15101",
+        "prott5": 8.579750334744928
+      },
+      {
+        "esm2": 13.685027598807283,
+        "esm3": 13.18342658423805,
+        "n": 1764,
+        "name": "Golgi-localised syntaxin-1-binding clamp",
+        "pfam": "PF15290",
+        "prott5": 5.162893893646036
+      },
+      {
+        "esm2": 13.40145995216818,
+        "esm3": 13.141885041303551,
+        "n": 353,
+        "name": "Nineteen complex-related protein 2",
+        "pfam": "PF15458",
+        "prott5": 6.639346316993918
+      },
+      {
+        "esm2": 13.789347766165507,
+        "esm3": 12.223736846718584,
+        "n": 398,
+        "name": "Hermansky-Pudlak syndrome 6 protein N-terminal domain",
+        "pfam": "PF15702",
+        "prott5": 11.621358425257267
+      },
+      {
+        "esm2": 9.193866156315467,
+        "esm3": 5.9710545282258565,
+        "n": 673,
+        "name": "GAF and HTH_10 associated domain",
+        "pfam": "PF15915",
+        "prott5": 4.899943296550311
+      },
+      {
+        "esm2": 11.778501330015033,
+        "esm3": 4.475582071087581,
+        "n": 658,
+        "name": "tRNA-binding domain",
+        "pfam": "PF17176",
+        "prott5": 3.5851164100233643
+      },
+      {
+        "esm2": 16.894260433701724,
+        "esm3": 16.76403749885678,
+        "n": 376,
+        "name": "Centrosomal C10orf90",
+        "pfam": "PF17730",
+        "prott5": 14.463652313525063
+      },
+      {
+        "esm2": 14.039084091246746,
+        "esm3": 6.377785829351042,
+        "n": 426,
+        "name": "N-acetylglucosamine binding protein domain 2",
+        "pfam": "PF18416",
+        "prott5": 4.340458882256886
+      },
+      {
+        "esm2": 10.521103387581944,
+        "esm3": 5.911209676273428,
+        "n": 730,
+        "name": "DNA-binding protein BldD-like, C-terminal domain",
+        "pfam": "PF21179",
+        "prott5": 2.311989940210166
+      },
+      {
+        "esm2": 16.823721768630545,
+        "esm3": 13.022614819978362,
+        "n": 1357,
+        "name": "Wntless, GOLD domain",
+        "pfam": "PF21883",
+        "prott5": 2.8404136169820777
+      },
+      {
+        "esm2": 16.531987478177573,
+        "esm3": 6.176278993793,
+        "n": 723,
+        "name": "B12-dependent ribonucleotide reductase, insertion domain",
+        "pfam": "PF21995",
+        "prott5": 4.188337047782265
+      },
+      {
         "esm2": 8.322310557474768,
         "esm3": 3.9477788029851677,
         "n": 2048,
         "name": "Sigma2 domain of PhyR",
         "pfam": "PF22029",
         "prott5": 3.569109512848587
+      },
+      {
+        "esm2": 14.008448641311965,
+        "esm3": 5.340842037149497,
+        "n": 1931,
+        "name": "Nitric oxide reductase subunit B, cytochrome c-like domain",
+        "pfam": "PF22085",
+        "prott5": 3.4017311289802667
       },
       {
         "esm2": 12.350058512637132,
@@ -918,6 +1992,14 @@
         "prott5": 2.841529669690606
       },
       {
+        "esm2": 15.390114217630508,
+        "esm3": 11.571569413527692,
+        "n": 610,
+        "name": "Alpha-glucan water dikinase 1 Ig-like N-terminal domain",
+        "pfam": "PF23166",
+        "prott5": 6.633744111229883
+      },
+      {
         "esm2": 10.846359749385668,
         "esm3": 6.96055946549146,
         "n": 2048,
@@ -926,17 +2008,73 @@
         "prott5": 3.4131972732910305
       },
       {
+        "esm2": 13.96598498600597,
+        "esm3": 8.061277705195472,
+        "n": 625,
+        "name": "Glucosamine inositolphosphorylceramide transferase 1, N-terminal",
+        "pfam": "PF24793",
+        "prott5": 5.357208402298367
+      },
+      {
+        "esm2": 15.213548488754746,
+        "esm3": 7.530219644454434,
+        "n": 1181,
+        "name": "Ceramide kinase PH domain",
+        "pfam": "PF25382",
+        "prott5": 3.397097039563215
+      },
+      {
+        "esm2": 11.92417228705012,
+        "esm3": 7.662368203873429,
+        "n": 1225,
+        "name": "Mechanosensitive ion channel, transmembrane helix 1",
+        "pfam": "PF25392",
+        "prott5": 4.768545775318727
+      },
+      {
         "esm2": 13.0854355579339,
         "esm3": 7.331354737231312,
         "n": 2048,
         "name": "Ephrin cysteine rich domain",
         "pfam": "PF25599",
         "prott5": 2.464612374824609
+      },
+      {
+        "esm2": 12.10886761602213,
+        "esm3": 11.535988153714197,
+        "n": 1147,
+        "name": "Cilium assembly protein DZIP1 domain",
+        "pfam": "PF25977",
+        "prott5": 4.4083970387650995
+      },
+      {
+        "esm2": 14.503027582623567,
+        "esm3": 6.690010200206384,
+        "n": 694,
+        "name": "IBH1-like, N-terminal domain",
+        "pfam": "PF26576",
+        "prott5": 5.302430949545089
+      },
+      {
+        "esm2": 15.631026617442581,
+        "esm3": 15.289514031291576,
+        "n": 473,
+        "name": "NNF2 middle helical domain",
+        "pfam": "PF28337",
+        "prott5": 8.470049488638844
+      },
+      {
+        "esm2": 15.783611324659793,
+        "esm3": 11.790818393899979,
+        "n": 853,
+        "name": "OTUD7A/B, UBA domain",
+        "pfam": "PF28552",
+        "prott5": 1.9380167776726207
       }
     ]
   },
-  "complete_pairs_reference": "f537bf0105fc3c02d0c5b7779f7fbbd8e5be919c8507454d56e0aec1a4ddd4fd",
-  "esm3_reference_families": 58,
+  "complete_pairs_reference": "a1a67a18fd3dbe3354f3cf8be8637a456872aafc77ef0c170ba648b2a7a1a9de",
+  "esm3_reference_families": 96,
   "families": {
     "PF00001": {
       "counts": [
@@ -949,7 +2087,7 @@
         [
           2048,
           2048,
-          0,
+          2048,
           0
         ],
         [
@@ -964,7 +2102,7 @@
         33
       ],
       "name": "GPCR",
-      "sha256": "9f601383de54ce7bfe07b21edfc8acb305c03c72b2c5e62df719df225cdd79a8",
+      "sha256": "d4f01ddd7463490fc8e6be89c3b93a06c9e908d0e566a514ce4c29784bca03d3",
       "total": 2048
     },
     "PF00004": {
@@ -978,7 +2116,7 @@
         [
           2048,
           2048,
-          0,
+          2048,
           0
         ],
         [
@@ -993,7 +2131,7 @@
         29
       ],
       "name": "ATPase family associated with various cellular activities (AAA)",
-      "sha256": "c9b6bbde3473f622077e161c284ac646103745f8e6d03ded24f84e8fd8ad7249",
+      "sha256": "ecf10431ee87d3f136242eca36fdbcb64fa7d1a73862f06967be44bf2a438084",
       "total": 2048
     },
     "PF00005": {
@@ -1007,7 +2145,7 @@
         [
           2048,
           2048,
-          0,
+          2048,
           0
         ],
         [
@@ -1022,7 +2160,7 @@
         13
       ],
       "name": "ABC transporter",
-      "sha256": "19999748ce261974b34145576ab7d07378a9171739292e0ab7afc87e63764061",
+      "sha256": "80c559a5047caad73e0f2121a28f58cc5feb188b21a1f2273a1d78ea03041f13",
       "total": 2048
     },
     "PF00009": {
@@ -1036,7 +2174,7 @@
         [
           2048,
           2048,
-          0,
+          2048,
           0
         ],
         [
@@ -1051,7 +2189,7 @@
         10
       ],
       "name": "Elongation factor Tu GTP binding domain",
-      "sha256": "3697eaadce68f24b5c6c9afb7b7c61340b32dd04c4418d8c9ba901027cf91269",
+      "sha256": "2007d416380a9c6edf910591487330c9b031e77ba7422870d1a7155cc928e651",
       "total": 2048
     },
     "PF00012": {
@@ -1065,7 +2203,7 @@
         [
           2048,
           2048,
-          0,
+          2048,
           0
         ],
         [
@@ -1080,7 +2218,7 @@
         10
       ],
       "name": "Hsp70 protein",
-      "sha256": "aa47c3e0b39f4bfb371e2e43ac4f6c7235775b2c019deadc61653d897d3336f3",
+      "sha256": "3b1f9ccd0f821356b6c105d6ae391d826db14f9617303007cb008f2dc730bd09",
       "total": 2048
     },
     "PF00046": {
@@ -1094,7 +2232,7 @@
         [
           2048,
           2048,
-          0,
+          2048,
           0
         ],
         [
@@ -1109,7 +2247,7 @@
         25
       ],
       "name": "Homeodomain",
-      "sha256": "35d6d86dda0f6e630d9bc9874085ef0a949321ec69cee57e9037e1a3d76f2aba",
+      "sha256": "b6a5b847f431a8265f6eb2e2c80398204c77069da5bec0b261967e5297b6bf2b",
       "total": 2048
     },
     "PF00064": {
@@ -1123,7 +2261,7 @@
         [
           2048,
           2048,
-          0,
+          2048,
           0
         ],
         [
@@ -1138,7 +2276,7 @@
         1
       ],
       "name": "Neuraminidase",
-      "sha256": "74fb5552c38107c6f35cb9126120f25d9f74005856338c9f1cf8bf0d419dea1f",
+      "sha256": "df6d12ef5b40c6d9000c866ca8ad81c5f5f31fd6f63adc5c5bacdbbe88b2ddf1",
       "total": 2048
     },
     "PF00069": {
@@ -1152,7 +2290,7 @@
         [
           2048,
           2048,
-          0,
+          2048,
           0
         ],
         [
@@ -1167,7 +2305,7 @@
         62
       ],
       "name": "Protein kinase domain",
-      "sha256": "c9005937b25cc3dd6306e58420546a8453e38b3ece7da31f030ee7dada8381b3",
+      "sha256": "6f9075b192fa3ad800ee6ed36ec1119707c45d4437d1457717c5a20d19e8e1eb",
       "total": 2048
     },
     "PF00071": {
@@ -1181,7 +2319,7 @@
         [
           2048,
           2048,
-          0,
+          2048,
           0
         ],
         [
@@ -1196,7 +2334,7 @@
         57
       ],
       "name": "Ras family",
-      "sha256": "aae1182f8109968993afb994ffb2e34f9f76af630c10c094f52cc233cbd55b62",
+      "sha256": "1819664e8d45574c06df97c0e7087bd1fd2474a4f4fcd43ae0e2c9f4fd1b10bf",
       "total": 2048
     },
     "PF00177": {
@@ -1210,7 +2348,7 @@
         [
           2048,
           2048,
-          0,
+          2048,
           0
         ],
         [
@@ -1225,7 +2363,7 @@
         4
       ],
       "name": "Ribosomal protein S7p/S5e",
-      "sha256": "352805d7b76573844366dbcbd4ef8cfaa4d775fa0b001ebe1fdba306cab2dbf8",
+      "sha256": "f3e0f5950b3d0a87d7628650d40c0ce597f492ab0c288c09ba909f30e4b5b825",
       "total": 2048
     },
     "PF00181": {
@@ -1239,7 +2377,7 @@
         [
           2048,
           2048,
-          0,
+          2048,
           0
         ],
         [
@@ -1254,8 +2392,37 @@
         3
       ],
       "name": "Ribosomal Proteins L2, RNA binding N-terminal domain",
-      "sha256": "652f2c67a3e397831d2ea660a22ab051aaa4c01efaa27790d332f1b11edf707a",
+      "sha256": "fe91e195d44e0e7a560f99ec0d18701e2ea53b68ec52499c78c532975d6b9375",
       "total": 2048
+    },
+    "PF00286": {
+      "counts": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          798,
+          798,
+          798,
+          798
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "date_counts": [
+        6,
+        4
+      ],
+      "name": "Viral coat protein",
+      "sha256": "0645fb3671615bf5649933a4a69c306eb52b1d968e29e964085133a4dc471db4",
+      "total": 798
     },
     "PF00347": {
       "counts": [
@@ -1268,7 +2435,7 @@
         [
           2048,
           2048,
-          0,
+          2048,
           0
         ],
         [
@@ -1283,7 +2450,7 @@
         9
       ],
       "name": "Ribosomal protein L6",
-      "sha256": "10c2fb25119f987fb9f911d790ef7e3b8461f928eeed43ff9c8e14b503364051",
+      "sha256": "735b94324290abcba8d7f538657831c89659d396b830e14a1015acd5ac3af8a5",
       "total": 2048
     },
     "PF00405": {
@@ -1297,7 +2464,7 @@
         [
           2048,
           2048,
-          0,
+          2048,
           0
         ],
         [
@@ -1312,7 +2479,7 @@
         14
       ],
       "name": "Transferrin",
-      "sha256": "8eacef6b35b9a608834303842dcec66c2a4c22a7391848a6e0b2142a1e47ed64",
+      "sha256": "39e72c156039324e8c89a0d48635d1ae7267321cdc43e6b5d14b931b6c08c5b5",
       "total": 2048
     },
     "PF00406": {
@@ -1326,7 +2493,7 @@
         [
           2048,
           2048,
-          0,
+          2048,
           0
         ],
         [
@@ -1341,7 +2508,7 @@
         4
       ],
       "name": "Adenylate kinase",
-      "sha256": "352a409b89ec34018f45470f8cf349b8ce74a6115fc6147333c43fab0ce459b3",
+      "sha256": "012df387d74a99acc3e80535173350afe557db567db3e62ad0051937dbbe9fe1",
       "total": 2048
     },
     "PF00412": {
@@ -1355,7 +2522,7 @@
         [
           2048,
           2048,
-          0,
+          2048,
           0
         ],
         [
@@ -1370,7 +2537,7 @@
         12
       ],
       "name": "LIM domain",
-      "sha256": "96d2f85a8a2088efaf12d508e0bc3018ec10663bbc479c5958e5bf9582471660",
+      "sha256": "64cfc67006d740e3bdae8d614261cbde96d7eae81a04d84fdb2dc40c0a87dcfb",
       "total": 2048
     },
     "PF00509": {
@@ -1384,7 +2551,7 @@
         [
           2048,
           2048,
-          0,
+          2048,
           0
         ],
         [
@@ -1399,7 +2566,7 @@
         2
       ],
       "name": "Haemagglutinin",
-      "sha256": "a2a33e129a73f935a11455fded3793d94532b902357df33fa2743d1fc1c8aec3",
+      "sha256": "db06353f0c688d0340a52a2c01eef252144b576b48b8d32e64dbaaa0727938ee",
       "total": 2048
     },
     "PF00512": {
@@ -1413,7 +2580,7 @@
         [
           2048,
           2048,
-          0,
+          2048,
           0
         ],
         [
@@ -1428,8 +2595,66 @@
         22
       ],
       "name": "His Kinase A (phospho-acceptor) domain",
-      "sha256": "780c1445a8587578eff0c069e6dd0d07a2452b9db231bb27f744ffe1105b9578",
+      "sha256": "640dc2ecf547f1ec0cbed7a3a5c28e243822582e55982599508b56d3a57f6380",
       "total": 2048
+    },
+    "PF00559": {
+      "counts": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1847,
+          1847,
+          1847,
+          1847
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "date_counts": [
+        2,
+        2
+      ],
+      "name": "Retroviral Vif (Viral infectivity) protein",
+      "sha256": "97916002251d70996be5041a293bdfaaf46cb39ab4c825c9940189b66cdba79f",
+      "total": 1847
+    },
+    "PF00601": {
+      "counts": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          709,
+          709,
+          709,
+          709
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "date_counts": [
+        0,
+        0
+      ],
+      "name": "Influenza non-structural protein (NS2)",
+      "sha256": "bf0859bd9146272a9bb29c62c94fe3c81c2e1fa78ef2fc5ddf4715ca4ec333f9",
+      "total": 709
     },
     "PF00695": {
       "counts": [
@@ -1442,7 +2667,7 @@
         [
           2048,
           2048,
-          0,
+          2048,
           0
         ],
         [
@@ -1457,20 +2682,20 @@
         1
       ],
       "name": "Major surface antigen from hepadnavirus",
-      "sha256": "d3dda4bb850f1c6fa0b8036eb97ec5841e3a4ce3067dcf3dc84ea0322695c6b7",
+      "sha256": "685451ae508529982c9321b1497bb20c19cc24d6b842b625c92ff6f47ef2dbdc",
       "total": 2048
     },
-    "PF00920": {
+    "PF00748": {
       "counts": [
         [
-          8,
-          8,
-          8,
-          8
+          0,
+          0,
+          0,
+          0
         ],
         [
-          2048,
-          2048,
+          1802,
+          1802,
           0,
           0
         ],
@@ -1485,8 +2710,37 @@
         2,
         2
       ],
+      "name": "Calpain inhibitor",
+      "sha256": "3d3eed2f86bfb4d55a7930c6c888f76c86029627ee7abe3c435906f1f31fd63c",
+      "total": 1802
+    },
+    "PF00920": {
+      "counts": [
+        [
+          8,
+          8,
+          8,
+          8
+        ],
+        [
+          2048,
+          2048,
+          2048,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "date_counts": [
+        2,
+        2
+      ],
       "name": "Dihydroxy-acid/6-phosphogluconate dehydratase N-terminal",
-      "sha256": "07515db010b314c1f74fab12ddcc81d54d78436c5082f9a3ecafb2ae588dd17f",
+      "sha256": "df9dc5f3f1aecad808cd85fe894b35b63423353b266e8ef4ab1bd8998593b5fe",
       "total": 2048
     },
     "PF00951": {
@@ -1500,7 +2754,7 @@
         [
           2048,
           2048,
-          0,
+          2048,
           0
         ],
         [
@@ -1515,8 +2769,37 @@
         3
       ],
       "name": "Arterivirus GL envelope glycoprotein",
-      "sha256": "4dec140d9b0ffbb068865e448ba237c1d65f001e10240dd74b7c46b950de8f72",
+      "sha256": "69aa7079ccfa8efc78a251c43f436ced1a1eaeeebfb4e8de9997eb170cb8a371",
       "total": 2048
+    },
+    "PF00952": {
+      "counts": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          347,
+          347,
+          347,
+          347
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "date_counts": [
+        4,
+        4
+      ],
+      "name": "Bunyavirus nucleocapsid (N) protein",
+      "sha256": "e6d5140bf470cf3747e3cee22abfd9bc50ab8b23d279bc7b23b8346f0c8b751e",
+      "total": 347
     },
     "PF01058": {
       "counts": [
@@ -1529,7 +2812,7 @@
         [
           2048,
           2048,
-          0,
+          2048,
           0
         ],
         [
@@ -1544,7 +2827,7 @@
         6
       ],
       "name": "NADH ubiquinone oxidoreductase, 20 Kd subunit",
-      "sha256": "b60f629c70740a5e1e9baf27ffa5abb2d69c78073b7667baccca25fb17b12827",
+      "sha256": "c78707de8caccbb8ff14cc71cc3be6fec50f6d05330268d3ccc6e5ea0a9a8ad0",
       "total": 2048
     },
     "PF01125": {
@@ -1558,7 +2841,7 @@
         [
           2048,
           2048,
-          0,
+          2048,
           0
         ],
         [
@@ -1573,7 +2856,7 @@
         6
       ],
       "name": "Pre-mRNA-splicing factor BUD31",
-      "sha256": "376a6214629d87ccea7515e5833a3bdb255276aa8b753e035752e77dd0109dd8",
+      "sha256": "ff063b0469e82337f3856351d27b616d41699826bcb08450b39782acbbefe89a",
       "total": 2048
     },
     "PF01239": {
@@ -1587,7 +2870,7 @@
         [
           2048,
           2048,
-          0,
+          2048,
           0
         ],
         [
@@ -1602,8 +2885,124 @@
         11
       ],
       "name": "Protein prenyltransferase alpha subunit repeat",
-      "sha256": "19fc9b82b2f22f71abe9941e6eaf3fe3c82c76873ca4f05377af6d763c28db97",
+      "sha256": "04cf8f8f4bb0ccc1670b2a8f87511e6924d74102c8b5c36844c7d86344f6a03d",
       "total": 2048
+    },
+    "PF01249": {
+      "counts": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          567,
+          567,
+          566,
+          566
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "date_counts": [
+        10,
+        10
+      ],
+      "name": "Ribosomal protein S21e",
+      "sha256": "82336fbe9f4304b9dd7caae96bed183d996b008f5feceb5499926ad0fa856d40",
+      "total": 567
+    },
+    "PF01959": {
+      "counts": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1537,
+          1537,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "date_counts": [
+        3,
+        3
+      ],
+      "name": "3-dehydroquinate synthase II N-terminal domain",
+      "sha256": "aaf16a2077279715b2e5f3139dd3192a399a1d86ab9c906a42aee7e07e29dc8e",
+      "total": 1537
+    },
+    "PF02011": {
+      "counts": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          945,
+          945,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "date_counts": [
+        1,
+        1
+      ],
+      "name": "Glycosyl hydrolase family 48",
+      "sha256": "6631ee682fc9f06147e6b4f49e935613f07d4e3a2d5f7211c26ef81257979f68",
+      "total": 945
+    },
+    "PF02031": {
+      "counts": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1755,
+          1755,
+          1755,
+          1755
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "date_counts": [
+        4,
+        4
+      ],
+      "name": "Streptomyces extracellular neutral proteinase (M7) family",
+      "sha256": "4b94e89bb21e005e99bbcae12fdce0723355cec88ce61d3f927c8f5d0cf62806",
+      "total": 1755
     },
     "PF02170": {
       "counts": [
@@ -1616,7 +3015,7 @@
         [
           2048,
           2048,
-          0,
+          2048,
           0
         ],
         [
@@ -1631,7 +3030,7 @@
         14
       ],
       "name": "PAZ domain",
-      "sha256": "e2aabbead2072df03d998650aaaf82b9cce7fc1936d2fe9c32628919461a14d7",
+      "sha256": "1b83cd65963e2ccf54ae11fde40261f22b08c7a869d42cb0f16b03287c91c56c",
       "total": 2048
     },
     "PF02618": {
@@ -1645,7 +3044,7 @@
         [
           2048,
           2048,
-          0,
+          2048,
           0
         ],
         [
@@ -1660,7 +3059,7 @@
         14
       ],
       "name": "YceG-like family",
-      "sha256": "0aed34db57a1d4aed861a74ffb71867762ca29161312b6027ae95ca16dd4bfc3",
+      "sha256": "0a3ef24385455ffa666a2196e80526673480cbc9c58f9ec5161e3c411c4b7735",
       "total": 2048
     },
     "PF02620": {
@@ -1674,7 +3073,7 @@
         [
           2048,
           2048,
-          0,
+          2048,
           0
         ],
         [
@@ -1689,7 +3088,7 @@
         6
       ],
       "name": "Large ribosomal RNA subunit accumulation protein YceD",
-      "sha256": "2466968a128bb4a5a0c94cb017976c8da1e667e6302f9449847cdadcb91b4259",
+      "sha256": "1fddec9735a1cbfbaecff01582646cd1fc424fe3099baf9b238cba7caebfc9d9",
       "total": 2048
     },
     "PF02751": {
@@ -1703,7 +3102,7 @@
         [
           2048,
           2048,
-          0,
+          2048,
           0
         ],
         [
@@ -1718,7 +3117,7 @@
         14
       ],
       "name": "Transcription initiation factor IIA, gamma subunit",
-      "sha256": "56f0edcb89e2c07e082be541110cd148a5f8fce1ab87f9eaeb1a02572e49395a",
+      "sha256": "3909ea869be6bd646cb18b9222e8c5f986aedf83547ac6f87c2620bae4655e0b",
       "total": 2048
     },
     "PF02771": {
@@ -1732,7 +3131,7 @@
         [
           2048,
           2048,
-          0,
+          2048,
           0
         ],
         [
@@ -1747,7 +3146,7 @@
         7
       ],
       "name": "Acyl-CoA dehydrogenase, N-terminal domain",
-      "sha256": "44b97336bcf818d67426c753f872bd154efa5dc220f3589ca4a94a1c6a57121c",
+      "sha256": "23760ee0d37f0685567fb15526219501a013a241c5361e9de5e1cfd12662a998",
       "total": 2048
     },
     "PF03321": {
@@ -1761,7 +3160,7 @@
         [
           2048,
           2048,
-          0,
+          2048,
           0
         ],
         [
@@ -1776,7 +3175,7 @@
         8
       ],
       "name": "GH3 family N-terminal domain",
-      "sha256": "9437610e0f20a0cc5fc469445bba046baadebec84ea51c3a54d39df43c91ddc4",
+      "sha256": "3471baf55e101a2286a06dbb0bbe435f36855ad94da0f050f1c32b5c78a46063",
       "total": 2048
     },
     "PF03331": {
@@ -1790,7 +3189,7 @@
         [
           2048,
           2048,
-          0,
+          2048,
           0
         ],
         [
@@ -1805,7 +3204,7 @@
         6
       ],
       "name": "UDP-3-O-acyl N-acetylglycosamine deacetylase",
-      "sha256": "751ff95928f7db63b7cf01f0939dc159e2279a79ba0f8aaab5a82b5c41848cb7",
+      "sha256": "1d557c81d1f32dd9525caad5b015ea024f5209da9f88a552cb95fee4327c1242",
       "total": 2048
     },
     "PF03357": {
@@ -1819,7 +3218,7 @@
         [
           2048,
           2048,
-          0,
+          2048,
           0
         ],
         [
@@ -1834,8 +3233,37 @@
         11
       ],
       "name": "Snf7",
-      "sha256": "eb51d54ed1fed4470fcaddf7724914ebbb922ed082336a5173b7d5a02e88a93e",
+      "sha256": "a09520fbf0e37340d5af96a0e834ff68f39b07d74abf683be35bce62ae9e7249",
       "total": 2048
+    },
+    "PF03431": {
+      "counts": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          868,
+          868,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "date_counts": [
+        2,
+        2
+      ],
+      "name": "RNA replicase, beta-chain",
+      "sha256": "a1616778bb4741dcf454d590b8fdddffbd748476668611028725a1c2f3b5dfc5",
+      "total": 868
     },
     "PF03571": {
       "counts": [
@@ -1848,7 +3276,7 @@
         [
           2048,
           2048,
-          0,
+          2048,
           0
         ],
         [
@@ -1863,7 +3291,7 @@
         12
       ],
       "name": "Peptidase family M49",
-      "sha256": "0add60c2aa4161af7710ee8b1e752f24a2c2c97c4df84beac7c3b0a98668b6c2",
+      "sha256": "b8799e5e69ff7659a13f71a31f3fcd9a8fa20a4b2fe9f2378374442d9486e23a",
       "total": 2048
     },
     "PF03666": {
@@ -1877,7 +3305,7 @@
         [
           2048,
           2048,
-          0,
+          2048,
           0
         ],
         [
@@ -1892,7 +3320,7 @@
         9
       ],
       "name": "Nitrogen Permease regulator of amino acid transport activity 3",
-      "sha256": "1f92a7215b7559ed6e8e498344e18fb9675ea7e1f16e49ea00ad043e64f6928a",
+      "sha256": "f0af39d117a14ca9ce01c8769779853c306d4b4f94e9bc6f6653553bb74d3e12",
       "total": 2048
     },
     "PF03797": {
@@ -1906,7 +3334,7 @@
         [
           2048,
           2048,
-          0,
+          2048,
           0
         ],
         [
@@ -1921,7 +3349,7 @@
         47
       ],
       "name": "Autotransporter beta-domain",
-      "sha256": "e105420287945905cedd425e71e0cc7914f68ee9ccc741e989d371eb6c44cdd6",
+      "sha256": "0d5b6338ad91197838fbb55992e1e8a8f0684bc68b28edaab5444a28e7a5afff",
       "total": 2048
     },
     "PF04030": {
@@ -1935,7 +3363,7 @@
         [
           2048,
           2048,
-          0,
+          2048,
           0
         ],
         [
@@ -1950,8 +3378,37 @@
         11
       ],
       "name": "D-arabinono-1,4-lactone oxidase",
-      "sha256": "7f0b665db0f1a33ab3091c0e907dfa0df2eb42066e665914c4951a7e0aba59c3",
+      "sha256": "b309729221aa6d566b6dbaa2dfd09435732b6630ea93cd4d92e14895a56936b1",
       "total": 2048
+    },
+    "PF04326": {
+      "counts": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1064,
+          1064,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "date_counts": [
+        7,
+        6
+      ],
+      "name": "Schlafen, AlbA_2",
+      "sha256": "6fea8efb2d93d5fe13edfdee4d4bc46742db3e7d5616f5ed8723f7d5f17c03d6",
+      "total": 1064
     },
     "PF04379": {
       "counts": [
@@ -1964,7 +3421,7 @@
         [
           2048,
           2048,
-          0,
+          2048,
           0
         ],
         [
@@ -1979,7 +3436,7 @@
         4
       ],
       "name": "ApaG domain",
-      "sha256": "8ca1cf7d3e7f7360f493ac0745cd7ca4564fc7dc43d3703a8c8c7bd7b3ab71e2",
+      "sha256": "0ac21a9f233f38ab02d680d87fef633933011f84ab54c09005f7cd96c71d495c",
       "total": 2048
     },
     "PF04389": {
@@ -1993,7 +3450,7 @@
         [
           2048,
           2048,
-          0,
+          2048,
           0
         ],
         [
@@ -2008,7 +3465,7 @@
         8
       ],
       "name": "Peptidase family M28",
-      "sha256": "5de4a48cde45f6785a24915e9b53be811e9307450c13f8606db3d01857b44e3b",
+      "sha256": "a6f56a2e8977fa13bf1b686a4058d3e4bea790f72dfe8acf2a4580aea621de16",
       "total": 2048
     },
     "PF04577": {
@@ -2022,7 +3479,7 @@
         [
           2048,
           2048,
-          0,
+          2048,
           0
         ],
         [
@@ -2037,7 +3494,7 @@
         30
       ],
       "name": "Glycosyltransferase 61",
-      "sha256": "40b686f3383a1f9ccaf44715018d4793400979276e925c3819720069cd8626e0",
+      "sha256": "74c2ce758c8d1e62887f4765380a2b3bdd20867874f7f0b397297e4b5331cde3",
       "total": 2048
     },
     "PF05189": {
@@ -2051,7 +3508,7 @@
         [
           2048,
           2048,
-          0,
+          2048,
           0
         ],
         [
@@ -2066,7 +3523,7 @@
         13
       ],
       "name": "RNA 3'-terminal phosphate cyclase (RTC), insert domain",
-      "sha256": "8ca3bd5661ec8a7b4ad39221e4780949364521114c1fcc22f6bdb466e4482404",
+      "sha256": "035e2f862c61a36b2bbd75c2e0cfc846888badcc162434325960c82061501487",
       "total": 2048
     },
     "PF05383": {
@@ -2097,6 +3554,35 @@
       "name": "La domain",
       "sha256": "52956e121f217a0821c1c0cd88547d513fd608f5bf12c15d90b9d29a7a4f17f8",
       "total": 2048
+    },
+    "PF05600": {
+      "counts": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1673,
+          1673,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "date_counts": [
+        12,
+        11
+      ],
+      "name": "CDK5 regulatory subunit-associated protein 3",
+      "sha256": "a35b1e1df3f69f2f458a13a514b8af65c204b17b7ea9dd3c0afe8065462af8ec",
+      "total": 1673
     },
     "PF05661": {
       "counts": [
@@ -2225,7 +3711,7 @@
         [
           2048,
           2048,
-          0,
+          2048,
           0
         ],
         [
@@ -2240,7 +3726,7 @@
         28
       ],
       "name": "Immunoglobulin V-set domain",
-      "sha256": "647fb8dc34edc6bf53b68734550990f5c3a285e4373532709bd026232e58ed48",
+      "sha256": "e4ade4b5e600b6984bffa5d17469aca8043e0c4ff132a382c306f3b89ab4355c",
       "total": 2048
     },
     "PF07722": {
@@ -2254,7 +3740,7 @@
         [
           2048,
           2048,
-          0,
+          1,
           0
         ],
         [
@@ -2269,8 +3755,95 @@
         12
       ],
       "name": "Peptidase C26",
-      "sha256": "d42e44a76f30b44dfe21808eb80838369f9d64d38c2f3bb12e24d482ff29c9c7",
+      "sha256": "c1258f47cbed824f55c0c81f1fa93823da41c4039c60378579cde73a02755ee7",
       "total": 2048
+    },
+    "PF07725": {
+      "counts": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1032,
+          1032,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "date_counts": [
+        22,
+        21
+      ],
+      "name": "Leucine Rich Repeat",
+      "sha256": "5bcea907bfa801b7f68bbb7bfcd1539e56be253ed2be619c30c9e1ad45932692",
+      "total": 1032
+    },
+    "PF08729": {
+      "counts": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          617,
+          617,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "date_counts": [
+        7,
+        7
+      ],
+      "name": "HPC2 and ubinuclein domain",
+      "sha256": "fb757baaa7fe67f1108c5633e54c2f3e272399f76ea347f0bc125713ba03a3d5",
+      "total": 617
+    },
+    "PF10272": {
+      "counts": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          599,
+          599,
+          599,
+          599
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "date_counts": [
+        4,
+        4
+      ],
+      "name": "TM129 PH-like domain",
+      "sha256": "ca589070b27176a272c492576533ecbfc6242b0f892ac8eba451d54a7131f98d",
+      "total": 599
     },
     "PF10415": {
       "counts": [
@@ -2359,6 +3932,35 @@
       "sha256": "18b24038f1f02041de31786c875c31237fd54201687ed3c025906104c4ead32c",
       "total": 2048
     },
+    "PF13386": {
+      "counts": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          560,
+          560,
+          140,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "date_counts": [
+        4,
+        4
+      ],
+      "name": "Cytochrome C biogenesis protein transmembrane region",
+      "sha256": "5ee63c7fd837b739f10d6551c091917f1f1502734c9a7e3947e6e9cc94a1806c",
+      "total": 560
+    },
     "PF13603": {
       "counts": [
         [
@@ -2446,6 +4048,35 @@
       "sha256": "2891ee3f8f51c7c600a769583a64cca12523aa59dd4c03070fa406659783600b",
       "total": 2048
     },
+    "PF13913": {
+      "counts": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          437,
+          437,
+          437,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "date_counts": [
+        7,
+        6
+      ],
+      "name": "zinc-finger of a C2HC-type",
+      "sha256": "35799db1b1437789d7ed4f080935e53fef0a702f359ad3184cdfcf33b6301054",
+      "total": 437
+    },
     "PF14370": {
       "counts": [
         [
@@ -2504,6 +4135,354 @@
       "sha256": "059af49655fbfd252c93565f292e78a46451f28bf79f2b1bf4a293feb12b4a10",
       "total": 2048
     },
+    "PF14761": {
+      "counts": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          425,
+          425,
+          425,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "date_counts": [
+        1,
+        1
+      ],
+      "name": "Hermansky-Pudlak syndrome 3 protein, N-terminal",
+      "sha256": "c3ef459af2fde698ee90fe766334b15afbe93f46876ecf772c7d27a4c0c09028",
+      "total": 425
+    },
+    "PF15101": {
+      "counts": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          373,
+          373,
+          373,
+          373
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "date_counts": [
+        0,
+        0
+      ],
+      "name": "Telomere-associated protein TERB2",
+      "sha256": "b9f45dce3d2181383a348a45da923747548274a086318b53e5e4a52622a3c1a6",
+      "total": 373
+    },
+    "PF15290": {
+      "counts": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1764,
+          1764,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "date_counts": [
+        2,
+        2
+      ],
+      "name": "Golgi-localised syntaxin-1-binding clamp",
+      "sha256": "ad6b89b179dd6aab2ca65db98bd589e36b077a99a81cf705b2f4617145c700da",
+      "total": 1764
+    },
+    "PF15458": {
+      "counts": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          353,
+          353,
+          353,
+          353
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "date_counts": [
+        6,
+        6
+      ],
+      "name": "Nineteen complex-related protein 2",
+      "sha256": "e30f007489391aab0198831f02aea7dcb070beaa93d31a4689adebc7fc91c200",
+      "total": 353
+    },
+    "PF15702": {
+      "counts": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          398,
+          398,
+          295,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "date_counts": [
+        1,
+        1
+      ],
+      "name": "Hermansky-Pudlak syndrome 6 protein N-terminal domain",
+      "sha256": "c667bb2b08daac8196c167526b941ace3c4a3194ac96ae0c213e4442012330b8",
+      "total": 398
+    },
+    "PF15915": {
+      "counts": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          673,
+          673,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "date_counts": [
+        17,
+        17
+      ],
+      "name": "GAF and HTH_10 associated domain",
+      "sha256": "1d71936339a410f85df3f603774cc12c4afc07064666fdb6cd618585e692561f",
+      "total": 673
+    },
+    "PF17176": {
+      "counts": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          658,
+          658,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "date_counts": [
+        3,
+        3
+      ],
+      "name": "tRNA-binding domain",
+      "sha256": "fa3953564e9b77467d2a586054bc22e32a70f86c380feb0f65aa379fbac9f0ed",
+      "total": 658
+    },
+    "PF17730": {
+      "counts": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          376,
+          376,
+          376,
+          376
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "date_counts": [
+        4,
+        3
+      ],
+      "name": "Centrosomal C10orf90",
+      "sha256": "dc2dfab840ff43601ab1b991eb63a7707d3fe69f1ddd8f73e1c8cb0a94dc2ad3",
+      "total": 376
+    },
+    "PF18416": {
+      "counts": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          426,
+          426,
+          426,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "date_counts": [
+        3,
+        2
+      ],
+      "name": "N-acetylglucosamine binding protein domain 2",
+      "sha256": "9a612901bf4e69fd090dc1d6faeaead54edd35d0ea259ce4cc179557c0c1743b",
+      "total": 426
+    },
+    "PF21179": {
+      "counts": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          730,
+          730,
+          730,
+          730
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "date_counts": [
+        2,
+        2
+      ],
+      "name": "DNA-binding protein BldD-like, C-terminal domain",
+      "sha256": "070f69636c1f07df873730bc6f5326c6b05757725329fc8c45440334478332e4",
+      "total": 730
+    },
+    "PF21883": {
+      "counts": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1357,
+          1357,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "date_counts": [
+        3,
+        2
+      ],
+      "name": "Wntless, GOLD domain",
+      "sha256": "7bef2bbbc3f65d4ace3c22750f5b37bf5dd22bbcecdef6f703f4eaafc8034766",
+      "total": 1357
+    },
+    "PF21995": {
+      "counts": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          723,
+          723,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "date_counts": [
+        2,
+        2
+      ],
+      "name": "B12-dependent ribonucleotide reductase, insertion domain",
+      "sha256": "17fdf7bb747bdefb1503a53a87d3e14d84c920711a786de1b7250503261a6b2a",
+      "total": 723
+    },
     "PF22029": {
       "counts": [
         [
@@ -2532,6 +4511,35 @@
       "name": "Sigma2 domain of PhyR",
       "sha256": "96c497f55a308ce2d2e9ba42bec29a4a4d3c55dd09cefc65f3eb19d4171661eb",
       "total": 2048
+    },
+    "PF22085": {
+      "counts": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1931,
+          1931,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "date_counts": [
+        1,
+        1
+      ],
+      "name": "Nitric oxide reductase subunit B, cytochrome c-like domain",
+      "sha256": "1d8c92d74931a48720e79df148b1b326e1104ff5d1889d1a4ce2811647939854",
+      "total": 1931
     },
     "PF22617": {
       "counts": [
@@ -2562,6 +4570,35 @@
       "sha256": "30ceae77bedecac2cfe9cfcfda6faa48bc38132ee72c93679ced7d434918bf77",
       "total": 2048
     },
+    "PF23166": {
+      "counts": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          610,
+          610,
+          3,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "date_counts": [
+        1,
+        1
+      ],
+      "name": "Alpha-glucan water dikinase 1 Ig-like N-terminal domain",
+      "sha256": "f4c8f6b6b6613e323ae8dfdefd5b3fef8b7c923078254dee58bfa301e565d8ab",
+      "total": 610
+    },
     "PF24681": {
       "counts": [
         [
@@ -2573,7 +4610,7 @@
         [
           2048,
           2048,
-          0,
+          2048,
           0
         ],
         [
@@ -2588,8 +4625,95 @@
         19
       ],
       "name": "Kelch repeats",
-      "sha256": "dd0b47a93dc19760c147b592eb70627ad470455e72f2d3e6bd7ed1e5ab091404",
+      "sha256": "36b69a78f5752b1a707a47001197c3c19b6179b0283079fc21589bdead2b9370",
       "total": 2048
+    },
+    "PF24793": {
+      "counts": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          625,
+          625,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "date_counts": [
+        0,
+        0
+      ],
+      "name": "Glucosamine inositolphosphorylceramide transferase 1, N-terminal",
+      "sha256": "f43cdb2a904b1a8a1409c2403857781b834900481c7c2793ac2f18d8bfb5510e",
+      "total": 625
+    },
+    "PF25382": {
+      "counts": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1181,
+          1181,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "date_counts": [
+        2,
+        2
+      ],
+      "name": "Ceramide kinase PH domain",
+      "sha256": "37b46b9ed18c17168740cbb282ce4073465e92f61263b6e4b145e6a3ff487280",
+      "total": 1181
+    },
+    "PF25392": {
+      "counts": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1225,
+          1225,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "date_counts": [
+        11,
+        9
+      ],
+      "name": "Mechanosensitive ion channel, transmembrane helix 1",
+      "sha256": "2edfb2417d75bddc5ca804b08167fc9af542371895acd2c5539f798f2a42d92a",
+      "total": 1225
     },
     "PF25599": {
       "counts": [
@@ -2619,6 +4743,122 @@
       "name": "Ephrin cysteine rich domain",
       "sha256": "8af13803d87645f888e9520246881cc5def1eaa7db4add67b9f86984800b39dc",
       "total": 2048
+    },
+    "PF25977": {
+      "counts": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1147,
+          1147,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "date_counts": [
+        3,
+        3
+      ],
+      "name": "Cilium assembly protein DZIP1 domain",
+      "sha256": "cf6466b09a5949229e469b0a24d1cb79b82a55b560a6301619f66b0fb87812f9",
+      "total": 1147
+    },
+    "PF26576": {
+      "counts": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          694,
+          694,
+          694,
+          694
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "date_counts": [
+        1,
+        1
+      ],
+      "name": "IBH1-like, N-terminal domain",
+      "sha256": "9756fd6a7ea6456e8c992aa80df441bd268e51d5560623252ce2710953f90cc8",
+      "total": 694
+    },
+    "PF28337": {
+      "counts": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          473,
+          473,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "date_counts": [
+        3,
+        3
+      ],
+      "name": "NNF2 middle helical domain",
+      "sha256": "88136d811c9c2e3d711d8781bf5208e109783c25072d6acbad6e1a0ae8705e69",
+      "total": 473
+    },
+    "PF28552": {
+      "counts": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          853,
+          853,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "date_counts": [
+        0,
+        0
+      ],
+      "name": "OTUD7A/B, UBA domain",
+      "sha256": "5da298f147d2bf87462fcfb12c921d95dfe25505ce65ac6a4d0fd31a844cb164",
+      "total": 853
     }
   },
   "models": [
@@ -2630,17 +4870,17 @@
   "pooled": {
     "dates_sha256": "40ceba4806f73054fbd40bde81b52b7c9054cef8195528455093e18ee4e2ec6d",
     "esm2_counts": [
-      118751,
-      118751,
-      0,
-      0
+      152899,
+      152899,
+      94806,
+      9147
     ],
-    "reference_families": 58,
-    "reference_sequences": 118751,
-    "sha256": "dcf56146759d965e3d0f56ae9c12eec20c53d4a2adcd8fd129d35fdfcf0eb5e4",
+    "reference_families": 96,
+    "reference_sequences": 152899,
+    "sha256": "7bfede60b1f102dcc7ace1e168d963af41783efe2153d99a11108ba4ffd857ff",
     "study_sequences": 152899
   },
   "reference": "f537bf0105fc3c02d0c5b7779f7fbbd8e5be919c8507454d56e0aec1a4ddd4fd",
   "study_total": 96,
-  "updated": "2026-11-19T16:22:53+00:00"
+  "updated": "2026-11-30T20:44:49+00:00"
 }
