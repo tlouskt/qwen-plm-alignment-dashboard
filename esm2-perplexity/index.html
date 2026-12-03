@@ -371,10 +371,12 @@ function prepareCheckpointRidges(){
   return scored.length>0&&scored.every(i=>row[i+3]!==null);
  });
  if(observed.some((count,i)=>count!==counts[i]))throw Error('Checkpoint score count');
- const series=sizes.map((label,i)=>({
-  label,available:counts[i],color:ridgeColors[i],
-  scores:counts[i]?shared.map(row=>row[i+3]).sort((a,b)=>a-b):[]
- })).reverse();
+ const series=sizes.map((size,i)=>{
+  const complete=snap.complete_pairs[snap.models[i]]?.length??0;
+  const coverageNote=complete<snap.study_total?'Incomplete · '+fmt(complete)+'/'+fmt(snap.study_total)+' families':'';
+  return {label:'ESM2-'+size,coverageNote,available:counts[i],color:ridgeColors[i],
+   scores:counts[i]?shared.map(row=>row[i+3]).sort((a,b)=>a-b):[]};
+ }).reverse();
  const references=[
   {column:2,name:'ProtT5-XL UniRef50',parameters:'≈3B',color:'#efaf74'},
   {column:1,name:'ESM3 small open',parameters:'1.4B',color:'#83bffd'}
@@ -426,7 +428,10 @@ function renderCheckpointRidges(){
  const styles=getComputedStyle(canvas);
  const rule=styles.getPropertyValue('--rule'), ink=styles.getPropertyValue('--text'), muted=styles.getPropertyValue('--muted');
  g.font='600 13px system-ui';
- const left=Math.max(82,Math.ceil(Math.max(...series.map(row=>g.measureText(row.name??row.label).width)))+16);
+ const labelWidth=Math.max(...series.map(row=>g.measureText(row.name??row.label).width));
+ g.font='11px system-ui';
+ const noteWidth=Math.max(...series.map(row=>g.measureText(row.coverageNote??'').width));
+ const left=Math.max(82,Math.ceil(Math.max(labelWidth,noteWidth))+16);
  const right=w-18,top=12,bottom=h-46;
  chartBounds.set(canvas,{left,right,top,bottom});
  const rowHeight=(bottom-top)/series.length,ridgeHeight=rowHeight*.81;
@@ -445,6 +450,7 @@ function renderCheckpointRidges(){
   g.strokeStyle=rule;g.beginPath();g.moveTo(left,y);g.lineTo(right,y);g.stroke();
   g.textAlign='right';g.font='600 13px system-ui';g.fillStyle=ink;g.fillText(row.name??row.label,left-12,y-5);
   g.font='11px system-ui';g.fillStyle=muted;g.fillText((row.parameters?row.parameters+' · ':'')+'n = '+fmt(row.n),left-12,y+10);
+  if(row.coverageNote)g.fillText(row.coverageNote,left-12,y+23);
   if(!row.n){
    g.textAlign='left';g.fillText(row.available?'No shared sequences':'Awaiting verified scores',left+12,y-11);
    medians.push(null);continue;
@@ -472,6 +478,7 @@ function renderCheckpointRidges(){
  g.fillStyle=ink;g.font='13px system-ui';g.textAlign='center';
  g.fillText('Sequence pseudoperplexity',(left+right)/2,h-5);
  canvas.setAttribute('aria-label',series.map(row=>row.label+': '+fmt(row.n)+' shared sequences'+
+    (row.coverageNote?', '+row.coverageNote:'')+
     (row.n?', median '+row.median.toFixed(3):'')).join('. '));
  const tooltip=el('ridge-tooltip');
  tooltip.hidden=true;
