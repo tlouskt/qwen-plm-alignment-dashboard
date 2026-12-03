@@ -29,7 +29,7 @@ html.has-expanded-plot{overflow:hidden}
 .has-expanded-plot main>:not(.plot-expanded){visibility:hidden}
 .plot-group.plot-expanded{position:fixed;inset:0;z-index:10000;background:var(--bg);color:var(--text);padding:24px clamp(14px,3vw,48px);margin:0;overflow:auto}
 .plot-expanded .ridge-panel canvas{height:clamp(350px,65vh,760px)}
-</style></head><body><main><nav><a href="../">← All reports</a><a href="../2026-11-10-protein-alignment/">Pseudoperplexity and alignment</a></nav>
+</style></head><body><main><nav><a href="../">← All reports</a><a href="../2026-11-10-protein-alignment/">Pseudoperplexity and alignment</a><a href="#matched-checkpoint-distributions">Matched first-511 comparison</a></nav>
 <header><span class="kicker">Single-family Pfam</span><h1>Protein sequence pseudoperplexity</h1>
 <p>Lower pseudoperplexity means a model assigned higher probability to the observed residues.</p><small id="updated" class="updated"></small></header>
 <section class="plot-group" id="pooled-sequences" aria-labelledby="pooled-title">
@@ -58,28 +58,28 @@ html.has-expanded-plot{overflow:hidden}
 <p id="family-comparison-readout" aria-live="polite"></p>
 <small>All panels share a scale. The dashed line marks equal scores. Hover or tap a point to see its Pfam ID, cohort size and scores.</small>
 </section>
-<section class="plot-group" id="checkpoint-distributions" aria-labelledby="ridge-heading">
-<h2 id="ridge-heading">Pseudoperplexity by checkpoint</h2>
-<figure class="panel ridge-panel">
-<figcaption><small>Each curve uses that model’s available verified sequences. Coverage varies by checkpoint.</small><span class="ridge-key">Median score</span></figcaption>
-<div data-zoom-group="ridge"></div>
-<div class="ridge-chart"><canvas id="checkpoint-ridges" role="img" aria-label="Loading ProtT5-XL, ESM3, and ESM2 score distributions"></canvas>
-<output id="ridge-tooltip" class="ridge-tooltip" aria-hidden="true" hidden></output></div>
-<small id="ridge-medians"></small>
-</figure>
-</section>
 <section class="plot-group" id="matched-checkpoint-distributions" aria-labelledby="ridge-matched-heading">
-<h2 id="ridge-matched-heading">Pseudoperplexity on the same sequences</h2>
+<h2 id="ridge-matched-heading">Matched pseudoperplexity · first 511 residues</h2>
 <figure class="panel ridge-panel">
-<figcaption><small>Each curve uses the same sequences with verified scores from all six checkpoints.</small><span class="ridge-key">Median score</span></figcaption>
+<figcaption><small>All six checkpoints see the same first 511 amino acids and score the same canonical positions. For shorter proteins, they see the whole sequence.</small><span class="ridge-key">Median score</span></figcaption>
 <div data-zoom-group="ridge-matched"></div>
 <div class="ridge-chart"><canvas id="matched-checkpoint-ridges" role="img" aria-label="Loading shared-sequence score distributions"></canvas>
 <output class="ridge-tooltip" aria-hidden="true" hidden></output></div>
 <small id="ridge-matched-medians"></small>
 </figure>
 </section>
+<section class="plot-group" id="checkpoint-distributions" aria-labelledby="ridge-heading">
+<h2 id="ridge-heading">All available first-511 scores</h2>
+<figure class="panel ridge-panel">
+<figcaption><small>Each curve uses the available first-511 scores for that checkpoint. The sequence sets can differ.</small><span class="ridge-key">Median score</span></figcaption>
+<div data-zoom-group="ridge"></div>
+<div class="ridge-chart"><canvas id="checkpoint-ridges" role="img" aria-label="Loading ProtT5-XL, ESM3, and ESM2 score distributions"></canvas>
+<output id="ridge-tooltip" class="ridge-tooltip" aria-hidden="true" hidden></output></div>
+<small id="ridge-medians"></small>
+</figure>
+</section>
 <section class="plot-group" id="esm3-context-distributions" aria-labelledby="ridge-context-heading">
-<h2 id="ridge-context-heading">ESM3 first 511 residues and full sequence</h2>
+<h2 id="ridge-context-heading">ESM3 context check · first 511 vs full sequence</h2>
 <figure class="panel ridge-panel">
 <figcaption><small>Top two curves use the whole cohort and score all canonical positions in each input. Bottom two use sequences longer than 511 residues and score the same canonical positions in the first 511.</small><span class="ridge-key">Median score</span></figcaption>
 <div data-zoom-group="ridge-context"></div>
