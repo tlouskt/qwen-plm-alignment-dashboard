@@ -16,7 +16,7 @@ body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,san
 .ridge-tooltip{position:absolute;pointer-events:none;z-index:1;padding:.3rem .55rem;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--text);font:13px system-ui,sans-serif;white-space:nowrap}
 .ridge-tooltip[hidden]{display:none}
 .ridge-key{display:inline-flex;align-items:center;gap:.4rem;margin-left:.8rem;color:var(--muted);font-size:13px}
-.ridge-key::before{content:"";width:24px;border-top:2px dotted #edf3fa}
+.ridge-key::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--text)}
 .plot-zoom{margin:.55rem 0;color:var(--muted);font-size:13px}
 .plot-zoom button{font:inherit;padding:.4rem .65rem;border:1px solid var(--rule);border-radius:5px;background:#23303c;color:var(--text);cursor:pointer}
 .plot-zoom button:disabled{opacity:.55;cursor:default}
@@ -60,9 +60,9 @@ html.has-expanded-plot{overflow:hidden}
 <section class="plot-group" id="checkpoint-distributions" aria-labelledby="ridge-heading">
 <h2 id="ridge-heading">Pseudoperplexity by checkpoint</h2>
 <figure class="panel ridge-panel">
-<figcaption><small id="ridge-coverage">Loading shared sequence coverage…</small><span class="ridge-key">Median score</span></figcaption>
+<figcaption><small>Each curve uses that model’s available verified sequences. Coverage varies by checkpoint.</small><span class="ridge-key">Median score</span></figcaption>
 <div data-zoom-group="ridge"></div>
-<div class="ridge-chart"><canvas id="checkpoint-ridges" role="img" aria-label="Loading matched ProtT5-XL, ESM3, and ESM-2 score distributions"></canvas>
+<div class="ridge-chart"><canvas id="checkpoint-ridges" role="img" aria-label="Loading ProtT5-XL, ESM3, and ESM2 score distributions"></canvas>
 <output id="ridge-tooltip" class="ridge-tooltip" aria-hidden="true" hidden></output></div>
 <small id="ridge-medians"></small>
 </figure>
@@ -359,36 +359,22 @@ let checkpointRidges;
 function prepareCheckpointRidges(){
  const counts=snap.pooled.esm2_counts;
  const sizes=models.map(label=>label.split(' · ')[1]);
- const scored=sizes.map((_,i)=>i).filter(i=>counts[i]>0);
- const observed=Array(sizes.length).fill(0);
- const shared=pooledRows.filter(row=>{
-  for(let i=0;i<sizes.length;i++){
-   const score=row[i+3];
-   if(score===null)continue;
-   if(!Number.isFinite(score)||score<1)throw Error('Invalid checkpoint score');
-   observed[i]++;
-  }
-  return scored.length>0&&scored.every(i=>row[i+3]!==null);
- });
- if(observed.some((count,i)=>count!==counts[i]))throw Error('Checkpoint score count');
  const series=sizes.map((size,i)=>{
+  const scores=pooledRows.map(row=>row[i+3]).filter(score=>score!==null);
+  if(scores.length!==counts[i]||scores.some(score=>!Number.isFinite(score)||score<1))throw Error('Invalid ESM2-'+size+' scores');
   const complete=snap.complete_pairs[snap.models[i]]?.length??0;
   const coverageNote=complete<snap.study_total?'Incomplete · '+fmt(complete)+' families complete':'';
-  return {label:'ESM2-'+size,coverageNote,available:counts[i],color:ridgeColors[i],
-   scores:counts[i]?shared.map(row=>row[i+3]).sort((a,b)=>a-b):[]};
+  return {label:'ESM2-'+size,coverageNote,color:ridgeColors[i],scores:scores.sort((a,b)=>a-b)};
  }).reverse();
  const references=[
   {column:2,name:'ProtT5-XL UniRef50',parameters:'≈3B',color:'#efaf74'},
   {column:1,name:'ESM3 small open',parameters:'1.4B',color:'#83bffd'}
  ];
  series.unshift(...references.map(({column,name,parameters,color})=>{
-  const scores=shared.map(row=>row[column]);
+  const scores=pooledRows.map(row=>row[column]);
   if(scores.some(score=>!Number.isFinite(score)||score<1))throw Error('Invalid '+name+' score');
-  return {label:name+' · '+parameters,name,parameters,available:pooledRows.length,color,scores:scores.sort((a,b)=>a-b)};
+  return {label:name+' · '+parameters,name,parameters,color,scores:scores.sort((a,b)=>a-b)};
  }));
- el('ridge-coverage').textContent=scored.length?
-  fmt(shared.length)+' shared sequences across '+new Intl.ListFormat('en-US').format(['ProtT5-XL UniRef50','ESM3',...scored.map(i=>'ESM-2 '+sizes[i])]):
-  'Awaiting verified checkpoint scores';
  const populated=series.filter(row=>row.scores.length);
  // Smooth a normalized histogram in raw PPPL units using a shared bandwidth.
  const low=Math.max(1,Math.floor(Math.min(2,...populated.map(row=>row.scores[0]))-1.5));
@@ -453,7 +439,7 @@ function renderCheckpointRidges(){
   g.font='11px system-ui';g.fillStyle=muted;g.fillText(sampleLabel(row),left-12,y+10);
   if(row.coverageNote)g.fillText(row.coverageNote,left-12,y+23);
   if(!row.n){
-   g.textAlign='left';g.fillText(row.available?'No shared sequences':'Awaiting verified scores',left+12,y-11);
+   g.textAlign='left';g.fillText('Awaiting verified scores',left+12,y-11);
    medians.push(null);continue;
   }
   g.save();g.beginPath();g.rect(left,top,right-left,bottom-top+5);g.clip();
@@ -465,12 +451,6 @@ function renderCheckpointRidges(){
   medians.push([x(row.median),y]);
  }
  g.save();g.beginPath();g.rect(left,top,right-left,bottom-top+5);g.clip();
- g.beginPath();g.setLineDash([3,4]);g.strokeStyle=ink;
- for(const [i,point] of medians.entries()){
-  if(!point)continue;
-  if(medians[i-1])g.lineTo(...point);else g.moveTo(...point);
- }
- g.stroke();g.setLineDash([]);
  for(const point of medians){
   if(!point)continue;
   g.beginPath();g.arc(...point,4,0,2*Math.PI);g.fillStyle=ink;g.fill();
@@ -478,7 +458,7 @@ function renderCheckpointRidges(){
  g.restore();
  g.fillStyle=ink;g.font='13px system-ui';g.textAlign='center';
  g.fillText('Sequence pseudoperplexity',(left+right)/2,h-5);
- canvas.setAttribute('aria-label',series.map(row=>row.label+': '+fmt(row.n)+' shared sequences'+
+ canvas.setAttribute('aria-label',series.map(row=>row.label+': '+fmt(row.n)+' plotted sequences'+
     (row.coverageNote?', '+row.coverageNote:'')+
     (row.n?', median '+row.median.toFixed(3):'')).join('. '));
  const tooltip=el('ridge-tooltip');
