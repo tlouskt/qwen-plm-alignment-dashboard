@@ -12,6 +12,7 @@ body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,san
 .pair .panel{display:grid;grid-template-columns:minmax(0,1fr);align-content:start}.pair h3{grid-row:1}.pair .marker-count{grid-row:2;text-align:right}.pair canvas{grid-row:3;min-width:0}
 .ridge-panel{margin:1.15rem 0 0}.ridge-panel figcaption{margin-bottom:.55rem}
 .ridge-panel canvas{height:465px;aspect-ratio:auto}
+.ridge-panel .context-ridges{height:325px}
 .ridge-chart{position:relative}
 .ridge-tooltip{position:absolute;pointer-events:none;z-index:1;padding:.3rem .55rem;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--text);font:13px system-ui,sans-serif;white-space:nowrap}
 .ridge-tooltip[hidden]{display:none}
@@ -65,6 +66,26 @@ html.has-expanded-plot{overflow:hidden}
 <div class="ridge-chart"><canvas id="checkpoint-ridges" role="img" aria-label="Loading ProtT5-XL, ESM3, and ESM2 score distributions"></canvas>
 <output id="ridge-tooltip" class="ridge-tooltip" aria-hidden="true" hidden></output></div>
 <small id="ridge-medians"></small>
+</figure>
+</section>
+<section class="plot-group" id="matched-checkpoint-distributions" aria-labelledby="ridge-matched-heading">
+<h2 id="ridge-matched-heading">Pseudoperplexity on the same sequences</h2>
+<figure class="panel ridge-panel">
+<figcaption><small>Each curve uses the same sequences with verified scores from all six checkpoints.</small><span class="ridge-key">Median score</span></figcaption>
+<div data-zoom-group="ridge-matched"></div>
+<div class="ridge-chart"><canvas id="matched-checkpoint-ridges" role="img" aria-label="Loading shared-sequence score distributions"></canvas>
+<output class="ridge-tooltip" aria-hidden="true" hidden></output></div>
+<small id="ridge-matched-medians"></small>
+</figure>
+</section>
+<section class="plot-group" id="esm3-context-distributions" aria-labelledby="ridge-context-heading">
+<h2 id="ridge-context-heading">ESM3 first 511 residues and full sequence</h2>
+<figure class="panel ridge-panel">
+<figcaption><small>Top two curves use the whole cohort and score all canonical positions in each input. Bottom two use sequences longer than 511 residues and score the same canonical positions in the first 511.</small><span class="ridge-key">Median score</span></figcaption>
+<div data-zoom-group="ridge-context"></div>
+<div class="ridge-chart"><canvas id="esm3-context-ridges" class="context-ridges" role="img" aria-label="Loading ESM3 context score distributions"></canvas>
+<output class="ridge-tooltip" aria-hidden="true" hidden></output></div>
+<small id="ridge-context-medians" aria-live="polite"></small>
 </figure>
 </section>
 <section id="residue-conservation" aria-labelledby="conservation-title">
@@ -166,11 +187,12 @@ function bindPlotZoom(){
  for(const panel of document.querySelectorAll('[data-zoom-group]')){
   const group=panel.dataset.zoomGroup;
   panel.append(el('plot-zoom-template').content.cloneNode(true));
-  const redraw={pooled:renderPooled,summary:renderFamilySummary,family:render,ridge:renderCheckpointRidges}[group];
-  const name={pooled:'Pooled scatter plots',summary:'Pfam summary scatter plots',family:'Within-family scatter plots',ridge:'Checkpoint ridgeline'}[group];
   const section=panel.closest('.plot-group'),expand=panel.querySelector('.expand-plot'),reset=panel.querySelector('.reset-plot');
+  const isRidge=group.startsWith('ridge');
+  const redraw=isRidge?()=>renderCheckpointRidges(group):{pooled:renderPooled,summary:renderFamilySummary,family:render}[group];
+  const name=isRidge?section.querySelector('h2').textContent:{pooled:'Pooled scatter plots',summary:'Pfam summary scatter plots',family:'Within-family scatter plots'}[group];
   const expanded=()=>section.classList.contains('plot-expanded');
-  const zoom=zoomGroups[group]={section,reset,horizontalOnly:group==='ridge',domain:null,visible:null,requested:null,frame:0};
+  const zoom=zoomGroups[group]={section,reset,horizontalOnly:isRidge,domain:null,visible:null,requested:null,frame:0};
   const schedule=()=>{
    if(!zoom.frame)zoom.frame=requestAnimationFrame(()=>{zoom.frame=0;redraw()});
   };
@@ -354,59 +376,79 @@ function renderFamilySummary(){
  }
 }
 const ridgeColors=['#80d5bb','#b1d481','#68b9ac','#d0d993'];
-let checkpointRidges;
+const ridgeCharts={};
 
 function prepareCheckpointRidges(){
- const counts=snap.pooled.esm2_counts;
- const sizes=models.map(label=>label.split(' · ')[1]);
- const series=sizes.map((size,i)=>{
-  const scores=pooledRows.map(row=>row[i+3]).filter(score=>score!==null);
-  if(scores.length!==counts[i]||scores.some(score=>!Number.isFinite(score)||score<1))throw Error('Invalid ESM2-'+size+' scores');
+ const checkpoints=models.map((label,i)=>{
   const complete=snap.complete_pairs[snap.models[i]]?.length??0;
-  const coverageNote=complete<snap.study_total?'Incomplete · '+fmt(complete)+' families complete':'';
-  return {label:'ESM2-'+size,coverageNote,color:ridgeColors[i],scores:scores.sort((a,b)=>a-b)};
+  return {column:i+3,label:'ESM2-'+label.split(' · ')[1],color:ridgeColors[i],
+   coverageNote:complete<snap.study_total?'Incomplete · '+fmt(complete)+' families complete':''};
  }).reverse();
- const references=[
-  {column:2,name:'ProtT5-XL UniRef50',parameters:'≈3B',color:'#efaf74'},
-  {column:1,name:'ESM3 small open',parameters:'1.4B',color:'#83bffd'}
- ];
- series.unshift(...references.map(({column,name,parameters,color})=>{
-  const scores=pooledRows.map(row=>row[column]);
-  if(scores.some(score=>!Number.isFinite(score)||score<1))throw Error('Invalid '+name+' score');
-  return {label:name+' · '+parameters,name,parameters,color,scores:scores.sort((a,b)=>a-b)};
- }));
- const populated=series.filter(row=>row.scores.length);
+ checkpoints.unshift(
+  {column:2,label:'ProtT5-XL UniRef50',parameters:'≈3B',color:'#efaf74'},
+  {column:1,label:'ESM3 small open',parameters:'1.4B',color:'#83bffd'}
+ );
+ const getSeries=rows=>checkpoints.map(checkpoint=>{
+  const {column,label}=checkpoint;
+  const scores=rows.map(row=>row[column]).filter(score=>column<3||score!==null);
+  if(scores.some(score=>!Number.isFinite(score)||score<1))throw Error('Invalid '+label+' scores');
+  return {...checkpoint,scores:scores.sort((a,b)=>a-b)};
+ });
+ const available=getSeries(pooledRows);
+ for(const row of available){
+  if(row.column>=3&&row.scores.length!==snap.pooled.esm2_counts[row.column-3])throw Error('Invalid '+row.label+' score count');
+ }
+ const matched=getSeries(pooledRows.filter(row=>row.slice(3).every(score=>score!==null)));
+ const high=Math.ceil(Math.max(20,...available.map(row=>row.scores.at(-1)??1))+1.5);
+ prepareRidges('ridge',available,1,high);
+ prepareRidges('ridge-matched',matched,1,high);
+}
+
+function prepareRidges(group,series,low,high){
  // Smooth a normalized histogram in raw PPPL units using a shared bandwidth.
- const low=Math.max(1,Math.floor(Math.min(2,...populated.map(row=>row.scores[0]))-1.5));
- const high=Math.ceil(Math.max(20,...populated.map(row=>row.scores[row.scores.length-1]))+1.5);
  const samples=145,step=(high-low)/(samples-1),bandwidth=.5;
  const kernel=Array.from({length:Math.ceil(3*bandwidth/step)+1},(_,i)=>Math.exp(-.5*(i*step/bandwidth)**2));
  for(const row of series){
-  row.n=row.scores.length;
+  row.n=row.scores?.length??row.n;
   if(!row.n)continue;
-  const middle=Math.floor(row.n/2);
-  row.median=row.n%2?row.scores[middle]:(row.scores[middle-1]+row.scores[middle])/2;
-  const bins=Array(samples).fill(0);
-  for(const score of row.scores){
-   const bin=Math.round((score-low)/step);
-   bins[bin]+=1/row.n;
+  const bins=row.bins??Array(samples).fill(0);
+  if(row.scores){
+   const middle=Math.floor(row.n/2);
+   row.median=row.n%2?row.scores[middle]:(row.scores[middle-1]+row.scores[middle])/2;
+   for(const score of row.scores)bins[Math.round((score-low)/step)]++;
   }
   row.density=bins.map((_,i)=>{
    let mass=0;
    for(let offset=1-kernel.length;offset<kernel.length;offset++)mass+=(bins[i+offset]??0)*kernel[Math.abs(offset)];
-   return mass;
+   return mass/row.n;
   });
  }
+ const populated=series.filter(row=>row.n);
  const peak=Math.max(1e-12,...populated.map(row=>Math.max(...row.density)));
- el('ridge-medians').textContent=populated.length?
-  'Median PPPL · '+[...populated].reverse().map(row=>row.label+' '+row.median.toFixed(2)).join(' · '):'';
- checkpointRidges={series,low,high,step,peak};
+ el(group+'-medians').textContent=populated.length?
+  'Median PPPL · '+populated.map(row=>row.label+' '+row.median.toFixed(2)).join(' · '):'';
+ ridgeCharts[group]={series,low,high,step,peak};
 }
 
-function renderCheckpointRidges(){
- if(!checkpointRidges)return;
- const {series,low,high,step,peak}=checkpointRidges;
- const canvas=el('checkpoint-ridges'),box=canvas.getBoundingClientRect();
+async function loadContextRidges(){
+ try{
+  const data=JSON.parse(await verifiedText('esm3-context-ridges.json','1c4b7e67865cdadbfadbfd62fd653631afff0d060eb350ad7f2a22791380bbb5'));
+  prepareRidges('ridge-context',data.series,data.low,data.high);
+  renderCheckpointRidges('ridge-context');
+ }catch(error){
+  el('ridge-context-medians').textContent='Could not verify the ESM3 context scores. Refresh to retry.';
+ }
+}
+
+function renderRidgeCharts(){
+ for(const group of Object.keys(ridgeCharts))renderCheckpointRidges(group);
+}
+
+function renderCheckpointRidges(group){
+ const chart=ridgeCharts[group];
+ if(!chart)return;
+ const {series,low,high,step,peak}=chart,section=zoomGroups[group].section;
+ const canvas=section.querySelector('canvas'),box=canvas.getBoundingClientRect();
  if(box.width<=0)return;
  const w=box.width,h=box.height,ratio=window.devicePixelRatio||1;
  canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);
@@ -414,7 +456,7 @@ function renderCheckpointRidges(){
  const styles=getComputedStyle(canvas);
  const rule=styles.getPropertyValue('--rule'), ink=styles.getPropertyValue('--text'), muted=styles.getPropertyValue('--muted');
  g.font='600 13px system-ui';
- const labelWidth=Math.max(...series.map(row=>g.measureText(row.name??row.label).width));
+ const labelWidth=Math.max(...series.map(row=>g.measureText(row.label).width));
  const sampleLabel=row=>(row.parameters?row.parameters+' · ':'')+'n = '+fmt(row.n)+' plotted';
  g.font='11px system-ui';
  const noteWidth=Math.max(...series.map(row=>Math.max(g.measureText(row.coverageNote??'').width,g.measureText(sampleLabel(row)).width)));
@@ -422,7 +464,7 @@ function renderCheckpointRidges(){
  const right=w-18,top=12,bottom=h-46;
  chartBounds.set(canvas,{left,right,top,bottom});
  const rowHeight=(bottom-top)/series.length,ridgeHeight=rowHeight*.81;
- const [min,max]=plotRanges('ridge',low,high).x;
+ const [min,max]=plotRanges(group,low,high).x;
  const x=value=>left+(right-left)*(value-min)/(max-min);
  const baselines=series.map((_,i)=>top+(i+1)*rowHeight);
  const medians=[];
@@ -435,7 +477,7 @@ function renderCheckpointRidges(){
  for(const [i,row] of series.entries()){
   const y=baselines[i];
   g.strokeStyle=rule;g.beginPath();g.moveTo(left,y);g.lineTo(right,y);g.stroke();
-  g.textAlign='right';g.font='600 13px system-ui';g.fillStyle=ink;g.fillText(row.name??row.label,left-12,y-5);
+  g.textAlign='right';g.font='600 13px system-ui';g.fillStyle=ink;g.fillText(row.label,left-12,y-5);
   g.font='11px system-ui';g.fillStyle=muted;g.fillText(sampleLabel(row),left-12,y+10);
   if(row.coverageNote)g.fillText(row.coverageNote,left-12,y+23);
   if(!row.n){
@@ -461,7 +503,7 @@ function renderCheckpointRidges(){
  canvas.setAttribute('aria-label',series.map(row=>row.label+': '+fmt(row.n)+' plotted sequences'+
     (row.coverageNote?', '+row.coverageNote:'')+
     (row.n?', median '+row.median.toFixed(3):'')).join('. '));
- const tooltip=el('ridge-tooltip');
+ const tooltip=section.querySelector('.ridge-tooltip');
  tooltip.hidden=true;
  canvas.onpointerleave=()=>{tooltip.hidden=true};
  canvas.onpointermove=canvas.onpointerdown=event=>{
@@ -511,8 +553,8 @@ const selected=el('family').value;
 el('family').replaceChildren(...order.map(key=>new Option(snap.families[key].name+' · '+key,key)));
 if(order.includes(selected))el('family').value=selected;
 if(first){first=false;const p=new URLSearchParams(location.hash.slice(1));el('family').value=order.includes(p.get('family'))?p.get('family'):'PF00001';el('model').value=Math.max(0,snap.models.indexOf(p.get('model')));el('stage').value=p.has('stage')?Math.max(0,['preview','production','short'].indexOf(p.get('stage'))):Number(p.has('family')||p.has('model')?snap.families[el('family').value].counts[1][+el('model').value]>0:!!bestFullRun());if(el('stage').value==='1'&&!p.has('family')&&!p.has('model'))selectVerified()}
-el('updated').textContent='Verified snapshot: '+new Date(snap.updated).toLocaleString('en-US',{timeZone:'America/Los_Angeles',timeZoneName:'short'});renderPooled();renderFamilySummary();renderCheckpointRidges();await update(location.hash!=='#family-summary')}catch(e){if(!ready)el('pool-status').textContent='Could not verify pooled scores. Retrying in two minutes.';el('updated').textContent=ready?'Refresh unavailable; displaying the last loaded snapshot.':'Coverage unavailable. Please reload.'}}
+el('updated').textContent='Verified snapshot: '+new Date(snap.updated).toLocaleString('en-US',{timeZone:'America/Los_Angeles',timeZoneName:'short'});renderPooled();renderFamilySummary();renderRidgeCharts();await update(!el(location.hash.slice(1)))}catch(e){if(!ready)el('pool-status').textContent='Could not verify pooled scores. Retrying in two minutes.';el('updated').textContent=ready?'Refresh unavailable; displaying the last loaded snapshot.':'Coverage unavailable. Please reload.'}}
 el('poolModel').onchange=()=>{el('poolDetail').textContent='';el('family-summary-detail').textContent='';renderPooled();renderFamilySummary()};
-for(const id of ['family','model'])el(id).onchange=update;el('stage').onchange=()=>{if(snap&&el('stage').value==='1')selectVerified();update()};el('showVerified').onclick=()=>{selectVerified();update()};el('search').oninput=table;let timer;window.addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(()=>{if(ready){render();renderPooled();renderFamilySummary();renderCheckpointRidges()}},120)});bindPlotZoom();refresh();setInterval(refresh,120000);
+for(const id of ['family','model'])el(id).onchange=update;el('stage').onchange=()=>{if(snap&&el('stage').value==='1')selectVerified();update()};el('showVerified').onclick=()=>{selectVerified();update()};el('search').oninput=table;let timer;window.addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(()=>{if(ready){render();renderPooled();renderFamilySummary()}renderRidgeCharts()},120)});bindPlotZoom();loadContextRidges();refresh();setInterval(refresh,120000);
 if(window.parent!==window&&new URLSearchParams(location.search).get('embed')==='1'){document.documentElement.classList.add('embedded');const main=document.querySelector('main');const resize=()=>parent.postMessage({type:'esm2-height',height:main.getBoundingClientRect().height+16},'*');new ResizeObserver(resize).observe(main);resize()}
 </script></body></html>
