@@ -373,7 +373,7 @@ function prepareCheckpointRidges(){
  if(observed.some((count,i)=>count!==counts[i]))throw Error('Checkpoint score count');
  const series=sizes.map((size,i)=>{
   const complete=snap.complete_pairs[snap.models[i]]?.length??0;
-  const coverageNote=complete<snap.study_total?'Incomplete · '+fmt(complete)+'/'+fmt(snap.study_total)+' families':'';
+  const coverageNote=complete<snap.study_total?'Incomplete · '+fmt(complete)+' families complete':'';
   return {label:'ESM2-'+size,coverageNote,available:counts[i],color:ridgeColors[i],
    scores:counts[i]?shared.map(row=>row[i+3]).sort((a,b)=>a-b):[]};
  }).reverse();
@@ -429,8 +429,9 @@ function renderCheckpointRidges(){
  const rule=styles.getPropertyValue('--rule'), ink=styles.getPropertyValue('--text'), muted=styles.getPropertyValue('--muted');
  g.font='600 13px system-ui';
  const labelWidth=Math.max(...series.map(row=>g.measureText(row.name??row.label).width));
+ const sampleLabel=row=>(row.parameters?row.parameters+' · ':'')+'n = '+fmt(row.n)+' plotted';
  g.font='11px system-ui';
- const noteWidth=Math.max(...series.map(row=>g.measureText(row.coverageNote??'').width));
+ const noteWidth=Math.max(...series.map(row=>Math.max(g.measureText(row.coverageNote??'').width,g.measureText(sampleLabel(row)).width)));
  const left=Math.max(82,Math.ceil(Math.max(labelWidth,noteWidth))+16);
  const right=w-18,top=12,bottom=h-46;
  chartBounds.set(canvas,{left,right,top,bottom});
@@ -449,7 +450,7 @@ function renderCheckpointRidges(){
   const y=baselines[i];
   g.strokeStyle=rule;g.beginPath();g.moveTo(left,y);g.lineTo(right,y);g.stroke();
   g.textAlign='right';g.font='600 13px system-ui';g.fillStyle=ink;g.fillText(row.name??row.label,left-12,y-5);
-  g.font='11px system-ui';g.fillStyle=muted;g.fillText((row.parameters?row.parameters+' · ':'')+'n = '+fmt(row.n),left-12,y+10);
+  g.font='11px system-ui';g.fillStyle=muted;g.fillText(sampleLabel(row),left-12,y+10);
   if(row.coverageNote)g.fillText(row.coverageNote,left-12,y+23);
   if(!row.n){
    g.textAlign='left';g.fillText(row.available?'No shared sequences':'Awaiting verified scores',left+12,y-11);
