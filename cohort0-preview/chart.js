@@ -5,8 +5,8 @@ const style = {
   t12_35M:         { label: "ESM2-35M", color: "#a9cf77", dx: 6, dy: -35 },
   t30_150M:        { label: "ESM2-150M", color: "#69c8c1", dx: 0, dy: 30 },
   t33_650M:        { label: "ESM2-650M", color: "#d3cc86", dx: 0, dy: 25 },
-  esm3_prefix511:  { label: "ESM3 small open", color: "#8cbdf5", dx: -12, dy: -30 },
-  prott5_prefix511:{ label: "ProtT5-XL UniRef50", color: "#f3ae77", dx: 0, dy: -25 }
+  esm3_prefix511:  { label: "ESM3 small open (1.4B)", color: "#8cbdf5", dx: -12, dy: -30 },
+  prott5_prefix511:{ label: "ProtT5-XL UniRef50 (≈3B total)", color: "#f3ae77", dx: 0, dy: -25 }
 };
 
 async function start() {

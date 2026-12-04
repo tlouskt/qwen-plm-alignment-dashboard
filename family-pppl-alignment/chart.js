@@ -1,8 +1,8 @@
 "use strict";
 
 const models = [
-  {label:"ProtT5-XL UniRef50", color:"#f3ae77", symbol:"circle"},
-  {label:"ESM3 small open", color:"#8cbdf5", symbol:"diamond"}
+  {key:"ProtT5-XL UniRef50", label:"ProtT5-XL UniRef50 (≈3B total)", color:"#f3ae77", symbol:"circle"},
+  {key:"ESM3 small open", label:"ESM3 small open (1.4B)", color:"#8cbdf5", symbol:"diamond"}
 ];
 
 async function start() {
@@ -65,7 +65,7 @@ async function start() {
     chart.setAttribute("aria-label", title + ". Median sequence pseudoperplexity on the x-axis and mKNN alignment with Qwen3-14B (k=10) on the y-axis.");
 
     document.getElementById("points").replaceChildren(...tableRows.map(p => {
-      const s = models.find(m => m.label === p.model);
+      const s = models.find(m => m.key === p.model);
       const tr = document.createElement("tr");
       const family = document.createElement("th");
       family.scope = "row";
@@ -77,7 +77,7 @@ async function start() {
       marker.className = "marker " + s.symbol;
       marker.style.setProperty("--color", s.color);
       marker.setAttribute("aria-hidden", "true");
-      label.append(marker, p.model);
+      label.append(marker, s.label);
       model.append(label);
       tr.append(family, model);
       for (const value of [p.n.toLocaleString("en-US"), p.x.toFixed(4), p.y.toFixed(6)]) {
@@ -89,13 +89,13 @@ async function start() {
     }));
 
     const traces = models.map(s => {
-      const points = rows.filter(p => p.model === s.label);
+      const points = rows.filter(p => p.model === s.key);
       const highlighted = p => p.family === selector.value;
       if (!showAll) points.sort((a, b) => Number(highlighted(a)) - Number(highlighted(b)));
       return {
         type:"scatter", mode:"markers", name:s.label,
         x:points.map(p => p.x), y:points.map(p => p.y),
-        customdata:points.map(p => [p.family, p.model, p.n]),
+        customdata:points.map(p => [p.family, s.label, p.n]),
         marker:{size:showAll ? 9 : points.map(p => highlighted(p) ? 15 : 8),
           opacity:showAll ? 1 : points.map(p => highlighted(p) ? 1 : 0.4),
           color:s.color,symbol:s.symbol,line:{width:1,color:"#12191f"}},
