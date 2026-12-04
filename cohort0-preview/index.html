@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Cohort0 · Pseudoperplexity and Qwen3-14B alignment</title>
+  <style>
+    :root{color-scheme:dark;--bg:#141a20;--panel:#1c232b;--line:#394550;--text:#edf3fa;--muted:#b7c2cc;--link:#83bffd}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,sans-serif}
+    main{max-width:1020px;margin:auto;padding:28px 26px 56px}
+    a{color:var(--link);text-underline-offset:3px}
+    nav{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:14px}
+    h1{font-size:clamp(26px,4.5vw,38px);line-height:1.16;letter-spacing:-.035em;margin:28px 0 8px}
+    p{margin:0 0 16px;color:var(--muted)}
+    .lede{max-width:760px}
+    .card{margin:20px 0 16px;padding:20px 20px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+    .switch{display:flex;flex-wrap:wrap;gap:6px}
+    button{color:var(--text);background:transparent;border:1px solid #516170;border-radius:6px;padding:8px 12px;cursor:pointer;font:600 14px system-ui,sans-serif}
+    button[aria-pressed=true]{color:#e4f2ff;background:#253c50;border-color:#83bffd}
+    button:focus-visible,a:focus-visible{outline:3px solid #8fc9ff;outline-offset:3px}
+    h2{font-size:19px;margin:17px 0 4px;line-height:1.35}
+    #coverage,#method{font-size:14px}
+    #chart{width:100%;height:400px}
+    #method{margin:8px 0 2px}
+    table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+    th,td{padding:9px;text-align:right;border-bottom:1px solid var(--line)}
+    th:first-child,td:first-child{text-align:left}
+    thead th{color:var(--muted);font-weight:600}
+    .dot{display:inline-block;width:10px;height:10px;margin-right:8px;border-radius:50%;background:var(--color)}
+    footer{margin-top:18px;font-size:13px;color:var(--muted)}
+    @media(max-width:600px){main{padding:20px 12px 36px}.card{padding:12px 8px}.switch{gap:5px}button{font-size:13px;padding:7px 8px}#chart{height:340px}th,td{padding:7px 3px}table{font-size:12px}}
+  </style>
+  <script src="../assets/plotly.min.js" defer></script>
+  <script src="chart.js" defer></script>
+</head>
+<body>
+<main>
+  <nav aria-label="Dashboard"><a href="../">All reports</a><a href="../baseline.html#full-model-matrix">Cohort0 alignment matrix</a></nav>
+  <h1>Cohort0 · Pseudoperplexity and alignment</h1>
+  <p class="lede">Each point is one protein model. Its x-value is the median sequence pseudoperplexity over the first 511 residues, or the whole protein if shorter. Its y-value is raw top-10 neighbor overlap with Qwen3-14B for the same protein accessions.</p>
+  <section class="card" aria-labelledby="view-title">
+    <div class="switch" role="group" aria-label="Which proteins to compare">
+      <button type="button" data-view="shared" aria-pressed="true">All six models · shared proteins</button>
+      <button type="button" data-view="full" aria-pressed="false">All 2,048 proteins · completed models</button>
+    </div>
+    <h2 id="view-title" aria-live="polite">Matched protein scores</h2>
+    <p id="coverage"></p>
+    <div id="chart" role="img" aria-label="Median pseudoperplexity by raw alignment. Checkpoint values appear in the table below."></div>
+    <p id="method"></p>
+    <noscript>Enable JavaScript to switch between the scored subsets and display the chart.</noscript>
+  </section>
+  <table aria-label="Values for the plotted checkpoints">
+    <thead><tr><th scope="col">Checkpoint</th><th scope="col">Accessions</th><th scope="col">Median PPPL</th><th scope="col">Raw overlap</th></tr></thead>
+    <tbody id="points"></tbody>
+  </table>
+  <footer>Coverage checked December 3, 2026 at 7:46 p.m. Pacific.</footer>
+</main>
+</body>
+</html>
