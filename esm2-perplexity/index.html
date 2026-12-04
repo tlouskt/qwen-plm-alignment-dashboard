@@ -12,7 +12,6 @@ body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,san
 .pair .panel{display:grid;grid-template-columns:minmax(0,1fr);align-content:start}.pair h3{grid-row:1}.pair .marker-count{grid-row:2;text-align:right}.pair canvas{grid-row:3;min-width:0}
 .ridge-panel{margin:1.15rem 0 0}.ridge-panel figcaption{margin-bottom:.55rem}
 .ridge-panel canvas{height:465px;aspect-ratio:auto}
-.ridge-panel .context-ridges{height:325px}
 .ridge-chart{position:relative}
 .ridge-tooltip{position:absolute;pointer-events:none;z-index:1;padding:.3rem .55rem;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--text);font:13px system-ui,sans-serif;white-space:nowrap}
 .ridge-tooltip[hidden]{display:none}
@@ -78,28 +77,11 @@ html.has-expanded-plot{overflow:hidden}
 <small id="ridge-medians"></small>
 </figure>
 </section>
-<section class="plot-group" id="esm3-context-distributions" aria-labelledby="ridge-context-heading">
-<h2 id="ridge-context-heading">ESM3 context check · first 511 vs full sequence</h2>
-<figure class="panel ridge-panel">
-<figcaption><small>Top two curves use the whole cohort and score all canonical positions in each input. Bottom two use sequences longer than 511 residues and score the same canonical positions in the first 511.</small><span class="ridge-key">Median score</span></figcaption>
-<div data-zoom-group="ridge-context"></div>
-<div class="ridge-chart"><canvas id="esm3-context-ridges" class="context-ridges" role="img" aria-label="Loading ESM3 context score distributions"></canvas>
-<output class="ridge-tooltip" aria-hidden="true" hidden></output></div>
-<small id="ridge-context-medians" aria-live="polite"></small>
-</figure>
-</section>
-<section id="residue-conservation" aria-labelledby="conservation-title">
-<h2 id="conservation-title">Where ProtT5 gains over ESM3</h2>
-<p>Across 58 complete families, 18.3 million of the 44.0 million scored residues mapped to comparable family positions. In rhodopsin-family GPCRs, amino acids found in fewer than 20% of relatives at the same position account for 59.6% of the total log-score gap. In olfactory receptors they account for 64.8%.</p>
-<a href="conservation_gap.png"><img loading="lazy" width="2144" height="1040" style="display:block;width:100%;height:auto" src="conservation_gap.png" alt="ProtT5’s lead declines as the observed residue becomes more common in the two receptor families. The right panel shows each bin’s contribution, including sites outside comparable columns."></a>
-<p>In 42 of the other 56 families the gap is also larger for uncommon residues than for highly conserved residues. Pooling sites changes the pattern because some families contribute many more conserved sites with large gaps.</p>
-<p><a href="all_family_conservation.png">See each family by name</a> · <a href="family_conservation.csv">Download family measurements</a></p>
-</section>
 <section class="plot-group" aria-labelledby="family-inspect">
 <h2 id="family-inspect">Inspect a family</h2>
 <div class="controls">
 <label>ESM-2 checkpoint<select id="model"></select></label><label>Protein family<select id="family"></select></label>
-<label>Scores to display<select id="stage"><option value="0">Preliminary family sample</option><option value="1">Full-family run</option><option value="2">Short control panel</option></select></label></div>
+<label>Scores to display<select id="stage"><option value="0">Preliminary family sample</option><option value="1">Full-family run</option></select></label></div>
 <small>Purple marks pre-2019 UniRef50 matches in the ProtT5 panels. Counts use the entire selected cohort.</small>
 <p id="status" aria-live="polite">Loading verified coverage…</p>
 <button type="button" id="showVerified" hidden></button>
@@ -115,7 +97,7 @@ html.has-expanded-plot{overflow:hidden}
 <div class="tablebox"><table><thead><tr id="columns"><th scope="col">Family</th></tr></thead><tbody id="body"></tbody></table></div></section>
 <section><h2>How to read these results</h2><p>Each model scores the same canonical residues in the first 511 amino acids, or the entire sequence if shorter. Lower pseudoperplexity means that the model assigned higher probability to the observed residues.</p>
 <p>The family preview uses eight selected sequence inputs per family. Repeated inputs can map to additional proteins. A full-family result requires verified scores for every protein in the frozen cohort.</p>
-<p><a href="prott5-esm3.png">All 58 families: ProtT5-XL-UniRef50 vs ESM3</a> · <a href="short-control.pdf">16 short sequences: all four ESM-2 sizes and matched ProtT5-XL-UniRef50 (PDF)</a> · <a href="coverage.json">Coverage data (JSON)</a></p></section></main>
+<p><a href="coverage.json">Coverage data (JSON)</a></p></section></main>
 <template id="plot-zoom-template">
 <div class="plot-zoom">
 <div class="plot-actions">
@@ -131,7 +113,7 @@ for(const [i,label] of models.entries()){el('model').add(new Option(label,i));el
 function table(){let f=el('search').value.toLowerCase().trim(),stage=+el('stage').value;const body=el('body');body.replaceChildren();let hits=0,finished=0;
 for(const key of order){const a=snap.families[key];finished+=a.counts[1].filter(n=>n===a.total).length;if(!(key+' '+a.name).toLowerCase().includes(f))continue;hits++;let tr=body.insertRow(),th=document.createElement('th');th.scope='row';th.textContent=a.name+' · '+key;th.title=th.textContent;tr.append(th);a.counts[stage].forEach((n,i)=>{const b=document.createElement('button');b.textContent=fmt(n)+' / '+fmt(a.total);b.title=a.name+', '+models[i]+': '+b.textContent;b.onclick=()=>{el('model').value=i;el('family').value=key;update();el('status').scrollIntoView({block:'center'})};tr.insertCell().append(b)})}
 if(!hits){let cell=body.insertRow().insertCell();cell.colSpan=5;cell.textContent='No matching families.'}
-el('caption').textContent=(['Preliminary sample','Full-family run','Short control panel'][stage])+' · verified proteins / family total. Select a cell to see the matched plots.';el('complete').textContent='Full-family coverage: '+finished+' of '+(4*order.length)+' family–checkpoint comparisons complete.'}
+el('caption').textContent=(['Preliminary sample','Full-family run'][stage])+' · verified proteins / family total. Select a cell to see the matched plots.';el('complete').textContent='Full-family coverage: '+finished+' of '+(4*order.length)+' family–checkpoint comparisons complete.'}
 const matchColor='#ce99ff',matchCutoff='2019-01-01';
 let dateEvidence=new Map(), pooledRows=[], poolVersion='';
 async function verifiedText(path,expected){
@@ -430,16 +412,6 @@ function prepareRidges(group,series,low,high){
  ridgeCharts[group]={series,low,high,step,peak};
 }
 
-async function loadContextRidges(){
- try{
-  const data=JSON.parse(await verifiedText('esm3-context-ridges.json','1c4b7e67865cdadbfadbfd62fd653631afff0d060eb350ad7f2a22791380bbb5'));
-  prepareRidges('ridge-context',data.series,data.low,data.high);
-  renderCheckpointRidges('ridge-context');
- }catch(error){
-  el('ridge-context-medians').textContent='Could not verify the ESM3 context scores. Refresh to retry.';
- }
-}
-
 function renderRidgeCharts(){
  for(const group of Object.keys(ridgeCharts))renderCheckpointRidges(group);
 }
@@ -541,8 +513,8 @@ activeRows=[];render();el('status').textContent='Loading verified scores…';
 try{let rows=cache.get(entry.sha256);if(!rows){const response=await fetch('data/'+key+'.json?v='+entry.sha256);if(!response.ok)throw Error('fetch');const bytes=await response.arrayBuffer();const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)), n=>n.toString(16).padStart(2,'0')).join('');if(hash!==entry.sha256)throw Error('hash');rows=JSON.parse(new TextDecoder().decode(bytes));cache.set(entry.sha256,rows)}
 if(id!==seq)return;activeRows=rows.filter(r=>r[s+3][m]!=null).map(r=>[r[0],r[1],r[2],r[s+3][m]]);if(activeRows.length!==entry.counts[s][m])throw Error('count');
 const shown=render();ready=true;
-el('status').textContent=entry.name+' · '+fmt(shown)+' of '+fmt(entry.total)+' proteins shown · '+['preliminary sample','full-family run','short control panel'][s];
-const state=new URLSearchParams({family:key,model:snap.models[m],stage:['preview','production','short'][s]});
+el('status').textContent=entry.name+' · '+fmt(shown)+' of '+fmt(entry.total)+' proteins shown · '+['preliminary sample','full-family run'][s];
+const state=new URLSearchParams({family:key,model:snap.models[m],stage:['preview','production'][s]});
 if(saveLocation)history.replaceState(null,'','#'+state);}
 catch(e){if(id===seq){activeRows=[];render();el('status').textContent='Could not verify this family’s data. Refresh to retry.'}}}
 async function refresh(){try{const response=await fetch('coverage.json?t='+Math.floor(Date.now()/120000),{cache:'no-store'});if(!response.ok)throw Error('fetch');const next=await response.json();if(snap&&snap.updated===next.updated)return;
@@ -552,9 +524,9 @@ snap=next;if(changed)prepareCheckpointRidges();order=Object.keys(snap.families).
 const selected=el('family').value;
 el('family').replaceChildren(...order.map(key=>new Option(snap.families[key].name+' · '+key,key)));
 if(order.includes(selected))el('family').value=selected;
-if(first){first=false;const p=new URLSearchParams(location.hash.slice(1));el('family').value=order.includes(p.get('family'))?p.get('family'):'PF00001';el('model').value=Math.max(0,snap.models.indexOf(p.get('model')));el('stage').value=p.has('stage')?Math.max(0,['preview','production','short'].indexOf(p.get('stage'))):Number(p.has('family')||p.has('model')?snap.families[el('family').value].counts[1][+el('model').value]>0:!!bestFullRun());if(el('stage').value==='1'&&!p.has('family')&&!p.has('model'))selectVerified()}
+if(first){first=false;const p=new URLSearchParams(location.hash.slice(1));el('family').value=order.includes(p.get('family'))?p.get('family'):'PF00001';el('model').value=Math.max(0,snap.models.indexOf(p.get('model')));el('stage').value=p.has('stage')?Number(p.get('stage')!=='preview'):Number(p.has('family')||p.has('model')?snap.families[el('family').value].counts[1][+el('model').value]>0:!!bestFullRun());if(el('stage').value==='1'&&!p.has('family')&&!p.has('model'))selectVerified()}
 el('updated').textContent='Verified snapshot: '+new Date(snap.updated).toLocaleString('en-US',{timeZone:'America/Los_Angeles',timeZoneName:'short'});renderPooled();renderFamilySummary();renderRidgeCharts();await update(!el(location.hash.slice(1)))}catch(e){if(!ready)el('pool-status').textContent='Could not verify pooled scores. Retrying in two minutes.';el('updated').textContent=ready?'Refresh unavailable; displaying the last loaded snapshot.':'Coverage unavailable. Please reload.'}}
 el('poolModel').onchange=()=>{el('poolDetail').textContent='';el('family-summary-detail').textContent='';renderPooled();renderFamilySummary()};
-for(const id of ['family','model'])el(id).onchange=update;el('stage').onchange=()=>{if(snap&&el('stage').value==='1')selectVerified();update()};el('showVerified').onclick=()=>{selectVerified();update()};el('search').oninput=table;let timer;window.addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(()=>{if(ready){render();renderPooled();renderFamilySummary()}renderRidgeCharts()},120)});bindPlotZoom();loadContextRidges();refresh();setInterval(refresh,120000);
+for(const id of ['family','model'])el(id).onchange=update;el('stage').onchange=()=>{if(snap&&el('stage').value==='1')selectVerified();update()};el('showVerified').onclick=()=>{selectVerified();update()};el('search').oninput=table;let timer;window.addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(()=>{if(ready){render();renderPooled();renderFamilySummary()}renderRidgeCharts()},120)});bindPlotZoom();refresh();setInterval(refresh,120000);
 if(window.parent!==window&&new URLSearchParams(location.search).get('embed')==='1'){document.documentElement.classList.add('embedded');const main=document.querySelector('main');const resize=()=>parent.postMessage({type:'esm2-height',height:main.getBoundingClientRect().height+16},'*');new ResizeObserver(resize).observe(main);resize()}
 </script></body></html>
