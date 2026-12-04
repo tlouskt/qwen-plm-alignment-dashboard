@@ -1,4 +1,4 @@
-/* Static hosting loader; all analysis code and measurements are unchanged. */
+/* Static hosting loader for the saved alignment data. */
 (() => {
   'use strict';
   const expectedSha = 'c75cc4ddf34ccd285de6cbdf9d9becb1c11bc9b5fac31031a453e73d1b8b4f00';
@@ -84,7 +84,7 @@
       shell.style.visibility = 'hidden';
       await script('assets/dashboard_ui.js');
       await script('assets/dashboard_cka.js');
-      await script('assets/dashboard_descriptive.js');
+      await script('assets/dashboard_descriptive.js?v=full-model-matrix');
       await ready();
       shell.style.removeProperty('visibility');
       shell.removeAttribute('aria-busy');

@@ -10,7 +10,8 @@
   const plms=D.plms,byPLM=Object.fromEntries(plms.map(p=>[p.id,p]));
   const qs=[...D.qwen].sort((a,b)=>a.size_b-b.size_b),first=qs[0],last=qs[qs.length-1];
   const find=(pattern,fallback)=>plms.find(p=>pattern.test(p.id))?.id||fallback;
-  const state={section:'proteins',qwen:last.id,topN:20,proteinOrder:'high',proteinPage:0,a:find(/prot.?t5/i,plms[0].id),b:find(/esmc_300/i,plms[1].id),k:Number(D.settings.knn_ks[0]),search:'',pattern:'all',sort:'change',page:0,pageSize:12,focus:0,selected:new Set(),selectionOrigin:''};
+  const openMatrix=location.hash==='#full-model-matrix';
+  const state={section:openMatrix?'global':'proteins',qwen:last.id,topN:20,proteinOrder:'high',proteinPage:0,a:find(/prot.?t5/i,plms[0].id),b:find(/esmc_300/i,plms[1].id),k:Number(D.settings.knn_ks[0]),search:'',pattern:'all',sort:'change',page:0,pageSize:12,focus:0,selected:new Set(),selectionOrigin:''};
   const cache=new Map(),plots=new Set(),A='#0072b2',B='#d55e00';
   const sum=a=>a.reduce((s,x)=>s+x,0),number=(x,n=3)=>Number.isFinite(x)?(n<=2?x.toLocaleString('en-US',{maximumFractionDigits:n,minimumFractionDigits:n}):Math.abs(x)>0&&Math.abs(x)<1e-6?x.toExponential(2):x.toLocaleString('en-US',{maximumSignificantDigits:3})):'—';
   const signed=(x,n=3)=>(x>0?'+':'')+number(x,n),model=id=>byPLM[id]?.label||id;
@@ -98,10 +99,51 @@
     const v=guides[id];return v?{question:v[0],caption:v[1],key:v[2]}:{question:title.endsWith('?')?title:title+'?',caption:'Hover over a mark for its protein, model and measured value.',key:''};
   }
 
-  function globalMarkup(){return `<section class="simple-section" id="guided-global"><h2>How does global kNN alignment compare across protein models?</h2>${card('All PLM checkpoints across Qwen sizes','<div class="simple-heatmap-scroll"><div id="guided-global-heatmap" class="simple-plot"></div></div><p class="simple-math-key">Global kNN alignment α: mean local alignment across all '+N.toLocaleString()+' proteins. Click a cell to inspect that Qwen checkpoint and PLM.</p>')}<details id="guided-global-lines-details"><summary>Global alignment trajectories for all models</summary>${card('Global alignment across Qwen sizes','<div id="guided-global-lines" class="simple-plot"></div>')}</details></section>`;}
+  function globalMarkup(){return `<section class="simple-section" id="guided-global"><h2>How does global kNN alignment compare across protein models?</h2>
+    ${card('All PLM checkpoints across Qwen sizes','<div class="simple-heatmap-scroll"><div id="guided-global-heatmap" class="simple-plot"></div></div><p class="simple-math-key">Global kNN alignment α: mean local alignment across all '+N.toLocaleString()+' proteins. Click a cell to inspect that Qwen checkpoint and PLM.</p>')}
+    <article class="simple-card" id="full-model-matrix" aria-labelledby="full-model-matrix-title">
+      <h3 id="full-model-matrix-title">Full model matrix</h3>
+      <p class="simple-math-key">Mean fraction of shared neighbors across all ${N.toLocaleString()} proteins at k = ${state.k}. Each Qwen3 checkpoint and protein model appears on both axes.</p>
+      <div id="full-model-matrix-scroll" class="simple-table-wrap model-matrix-scroll" tabindex="0" role="region" aria-labelledby="full-model-matrix-title"></div>
+      <button type="button" id="download-full-model-matrix">Download matrix CSV</button>
+    </article>
+    <details id="guided-global-lines-details"><summary>Global alignment trajectories for all models</summary>${card('Global alignment across Qwen sizes','<div id="guided-global-lines" class="simple-plot"></div>')}</details></section>`;}
   function distributionMarkup(){const counts=pairCounts(),nPos=counts.filter(v=>v>0).length,nNeg=counts.filter(v=>v<0).length;return `<section class="simple-section" id="guided-distribution"><h2>How are local kNN differences distributed across proteins?</h2><p class="simple-comparison-key"><span><strong>Qwen:</strong> ${qs[checkpointIndex()].size_b}B · k = ${state.k}</span><span><strong>${esc(model(state.a))}</strong></span><span>versus <strong>${esc(model(state.b))}</strong></span></p>${card('What percentage of proteins has each signed local kNN difference?','<div id="guided-gap-distribution" class="simple-plot"></div>')}<p class="simple-explainer">${nPos.toLocaleString()} proteins favor ${esc(shortModel(state.a))}; ${nNeg.toLocaleString()} favor ${esc(shortModel(state.b))}; ${(N-nPos-nNeg).toLocaleString()} are tied.</p><div class="simple-equation" role="math" aria-label="The paired local difference is A minus B">D<sub>i,k</sub>(s) = ℓ<sub>i,k</sub><sup>A</sup>(s) − ℓ<sub>i,k</sub><sup>B</sup>(s)</div><p class="simple-math-key"><strong>D</strong> is one protein’s local alignment difference, A minus B. <strong>ℓ</strong> is its local alignment score (shared neighbors divided by k). <strong>i</strong> identifies the protein; <strong>k = ${state.k}</strong> is the neighbor count; <strong>s</strong> is Qwen size in billions of parameters.<br><strong>A = ${esc(shortModel(state.a))}</strong>; <strong>B = ${esc(shortModel(state.b))}</strong>. Positive D favors A; negative D favors B; zero means equal local scores.</p><details id="guided-ecdf-details"><summary>Compare local-score distributions across all models</summary>${card('Local alignment distributions · all PLMs','<div id="guided-ecdf" class="simple-plot"></div>')}</details><details id="guided-concentration-details"><summary>See how much of the difference comes from a subset</summary>${card('How concentrated are the differences?','<div id="guided-gap-concentration" class="simple-plot"></div>')}<div class="simple-equation" role="math" aria-label="Share of absolute difference accounted for by the m largest absolute differences">C(m) = ∑<sub>j=1</sub><sup>m</sup> |D<sub>(j),k</sub>| / ∑<sub>i=1</sub><sup>N</sup> |D<sub>i,k</sub>|</div><p class="simple-math-key"><strong>C(m)</strong> is the fraction of all absolute differences accounted for by the first m ranked proteins; the plot shows 100 × C(m), a percentage. <strong>m</strong> is how many proteins are included; <strong>j</strong> is a rank; <strong>D<sub>(j),k</sub></strong> is the j-th protein’s local A−B difference after sorting by largest |D| first.<br><strong>D<sub>i,k</sub></strong> is protein i’s local score with A minus its score with B, at the selected Qwen size; <strong>k = ${state.k}</strong>. <strong>A = ${esc(shortModel(state.a))}</strong>; <strong>B = ${esc(shortModel(state.b))}</strong>. <strong>|D|</strong> is the magnitude, ignoring the sign. <strong>∑</strong> means add. <strong>N = ${N.toLocaleString()}</strong> is the full reference-panel protein count. Both directions count; C(m) is undefined if every difference is zero.</p></details></section>`;}
   function differentialMarkup(){return `<div id="guided-differential-current"><p class="simple-comparison-key"><span><strong>Qwen:</strong> ${qs[checkpointIndex()].size_b}B · k = ${state.k}</span><span><strong>${esc(model(state.a))}</strong></span><span>versus <strong>${esc(model(state.b))}</strong></span></p>${card('Proteins with the largest differences at this Qwen size','<div class="simple-heatmap-scroll"><div id="guided-gap-proteins" class="simple-plot"></div></div><p class="simple-math-key">Up to 10 strongest differences in each direction; ties are ordered by protein ID. Click a bar to inspect a protein.</p>')}<p id="guided-pair-gap" class="simple-explainer"></p><div class="simple-equation" role="math" aria-label="The global alignment difference is the mean paired local alignment difference">α<sub>k</sub><sup>A</sup>(s) − α<sub>k</sub><sup>B</sup>(s) = (1/N) ∑<sub>i=1</sub><sup>N</sup> D<sub>i,k</sub>(s)</div><p class="simple-math-key"><strong>α</strong> is the global kNN alignment score, the mean of all local scores. <strong>D<sub>i,k</sub>(s)</strong> is protein i’s local score with A minus its local score with B. <strong>A = ${esc(shortModel(state.a))}</strong>; <strong>B = ${esc(shortModel(state.b))}</strong>.<br><strong>N = ${N.toLocaleString()}</strong> is the total protein count in the fixed reference panel; <strong>∑</strong> adds all N differences before dividing by N. <strong>k = ${state.k}</strong> is the neighbor count; <strong>s</strong> is Qwen size in billions of parameters.</p></div>`;}
+  const matrixByK=new Map();
+  function drawFullModelMatrix(k) {
+    const models=[...qs,...plms];
+    const labels=[...qs.map(q=>`Qwen3-${q.size_b}B`),...plms.map(p=>shortModel(p.id))];
+    if(!matrixByK.has(k)) {
+      const neighbors=models.map(m=>D.neighbors[m.id][String(k)]);
+      const scores=models.map(()=>Array(models.length));
+      // Reuse the report's saved neighbor IDs and count intersections on the full panel.
+      for(let row=0;row<models.length;row++) {
+        scores[row][row]=1;
+        const rowNeighbors=neighbors[row].map(indices=>new Set(indices));
+        for(let col=row+1;col<models.length;col++) {
+          let shared=0;
+          neighbors[col].forEach((indices,protein)=>{
+            for(const index of indices)if(rowNeighbors[protein].has(index))shared++;
+          });
+          scores[row][col]=scores[col][row]=shared/(N*k);
+        }
+      }
+      matrixByK.set(k,scores);
+    }
+    const scores=matrixByK.get(k);
+    const headers=labels.map(label=>`<th scope="col">${esc(label)}</th>`).join('');
+    const rows=scores.map((values,row)=>`<tr><th scope="row">${esc(labels[row])}</th>${values.map((score,col)=>{
+      const description=esc(`${labels[row]} × ${labels[col]}: ${score}`);
+      return `<td title="${description}" style="--matrix-shade:${0.45*score}">${score.toFixed(4)}</td>`;
+    }).join('')}</tr>`).join('');
+    $('full-model-matrix-scroll').innerHTML=`<table class="full-model-matrix" aria-label="All-model kNN overlap at k = ${k}"><thead><tr><th scope="col">Model</th>${headers}</tr></thead><tbody>${rows}</tbody></table>`;
+    $('download-full-model-matrix').onclick=()=>download(`all-model-knn-2048-k${k}.csv`,scores.map((values,row)=>Object.fromEntries([
+      ['model',models[row].id],...values.map((score,col)=>[models[col].id,score])
+    ])));
+  }
   async function drawGlobal(){
+    drawFullModelMatrix(state.k);
     const values=qs.map((q,j)=>plms.map(p=>sum(series(p.id).rows.map(r=>r.counts[j]))/(N*state.k)));
     await plot('guided-global-heatmap',[{type:'heatmap',x:plms.map(p=>shortModel(p.id)),y:qs.map(q=>q.size_b+'B'),z:values,text:values.map(row=>row.map(v=>number(v,3))),texttemplate:'%{text}',customdata:qs.map(q=>plms.map(p=>`${q.id}|${p.id}`)),hovertemplate:'Qwen %{y}<br>%{x}<br>Global kNN alignment: %{z:.3g}<extra></extra>',zmin:0,colorscale:'Viridis',textfont:{color:'auto'},colorbar:{title:{text:'Global<br>alignment α'},thickness:12}}],{height:410,showlegend:false,xaxis:{title:{text:'Protein model'},tickangle:-35},yaxis:{title:{text:'Qwen model size'},autorange:'reversed'},margin:{l:95,r:90,t:16,b:125}});
     $('guided-global-heatmap').on?.('plotly_click',e=>{const point=e.points?.[0];if(!point?.customdata)return;const [q,p]=point.customdata.split('|');state.qwen=q;state.a=p;state.proteinPage=0;window.DESCRIPTIVE.ready=false;setTimeout(render,0);});
@@ -538,5 +580,6 @@ async function drawRedundancy() {
   $('simple-clear').onclick=()=>{state.selected.clear();state.selectionOrigin='Selection cleared.';render();};
   for(const name of ['descriptive','cka','supporting'])$('show-'+name).onclick=()=>showMode(name);
   let resizeTimer;window.addEventListener('resize',()=>{clearTimeout(resizeTimer);if(!$('descriptive-report').hidden)resizeTimer=setTimeout(render,220);else if(!$('cka-report').hidden)resizeTimer=setTimeout(()=>window.CKA_REPORT.render(window.DESCRIPTIVE.getState()),220);});
+  if(openMatrix)document.addEventListener('alignment-hosted-ready',()=>$('full-model-matrix')?.scrollIntoView(),{once:true});
   const initialTop=topProteinData();state.selected=new Set(initialTop.rows.map(row=>row.i));state.focus=initialTop.rows[0].i;state.selectionOrigin=`Top ${initialTop.requested} plus score ties for Qwen ${initialTop.q.size_b}B and ${model(state.a)}, k=${state.k}.`;render();
 })();
