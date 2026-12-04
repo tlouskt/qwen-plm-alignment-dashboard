@@ -22,6 +22,9 @@
     h2{font-size:19px;margin:17px 0 4px;line-height:1.35;overflow-wrap:anywhere}
     #coverage{font-size:14px}
     #chart{width:100%;height:450px}
+    #paired-chart{width:100%;max-width:650px;aspect-ratio:1;margin:0 auto}
+    #family-alignment h2{margin:0 0 4px}
+    #family-alignment p{font-size:14px}
     .table-wrap{overflow-x:auto}
     table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
     caption{text-align:left;color:var(--muted);font-size:14px;margin:3px 0 8px}
@@ -42,7 +45,7 @@
     @media(max-width:600px){table.single-family{min-width:0}table.single-family tr>:first-child{display:none}table.single-family .model-label{white-space:normal}}
   </style>
   <script src="../assets/plotly.min.js" defer></script>
-  <script src="chart.js?v=model-sizes-20261204" defer></script>
+  <script src="chart.js?v=paired-alignment-20261204" defer></script>
 <link rel="stylesheet" href="../assets/plot-menu.css"></head>
 <body>
 <main>
@@ -56,6 +59,11 @@
     <p id="coverage" role="status"></p>
     <div id="chart" role="img" aria-label="Median sequence pseudoperplexity on the x-axis and mKNN alignment with Qwen3-14B (k=10) on the y-axis. Exact plotted values appear in the table below."></div>
     <noscript>Enable JavaScript to display the all-family scatter plot and score table.</noscript>
+  </section>
+  <section class="card" id="family-alignment" aria-labelledby="paired-title">
+    <h2 id="paired-title">ProtT5 vs. ESM3 alignment with Qwen3-14B</h2>
+    <p>Each dot is one family of 2,048 unique sequences. Above the dashed line, ESM3 has higher alignment with Qwen3-14B. Below it, ProtT5 has higher alignment.</p>
+    <div id="paired-chart" role="img" aria-label="Each family has one dot. The x-axis is ProtT5-XL UniRef50 (≈3B total) alignment and the y-axis is ESM3 small open (1.4B) alignment. Both are raw mKNN scores with Qwen3-14B at k=10. Family scores are listed in the table below."></div>
   </section>
   <details id="excluded-families">
     <summary>Excluded families</summary>

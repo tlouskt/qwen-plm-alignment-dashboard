@@ -15,10 +15,20 @@ async function start() {
   }
   const selector = document.getElementById("family");
   const chart = document.getElementById("chart");
+  const pairedChart = document.getElementById("paired-chart");
   const small = window.matchMedia("(max-width: 600px)");
   const allPoints = families.flatMap(f => f.points);
   const xMax = Math.ceil(Math.max(...allPoints.map(p => p.x)) * 1.08 / 2) * 2;
   const yMax = Math.ceil(Math.max(...allPoints.map(p => p.y)) * 1.13 / 0.05) * 0.05;
+  const pairs = families.map(f => {
+    const prott5 = f.points.find(p => p.model === "ProtT5-XL UniRef50");
+    const esm3 = f.points.find(p => p.model === "ESM3 small open");
+    if (![prott5?.y, esm3?.y].every(score => Number.isFinite(score) && score >= 0 && score <= 1)) {
+      throw new Error("Missing paired alignment scores for " + f.name);
+    }
+    return {name:f.name, prott5:prott5.y, esm3:esm3.y};
+  });
+  const pairedMax = Math.ceil(Math.max(...pairs.map(p => Math.max(p.prott5, p.esm3))) * 1.04 / 0.05) * 0.05;
   const options = families.map(f => {
     const option = document.createElement("option");
     option.value = f.name;
@@ -103,7 +113,7 @@ async function start() {
       };
     });
     const axis = {color:"#bdc9d4",gridcolor:"#35414b",zeroline:false,fixedrange:true};
-    return Plotly.react(chart, traces, {
+    const ppplDraw = Plotly.react(chart, traces, {
       autosize:true,paper_bgcolor:"#1c232b",plot_bgcolor:"#1c232b",
       font:{family:"system-ui, sans-serif",color:"#edf3fa",size:small.matches ? 11 : 13},
       margin:{l:small.matches ? 62 : 76,r:16,t:small.matches ? 66 : 43,b:58},
@@ -112,6 +122,26 @@ async function start() {
       yaxis:{...axis,title:{text:"mKNN alignment with Qwen3-14B (k=10)",standoff:12},range:[0,yMax],dtick:0.05,tickformat:".2f"},
       hovermode:"closest"
     }, {displayModeBar:false,responsive:true});
+    const highlighted = p => p.name === selector.value;
+    const displayed = showAll ? pairs : [...pairs].sort((a,b) => Number(highlighted(a)) - Number(highlighted(b)));
+    const tickAxis = {...axis,range:[0,pairedMax],dtick:0.05,tickformat:".2f",constrain:"domain"};
+    const pairedDraw = Plotly.react(pairedChart, [{
+      type:"scatter",mode:"markers",
+      x:displayed.map(p => p.prott5),y:displayed.map(p => p.esm3),text:displayed.map(p => p.name),
+      marker:{color:"#7dd8ca",size:showAll ? 9 : displayed.map(p => highlighted(p) ? 15 : 8),
+        opacity:showAll ? 0.9 : displayed.map(p => highlighted(p) ? 1 : 0.4),
+        line:{color:"#142226",width:1}},
+      hovertemplate:"<b>%{text}</b><br>ProtT5-XL UniRef50 (≈3B total): %{x:.6f}<br>ESM3 small open (1.4B): %{y:.6f}<extra></extra>"
+    }], {
+      autosize:true,paper_bgcolor:"#1c232b",plot_bgcolor:"#1c232b",showlegend:false,
+      font:{family:"system-ui, sans-serif",color:"#edf3fa",size:small.matches ? 11 : 13},
+      margin:{l:small.matches ? 65 : 85,r:18,t:14,b:small.matches ? 69 : 85},
+      xaxis:{...tickAxis,title:{text:"ProtT5-XL UniRef50 (≈3B total)<br>mKNN alignment with Qwen3-14B (k=10)",standoff:10}},
+      yaxis:{...tickAxis,scaleanchor:"x",scaleratio:1,title:{text:"ESM3 small open (1.4B)<br>mKNN alignment with Qwen3-14B (k=10)",standoff:10}},
+      shapes:[{type:"line",x0:0,y0:0,x1:pairedMax,y1:pairedMax,layer:"below",line:{color:"#a6b4c0",width:1.5,dash:"dash"}}],
+      hovermode:"closest"
+    }, {displayModeBar:false,responsive:true});
+    return Promise.all([ppplDraw,pairedDraw]);
   }
   selector.addEventListener("change", () => draw().catch(showError));
   small.addEventListener("change", () => draw().catch(showError));
