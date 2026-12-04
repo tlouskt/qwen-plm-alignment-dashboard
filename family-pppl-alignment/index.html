@@ -37,7 +37,7 @@
     @media(max-width:600px){table.single-family{min-width:0}table.single-family tr>:first-child{display:none}table.single-family .model-label{white-space:normal}}
   </style>
   <script src="../assets/plotly.min.js" defer></script>
-  <script src="chart.js" defer></script>
+  <script src="chart.js?v=all-families-20261204" defer></script>
 </head>
 <body>
 <main>
@@ -45,12 +45,12 @@
   <h1>Protein families · Pseudoperplexity and alignment</h1>
   <p class="lede">Each family has one point for ProtT5-XL UniRef50 and one for ESM3 small open. Pseudoperplexity uses the first 511 residues, or the whole sequence if shorter. Alignment is the mean fraction of each protein’s ten nearest neighbors that the protein model and Qwen3-14B share within that family.</p>
   <section class="card" aria-labelledby="view-title">
-    <label for="family">Protein family</label>
+    <label for="family">Highlight a family</label>
     <select id="family" disabled><option>Loading verified family scores…</option></select>
     <h2 id="view-title" aria-live="polite">Matched family scores</h2>
     <p id="coverage" role="status"></p>
     <div id="chart" role="img" aria-label="Median sequence pseudoperplexity on the x-axis and mKNN alignment with Qwen3-14B (k=10) on the y-axis. Exact plotted values appear in the table below."></div>
-    <noscript>Enable JavaScript to choose a family and display its chart and values.</noscript>
+    <noscript>Enable JavaScript to display the all-family scatter plot and score table.</noscript>
   </section>
   <div class="table-wrap" role="region" aria-label="Plotted values; scroll horizontally on small screens" tabindex="0">
     <table>

@@ -25,26 +25,26 @@ async function start() {
   const all = document.createElement("option");
   all.value = "__all__";
   all.textContent = "All 95 families";
-  selector.replaceChildren(...options, all);
-  selector.value = "Rhodopsin-family GPCRs";
+  selector.replaceChildren(all, ...options);
+  selector.value = all.value;
   selector.disabled = false;
+  const rows = families.flatMap(f => f.points.map(p => ({...p, family:f.name, n:f.n})));
 
   function draw() {
     const showAll = selector.value === "__all__";
     document.querySelector("table").classList.toggle("single-family", !showAll);
-    const selected = showAll ? families : families.filter(f => f.name === selector.value);
-    const rows = selected.flatMap(f => f.points.map(p => ({...p, family:f.name, n:f.n})));
-    const title = showAll ? "All 95 families · 190 paired model points" : selected[0].name;
+    const tableRows = showAll ? rows : rows.filter(p => p.family === selector.value);
+    const title = families.length + " protein families · " + rows.length + " points";
     document.getElementById("view-title").textContent = title;
     document.getElementById("coverage").textContent = showAll
-      ? "Two model points per family. Every family uses its own full frozen roster for both axes. Roster sizes appear on hover and in the table."
-      : "Both models and both axes cover the same " + selected[0].n.toLocaleString("en-US") + " proteins. Axis ranges stay fixed when you change families.";
+      ? "Hover over a point to see the family name, model, scores and number of proteins."
+      : selector.value + " is highlighted (" + tableRows[0].n.toLocaleString("en-US") + " proteins).";
     document.getElementById("table-caption").textContent = showAll
       ? "Values for all 95 eligible families (190 model points)"
-      : "Values for " + selected[0].name;
-    chart.setAttribute("aria-label", title + ". Median sequence pseudoperplexity on the x-axis and mKNN alignment with Qwen3-14B (k=10) on the y-axis. Exact values appear in the table below.");
+      : "Values for the highlighted family · " + selector.value;
+    chart.setAttribute("aria-label", title + ". Median sequence pseudoperplexity on the x-axis and mKNN alignment with Qwen3-14B (k=10) on the y-axis.");
 
-    document.getElementById("points").replaceChildren(...rows.map(p => {
+    document.getElementById("points").replaceChildren(...tableRows.map(p => {
       const s = models.find(m => m.label === p.model);
       const tr = document.createElement("tr");
       const family = document.createElement("th");
@@ -70,11 +70,15 @@ async function start() {
 
     const traces = models.map(s => {
       const points = rows.filter(p => p.model === s.label);
+      const highlighted = p => p.family === selector.value;
+      if (!showAll) points.sort((a, b) => Number(highlighted(a)) - Number(highlighted(b)));
       return {
         type:"scatter", mode:"markers", name:s.label,
         x:points.map(p => p.x), y:points.map(p => p.y),
         customdata:points.map(p => [p.family, p.model, p.n]),
-        marker:{size:showAll ? 9 : 15,color:s.color,symbol:s.symbol,line:{width:1,color:"#12191f"}},
+        marker:{size:showAll ? 9 : points.map(p => highlighted(p) ? 15 : 8),
+          opacity:showAll ? 1 : points.map(p => highlighted(p) ? 1 : 0.4),
+          color:s.color,symbol:s.symbol,line:{width:1,color:"#12191f"}},
         hovertemplate:"<b>%{customdata[0]}</b><br>%{customdata[1]}<br>%{customdata[2]:,} proteins<br>Median PPPL %{x:.4f}<br>Raw mKNN alignment %{y:.6f}<extra></extra>"
       };
     });
