@@ -33,7 +33,7 @@
     @media(max-width:600px){main{padding:20px 12px 36px}.card{padding:12px 8px}.switch{gap:5px}button{font-size:13px;padding:7px 8px}#chart{height:340px}th,td{padding:7px 3px}table{font-size:12px}}
   </style>
   <script src="../assets/plotly.min.js" defer></script>
-  <script src="chart.js" defer></script>
+  <script src="chart.js?v=mknn-k10" defer></script>
 </head>
 <body>
 <main>
@@ -47,7 +47,7 @@
     </div>
     <h2 id="view-title" aria-live="polite">Matched protein scores</h2>
     <p id="coverage"></p>
-    <div id="chart" role="img" aria-label="Median pseudoperplexity by raw alignment. Checkpoint values appear in the table below."></div>
+    <div id="chart" role="img" aria-label="Median sequence pseudoperplexity on the x-axis and mKNN alignment with Qwen3-14B (k=10) on the y-axis. Checkpoint values appear in the table below."></div>
     <p id="method"></p>
     <noscript>Enable JavaScript to switch between the scored subsets and display the chart.</noscript>
   </section>

@@ -73,7 +73,7 @@ async function start() {
       font:{family:"system-ui, sans-serif",color:"#edf3fa",size:13},showlegend:false,
       margin:{l:small.matches ? 62 : 76,r:18,t:16,b:53},
       xaxis:{...axis,title:{text:"Median sequence pseudoperplexity"},range:[0,xMax],dtick:2},
-      yaxis:{...axis,title:{text:"Raw alignment with Qwen3-14B"},range:[0,yMax],dtick:0.1,tickformat:".1f"},
+      yaxis:{...axis,title:{text:"mKNN alignment with Qwen3-14B (k=10)"},range:[0,yMax],dtick:0.1,tickformat:".1f"},
       hovermode:"closest",annotations
     }, {displayModeBar:false,responsive:true});
   }
