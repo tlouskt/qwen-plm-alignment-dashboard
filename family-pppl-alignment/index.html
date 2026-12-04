@@ -33,17 +33,22 @@
     .circle{border-radius:50%}.diamond{transform:rotate(45deg)}
     .model-label{display:flex;align-items:center;white-space:nowrap}
     footer{margin-top:18px;font-size:13px;color:var(--muted)}
+    details{margin:16px 0 24px}
+    summary{cursor:pointer;color:var(--link);font-weight:600}
+    details p{margin:8px 0}
+    #excluded-families table{min-width:0}
+    #excluded-families tr>:last-child{text-align:right}
     @media(max-width:600px){main{padding:20px 12px 36px}.card{padding:12px 8px}select{font-size:14px}#chart{height:420px}th,td{padding:7px 6px}table{font-size:12px;min-width:530px}}
     @media(max-width:600px){table.single-family{min-width:0}table.single-family tr>:first-child{display:none}table.single-family .model-label{white-space:normal}}
   </style>
   <script src="../assets/plotly.min.js" defer></script>
-  <script src="chart.js?v=all-families-20261204" defer></script>
+  <script src="chart.js?v=n2048-20261204" defer></script>
 </head>
 <body>
 <main>
   <nav aria-label="Dashboard"><a href="../">All reports</a><a href="../cohort0-preview/">Cohort0 comparison</a></nav>
   <h1>Protein families · Pseudoperplexity and alignment</h1>
-  <p class="lede">Each family has one point for ProtT5-XL UniRef50 and one for ESM3 small open. Pseudoperplexity uses the first 511 residues, or the whole sequence if shorter. Alignment is the mean fraction of each protein’s ten nearest neighbors that the protein model and Qwen3-14B share within that family.</p>
+  <p class="lede">Both models are scored on the same 2,048 proteins in each family. Median pseudoperplexity uses the first 511 residues, or the whole sequence if shorter. Alignment is the mean fraction of each protein’s ten nearest neighbors that the protein model and Qwen3-14B share within that family.</p>
   <section class="card" aria-labelledby="view-title">
     <label for="family">Highlight a family</label>
     <select id="family" disabled><option>Loading verified family scores…</option></select>
@@ -52,8 +57,16 @@
     <div id="chart" role="img" aria-label="Median sequence pseudoperplexity on the x-axis and mKNN alignment with Qwen3-14B (k=10) on the y-axis. Exact plotted values appear in the table below."></div>
     <noscript>Enable JavaScript to display the all-family scatter plot and score table.</noscript>
   </section>
+  <details id="excluded-families">
+    <summary>Excluded families</summary>
+    <p>These families had fewer than 2,048 proteins in their original cohorts. The OTUD7A/B UBA domain also lacked a valid alignment score.</p>
+    <table aria-label="Excluded families and original protein counts">
+      <thead><tr><th scope="col">Family</th><th scope="col">Proteins</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </details>
   <div class="table-wrap" role="region" aria-label="Plotted values; scroll horizontally on small screens" tabindex="0">
-    <table>
+    <table id="score-table">
       <caption id="table-caption">Values for the selected family</caption>
       <thead><tr><th scope="col">Family</th><th scope="col">Checkpoint</th><th scope="col">Proteins</th><th scope="col">Median PPPL</th><th scope="col">Raw mKNN alignment</th></tr></thead>
       <tbody id="points"></tbody>

@@ -6,10 +6,13 @@ const models = [
 ];
 
 async function start() {
-  const res = await fetch("points.json");
+  const res = await fetch("points.json?v=n2048-20261204");
   if (!res.ok) throw new Error("Could not load verified family scores.");
   const data = await res.json();
   const families = data.families;
+  if (!families.length || families.some(f => f.n !== 2048 || f.points.length !== models.length)) {
+    throw new Error("Unexpected family roster or score count.");
+  }
   const selector = document.getElementById("family");
   const chart = document.getElementById("chart");
   const small = window.matchMedia("(max-width: 600px)");
@@ -24,23 +27,40 @@ async function start() {
   });
   const all = document.createElement("option");
   all.value = "__all__";
-  all.textContent = "All 95 families";
+  all.textContent = "All " + families.length + " families";
   selector.replaceChildren(all, ...options);
   selector.value = all.value;
   selector.disabled = false;
   const rows = families.flatMap(f => f.points.map(p => ({...p, family:f.name, n:f.n})));
+  const exclusions = document.getElementById("excluded-families");
+  exclusions.querySelector("summary").textContent = "Excluded families (" + data.excluded.length + ")";
+  const excludedRows = data.excluded.map(f => {
+    const tr = document.createElement("tr");
+    const name = document.createElement("th");
+    name.scope = "row";
+    name.textContent = f.name;
+    const count = document.createElement("td");
+    count.textContent = f.n.toLocaleString("en-US");
+    tr.append(name, count);
+    return tr;
+  });
+  exclusions.querySelector("tbody").replaceChildren(...excludedRows);
+  if (location.hash === "#excluded-families") {
+    exclusions.open = true;
+    exclusions.scrollIntoView();
+  }
 
   function draw() {
     const showAll = selector.value === "__all__";
-    document.querySelector("table").classList.toggle("single-family", !showAll);
+    document.getElementById("score-table").classList.toggle("single-family", !showAll);
     const tableRows = showAll ? rows : rows.filter(p => p.family === selector.value);
-    const title = families.length + " protein families · " + rows.length + " points";
+    const title = families.length + " families · 2,048 proteins each · " + rows.length + " points";
     document.getElementById("view-title").textContent = title;
     document.getElementById("coverage").textContent = showAll
       ? "Hover over a point to see the family name, model, scores and number of proteins."
       : selector.value + " is highlighted (" + tableRows[0].n.toLocaleString("en-US") + " proteins).";
     document.getElementById("table-caption").textContent = showAll
-      ? "Values for all 95 eligible families (190 model points)"
+      ? "Values for all " + families.length + " families (" + rows.length + " model points)"
       : "Values for the highlighted family · " + selector.value;
     chart.setAttribute("aria-label", title + ". Median sequence pseudoperplexity on the x-axis and mKNN alignment with Qwen3-14B (k=10) on the y-axis.");
 
