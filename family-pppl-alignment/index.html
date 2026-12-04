@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="robots" content="noindex">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Protein families · Pseudoperplexity and Qwen3-14B alignment</title>
+  <title>2,048 unique sequences per family · Pseudoperplexity and alignment</title>
   <style>
     :root{color-scheme:dark;--bg:#141a20;--panel:#1c232b;--line:#394550;--text:#edf3fa;--muted:#b7c2cc;--link:#83bffd}
     *{box-sizing:border-box}
@@ -42,13 +42,13 @@
     @media(max-width:600px){table.single-family{min-width:0}table.single-family tr>:first-child{display:none}table.single-family .model-label{white-space:normal}}
   </style>
   <script src="../assets/plotly.min.js" defer></script>
-  <script src="chart.js?v=n2048-20261204" defer></script>
-</head>
+  <script src="chart.js?v=unique-sequences-20261204" defer></script>
+<link rel="stylesheet" href="../assets/plot-menu.css"></head>
 <body>
 <main>
-  <nav aria-label="Dashboard"><a href="../">All reports</a><a href="../cohort0-preview/">Cohort0 comparison</a></nav>
-  <h1>Protein families · Pseudoperplexity and alignment</h1>
-  <p class="lede">Both models are scored on the same 2,048 proteins in each family. Median pseudoperplexity uses the first 511 residues, or the whole sequence if shorter. Alignment is the mean fraction of each protein’s ten nearest neighbors that the protein model and Qwen3-14B share within that family.</p>
+  <nav aria-label="Dashboard"><details class="plot-menu"><summary>Plots</summary><div><a href="../family-pppl-alignment/">2,048 unique sequences per family</a><a href="../cohort0-preview/">Cohort0 · original 2,048 proteins</a></div></details> <a href="../">All reports</a><a href="../cohort0-preview/">Cohort0 comparison</a></nav>
+  <h1>2,048 unique sequences per family</h1>
+  <p class="lede">ProtT5-XL UniRef50 and ESM3 small open are scored on the same 2,048 distinct full-length sequences in each family. Median pseudoperplexity uses the first 511 residues, or the whole sequence if shorter. Alignment is the mean fraction of each protein’s ten nearest neighbors that the protein model and Qwen3-14B share within that family.</p>
   <section class="card" aria-labelledby="view-title">
     <label for="family">Highlight a family</label>
     <select id="family" disabled><option>Loading verified family scores…</option></select>

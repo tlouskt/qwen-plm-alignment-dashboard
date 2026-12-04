@@ -1,0 +1,42 @@
+details.plot-menu {
+  position: relative;
+  display: inline-block;
+  align-self: center;
+  margin: 0;
+  vertical-align: middle;
+  color: #edf3fa;
+  font: 600 14px/1.45 system-ui, sans-serif;
+}
+.plot-menu > summary {
+  padding: 5px 11px;
+  border: 1px solid #587185;
+  border-radius: 6px;
+  background: #23313c;
+  color: inherit;
+  cursor: pointer;
+}
+.plot-menu > summary:focus-visible, .plot-menu a:focus-visible {
+  outline: 2px solid #95caff;
+  outline-offset: 2px;
+}
+.plot-menu > div {
+  position: absolute;
+  z-index: 80;
+  top: calc(100% + 4px);
+  left: 0;
+  width: max-content;
+  max-width: min(78vw, 300px);
+  padding: 4px;
+  border: 1px solid #587185;
+  border-radius: 6px;
+  background: #1c2630;
+}
+.plot-menu a {
+  display: block;
+  padding: 8px 10px;
+  color: #dceeff;
+  text-align: left;
+  text-decoration: none;
+  white-space: normal;
+}
+.plot-menu a:hover, .plot-menu a:focus { background: #334552; }

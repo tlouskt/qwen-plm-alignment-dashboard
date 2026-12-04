@@ -34,10 +34,10 @@
   </style>
   <script src="../assets/plotly.min.js" defer></script>
   <script src="chart.js?v=full-roster-20261204" defer></script>
-</head>
+<link rel="stylesheet" href="../assets/plot-menu.css"></head>
 <body>
 <main>
-  <nav aria-label="Dashboard"><a href="../">All reports</a><a href="../family-pppl-alignment/">Within-family plot</a><a href="../baseline.html#full-model-matrix">Cohort0 alignment matrix</a></nav>
+  <nav aria-label="Dashboard"><details class="plot-menu"><summary>Plots</summary><div><a href="../family-pppl-alignment/">2,048 unique sequences per family</a><a href="../cohort0-preview/">Cohort0 · original 2,048 proteins</a></div></details> <a href="../">All reports</a><a href="../baseline.html#full-model-matrix">Cohort0 alignment matrix</a></nav>
   <h1>Cohort0 · Pseudoperplexity and alignment</h1>
   <p class="lede">Each point is one protein model. Its x-value is the median sequence pseudoperplexity over the first 511 residues, or the whole protein if shorter. Its y-value is raw top-10 neighbor overlap with Qwen3-14B for the same protein accessions.</p>
   <section class="card" aria-labelledby="view-title">

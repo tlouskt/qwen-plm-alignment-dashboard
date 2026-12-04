@@ -27,7 +27,7 @@ async function start() {
   });
   const all = document.createElement("option");
   all.value = "__all__";
-  all.textContent = "All " + families.length + " families";
+  all.textContent = "2,048 unique sequences per family · all families";
   selector.replaceChildren(all, ...options);
   selector.value = all.value;
   selector.disabled = false;
@@ -54,10 +54,10 @@ async function start() {
     const showAll = selector.value === "__all__";
     document.getElementById("score-table").classList.toggle("single-family", !showAll);
     const tableRows = showAll ? rows : rows.filter(p => p.family === selector.value);
-    const title = families.length + " families · 2,048 proteins each · " + rows.length + " points";
+    const title = "Median pseudoperplexity and mKNN alignment";
     document.getElementById("view-title").textContent = title;
     document.getElementById("coverage").textContent = showAll
-      ? "Hover over a point to see the family name, model, scores and number of proteins."
+      ? rows.length + " points across " + families.length + " families. Hover over a point to see its family and scores."
       : selector.value + " is highlighted (" + tableRows[0].n.toLocaleString("en-US") + " proteins).";
     document.getElementById("table-caption").textContent = showAll
       ? "Values for all " + families.length + " families (" + rows.length + " model points)"
