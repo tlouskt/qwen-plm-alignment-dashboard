@@ -1,0 +1,101 @@
+"use strict";
+
+const models = [
+  {label:"ProtT5-XL UniRef50", color:"#f3ae77", symbol:"circle"},
+  {label:"ESM3 small open", color:"#8cbdf5", symbol:"diamond"}
+];
+
+async function start() {
+  const res = await fetch("points.json");
+  if (!res.ok) throw new Error("Could not load verified family scores.");
+  const data = await res.json();
+  const families = data.families;
+  const selector = document.getElementById("family");
+  const chart = document.getElementById("chart");
+  const small = window.matchMedia("(max-width: 600px)");
+  const allPoints = families.flatMap(f => f.points);
+  const xMax = Math.ceil(Math.max(...allPoints.map(p => p.x)) * 1.08 / 2) * 2;
+  const yMax = Math.ceil(Math.max(...allPoints.map(p => p.y)) * 1.13 / 0.05) * 0.05;
+  const options = families.map(f => {
+    const option = document.createElement("option");
+    option.value = f.name;
+    option.textContent = f.name;
+    return option;
+  });
+  const all = document.createElement("option");
+  all.value = "__all__";
+  all.textContent = "All 95 families";
+  selector.replaceChildren(...options, all);
+  selector.value = "Rhodopsin-family GPCRs";
+  selector.disabled = false;
+
+  function draw() {
+    const showAll = selector.value === "__all__";
+    document.querySelector("table").classList.toggle("single-family", !showAll);
+    const selected = showAll ? families : families.filter(f => f.name === selector.value);
+    const rows = selected.flatMap(f => f.points.map(p => ({...p, family:f.name, n:f.n})));
+    const title = showAll ? "All 95 families · 190 paired model points" : selected[0].name;
+    document.getElementById("view-title").textContent = title;
+    document.getElementById("coverage").textContent = showAll
+      ? "Two model points per family. Every family uses its own full frozen roster for both axes. Roster sizes appear on hover and in the table."
+      : "Both models and both axes cover the same " + selected[0].n.toLocaleString("en-US") + " proteins. Axis ranges stay fixed when you change families.";
+    document.getElementById("table-caption").textContent = showAll
+      ? "Values for all 95 eligible families (190 model points)"
+      : "Values for " + selected[0].name;
+    chart.setAttribute("aria-label", title + ". Median sequence pseudoperplexity on the x-axis and mKNN alignment with Qwen3-14B (k=10) on the y-axis. Exact values appear in the table below.");
+
+    document.getElementById("points").replaceChildren(...rows.map(p => {
+      const s = models.find(m => m.label === p.model);
+      const tr = document.createElement("tr");
+      const family = document.createElement("th");
+      family.scope = "row";
+      family.textContent = p.family;
+      const model = document.createElement("td");
+      const label = document.createElement("span");
+      label.className = "model-label";
+      const marker = document.createElement("span");
+      marker.className = "marker " + s.symbol;
+      marker.style.setProperty("--color", s.color);
+      marker.setAttribute("aria-hidden", "true");
+      label.append(marker, p.model);
+      model.append(label);
+      tr.append(family, model);
+      for (const value of [p.n.toLocaleString("en-US"), p.x.toFixed(4), p.y.toFixed(6)]) {
+        const td = document.createElement("td");
+        td.textContent = value;
+        tr.append(td);
+      }
+      return tr;
+    }));
+
+    const traces = models.map(s => {
+      const points = rows.filter(p => p.model === s.label);
+      return {
+        type:"scatter", mode:"markers", name:s.label,
+        x:points.map(p => p.x), y:points.map(p => p.y),
+        customdata:points.map(p => [p.family, p.model, p.n]),
+        marker:{size:showAll ? 9 : 15,color:s.color,symbol:s.symbol,line:{width:1,color:"#12191f"}},
+        hovertemplate:"<b>%{customdata[0]}</b><br>%{customdata[1]}<br>%{customdata[2]:,} proteins<br>Median PPPL %{x:.4f}<br>Raw mKNN alignment %{y:.6f}<extra></extra>"
+      };
+    });
+    const axis = {color:"#bdc9d4",gridcolor:"#35414b",zeroline:false,fixedrange:true};
+    return Plotly.react(chart, traces, {
+      autosize:true,paper_bgcolor:"#1c232b",plot_bgcolor:"#1c232b",
+      font:{family:"system-ui, sans-serif",color:"#edf3fa",size:small.matches ? 11 : 13},
+      margin:{l:small.matches ? 62 : 76,r:16,t:small.matches ? 66 : 43,b:58},
+      legend:{orientation:"h",x:0,y:1.15,font:{size:small.matches ? 11 : 13},itemclick:false,itemdoubleclick:false},
+      xaxis:{...axis,title:{text:"Median sequence pseudoperplexity",standoff:12},range:[0,xMax],dtick:small.matches ? 5 : 2},
+      yaxis:{...axis,title:{text:"mKNN alignment with Qwen3-14B (k=10)",standoff:12},range:[0,yMax],dtick:0.05,tickformat:".2f"},
+      hovermode:"closest"
+    }, {displayModeBar:false,responsive:true});
+  }
+  selector.addEventListener("change", () => draw().catch(showError));
+  small.addEventListener("change", () => draw().catch(showError));
+  await draw();
+}
+
+function showError() {
+  document.getElementById("coverage").textContent = "The verified chart could not be loaded. Reload this page to try again.";
+}
+
+start().catch(showError);

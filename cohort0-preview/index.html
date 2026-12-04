@@ -33,17 +33,17 @@
     @media(max-width:600px){main{padding:20px 12px 36px}.card{padding:12px 8px}.switch{gap:5px}button{font-size:13px;padding:7px 8px}#chart{height:340px}th,td{padding:7px 3px}table{font-size:12px}}
   </style>
   <script src="../assets/plotly.min.js" defer></script>
-  <script src="chart.js?v=mknn-k10" defer></script>
+  <script src="chart.js?v=full-roster-20261204" defer></script>
 </head>
 <body>
 <main>
-  <nav aria-label="Dashboard"><a href="../">All reports</a><a href="../baseline.html#full-model-matrix">Cohort0 alignment matrix</a></nav>
+  <nav aria-label="Dashboard"><a href="../">All reports</a><a href="../family-pppl-alignment/">Within-family plot</a><a href="../baseline.html#full-model-matrix">Cohort0 alignment matrix</a></nav>
   <h1>Cohort0 · Pseudoperplexity and alignment</h1>
   <p class="lede">Each point is one protein model. Its x-value is the median sequence pseudoperplexity over the first 511 residues, or the whole protein if shorter. Its y-value is raw top-10 neighbor overlap with Qwen3-14B for the same protein accessions.</p>
   <section class="card" aria-labelledby="view-title">
     <div class="switch" role="group" aria-label="Which proteins to compare">
-      <button type="button" data-view="shared" aria-pressed="true">All six models · shared proteins</button>
-      <button type="button" data-view="full" aria-pressed="false">All 2,048 proteins · completed models</button>
+      <button type="button" data-view="full" aria-pressed="true">All 2,048 proteins · completed models</button>
+      <button type="button" data-view="shared" aria-pressed="false">Dec 3 subset · 38 proteins</button>
     </div>
     <h2 id="view-title" aria-live="polite">Matched protein scores</h2>
     <p id="coverage"></p>
@@ -55,7 +55,7 @@
     <thead><tr><th scope="col">Checkpoint</th><th scope="col">Accessions</th><th scope="col">Median PPPL</th><th scope="col">Raw overlap</th></tr></thead>
     <tbody id="points"></tbody>
   </table>
-  <footer>Coverage checked December 3, 2026 at 7:46 p.m. Pacific.</footer>
+  <footer>Full-roster coverage checked December 4, 2026 (Pacific).</footer>
 </main>
 </body>
 </html>

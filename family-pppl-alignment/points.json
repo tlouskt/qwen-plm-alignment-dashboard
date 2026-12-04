@@ -1,0 +1,1527 @@
+{
+  "reference": "Qwen3-14B",
+  "pppl_snapshot": "2026-12-03T18:34:44+00:00",
+  "source_sha256": "2ece43b985d3859cad08a8755e429d442b900bd8b9d01869c7419a295ba15e5f",
+  "families": [
+    {
+      "name": "3-dehydroquinate synthase II N-terminal domain",
+      "n": 1537,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 4.239786249783174,
+          "y": 0.03077423758804798
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 5.115116808470007,
+          "y": 0.029407938942313194
+        }
+      ]
+    },
+    {
+      "name": "ABC transporter",
+      "n": 2048,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 3.131931679834684,
+          "y": 0.11538086086511612
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 3.475321964172896,
+          "y": 0.11923827975988388
+        }
+      ]
+    },
+    {
+      "name": "Acyl-CoA dehydrogenase, N-terminal domain",
+      "n": 2048,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 2.8413834814171652,
+          "y": 0.07211914658546448
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 3.4933383896467634,
+          "y": 0.07358399033546448
+        }
+      ]
+    },
+    {
+      "name": "Adenylate kinase",
+      "n": 2048,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 2.8112238480701617,
+          "y": 0.05258788913488388
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 3.012161048319464,
+          "y": 0.05092773586511612
+        }
+      ]
+    },
+    {
+      "name": "Alpha-glucan water dikinase 1 Ig-like N-terminal domain",
+      "n": 610,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 6.899549467910328,
+          "y": 0.027540985494852066
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 11.742398749547128,
+          "y": 0.038688525557518005
+        }
+      ]
+    },
+    {
+      "name": "ApaG domain",
+      "n": 2048,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 3.282344080690196,
+          "y": 0.02436523325741291
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 3.9161655564252387,
+          "y": 0.02490234375
+        }
+      ]
+    },
+    {
+      "name": "Arterivirus GL envelope glycoprotein",
+      "n": 2048,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 4.511837532182277,
+          "y": 0.04155273735523224
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 16.25990625051743,
+          "y": 0.03779297322034836
+        }
+      ]
+    },
+    {
+      "name": "ATPase family associated with various cellular activities (AAA)",
+      "n": 2048,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 3.152773891702463,
+          "y": 0.15346679091453552
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 4.3388390926323215,
+          "y": 0.14633789658546448
+        }
+      ]
+    },
+    {
+      "name": "Autotransporter beta-domain",
+      "n": 2048,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 4.8290447118080175,
+          "y": 0.066650390625
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 6.142774346346837,
+          "y": 0.0671386793255806
+        }
+      ]
+    },
+    {
+      "name": "B12-dependent ribonucleotide reductase, insertion domain",
+      "n": 723,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 4.342716806024679,
+          "y": 0.06749653816223145
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 6.007570891439174,
+          "y": 0.05864454060792923
+        }
+      ]
+    },
+    {
+      "name": "Bacterial Peptidase A24 N-terminal domain",
+      "n": 2048,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 3.4984977444287297,
+          "y": 0.01215820387005806
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 3.487363721004659,
+          "y": 0.011474610306322575
+        }
+      ]
+    },
+    {
+      "name": "Bunyavirus nucleocapsid (N) protein",
+      "n": 347,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 16.87097437358,
+          "y": 0.038616713136434555
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 16.661699134057585,
+          "y": 0.03688760846853256
+        }
+      ]
+    },
+    {
+      "name": "C-terminal topoisomerase domain",
+      "n": 2048,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 3.35223950482025,
+          "y": 0.011767578311264515
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 5.08551824111651,
+          "y": 0.01059570349752903
+        }
+      ]
+    },
+    {
+      "name": "Calpain inhibitor",
+      "n": 1802,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 6.128370976070709,
+          "y": 0.003773585194721818
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 9.490256207380995,
+          "y": 0.004051054362207651
+        }
+      ]
+    },
+    {
+      "name": "CDK-activating kinase assembly factor MAT1",
+      "n": 2048,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 5.923874448955993,
+          "y": 0.03037109412252903
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 8.62348363653919,
+          "y": 0.03017578274011612
+        }
+      ]
+    },
+    {
+      "name": "CDK5 regulatory subunit-associated protein 3",
+      "n": 1673,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 4.335195760086572,
+          "y": 0.02552301250398159
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 13.217022739866264,
+          "y": 0.02349073626101017
+        }
+      ]
+    },
+    {
+      "name": "Centrosomal C10orf90",
+      "n": 376,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 16.174749503159816,
+          "y": 0.06170212849974632
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 17.098741376902517,
+          "y": 0.06755319237709045
+        }
+      ]
+    },
+    {
+      "name": "Ceramide kinase PH domain",
+      "n": 1181,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 3.543574620633524,
+          "y": 0.055800169706344604
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 7.247775750887833,
+          "y": 0.05012701451778412
+        }
+      ]
+    },
+    {
+      "name": "Cilium assembly protein DZIP1 domain",
+      "n": 1147,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 4.183330399334167,
+          "y": 0.04507410526275635
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 11.503250380296777,
+          "y": 0.042720142751932144
+        }
+      ]
+    },
+    {
+      "name": "Cytochrome C biogenesis protein transmembrane region",
+      "n": 560,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 4.205835354913269,
+          "y": 0.10321429371833801
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 5.047104807134778,
+          "y": 0.10160714387893677
+        }
+      ]
+    },
+    {
+      "name": "D-arabinono-1,4-lactone oxidase",
+      "n": 2048,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 3.203629340769414,
+          "y": 0.04013672098517418
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 3.8372805386209725,
+          "y": 0.04042968899011612
+        }
+      ]
+    },
+    {
+      "name": "Dihydroxy-acid/6-phosphogluconate dehydratase N-terminal",
+      "n": 2048,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 2.4204152590188093,
+          "y": 0.02680664137005806
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 2.9541871583591766,
+          "y": 0.02460937574505806
+        }
+      ]
+    },
+    {
+      "name": "DNA-binding protein BldD-like, C-terminal domain",
+      "n": 730,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 2.0369460632174974,
+          "y": 0.02753424644470215
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 5.766533252379436,
+          "y": 0.02753424644470215
+        }
+      ]
+    },
+    {
+      "name": "DYW family of nucleic acid deaminases",
+      "n": 2048,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 4.499029491823013,
+          "y": 0.06166992336511612
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 5.262659075192324,
+          "y": 0.05888672173023224
+        }
+      ]
+    },
+    {
+      "name": "Elongation factor Tu GTP binding domain",
+      "n": 2048,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 2.406181452595338,
+          "y": 0.12470702826976776
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 3.0669420639979537,
+          "y": 0.11870117485523224
+        }
+      ]
+    },
+    {
+      "name": "Ephrin cysteine rich domain",
+      "n": 2048,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 2.4088032235330132,
+          "y": 0.054931640625
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 7.1728525745661305,
+          "y": 0.06318359076976776
+        }
+      ]
+    },
+    {
+      "name": "Fumarase C C-terminus",
+      "n": 2048,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 2.310324058811727,
+          "y": 0.02592773362994194
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 2.6069012755444163,
+          "y": 0.02192382887005806
+        }
+      ]
+    },
+    {
+      "name": "GAF and HTH_10 associated domain",
+      "n": 673,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 4.902008046037337,
+          "y": 0.05512630194425583
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 6.012403457598687,
+          "y": 0.056760773062705994
+        }
+      ]
+    },
+    {
+      "name": "GH3 family N-terminal domain",
+      "n": 2048,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 2.9716048585282593,
+          "y": 0.0341796875
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 4.472244878375529,
+          "y": 0.03193359449505806
+        }
+      ]
+    },
+    {
+      "name": "Glucosamine inositolphosphorylceramide transferase 1, N-terminal",
+      "n": 625,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 5.315054275516015,
+          "y": 0.02112000063061714
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 8.002387770429488,
+          "y": 0.02160000056028366
+        }
+      ]
+    },
+    {
+      "name": "Glycosyl hydrolase family 48",
+      "n": 945,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 2.7784135161987127,
+          "y": 0.04931217059493065
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 5.40512724529438,
+          "y": 0.05481481924653053
+        }
+      ]
+    },
+    {
+      "name": "Glycosyltransferase 61",
+      "n": 2048,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 5.988019648848518,
+          "y": 0.04008789360523224
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 8.51663683128907,
+          "y": 0.0400390662252903
+        }
+      ]
+    },
+    {
+      "name": "Golgi-localised syntaxin-1-binding clamp",
+      "n": 1764,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 5.356933408021494,
+          "y": 0.032086167484521866
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 13.358492889593032,
+          "y": 0.03429705277085304
+        }
+      ]
+    },
+    {
+      "name": "Haemagglutinin",
+      "n": 2048,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 2.49123385593592,
+          "y": 0.00834960862994194
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 16.216247361637897,
+          "y": 0.008740234188735485
+        }
+      ]
+    },
+    {
+      "name": "Hermansky-Pudlak syndrome 3 protein, N-terminal",
+      "n": 425,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 6.906047173605883,
+          "y": 0.04682352766394615
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 14.229687545157093,
+          "y": 0.04682352766394615
+        }
+      ]
+    },
+    {
+      "name": "Hermansky-Pudlak syndrome 6 protein N-terminal domain",
+      "n": 398,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 11.736741128324201,
+          "y": 0.06884422153234482
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 12.560686539186438,
+          "y": 0.06331658363342285
+        }
+      ]
+    },
+    {
+      "name": "His Kinase A (phospho-acceptor) domain",
+      "n": 2048,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 4.40217713592164,
+          "y": 0.03623046725988388
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 5.211171557215643,
+          "y": 0.03837890923023224
+        }
+      ]
+    },
+    {
+      "name": "Homeodomain",
+      "n": 2048,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 3.429088575275174,
+          "y": 0.17099609971046448
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 7.6534365736467596,
+          "y": 0.19326172769069672
+        }
+      ]
+    },
+    {
+      "name": "Homocitrate synthase post-HMGL domain-like",
+      "n": 2048,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 2.827835179188132,
+          "y": 0.06010742485523224
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 3.308527761385368,
+          "y": 0.06289061903953552
+        }
+      ]
+    },
+    {
+      "name": "HPC2 and ubinuclein domain",
+      "n": 617,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 5.750447312903266,
+          "y": 0.08200972527265549
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 13.953208298883279,
+          "y": 0.07779579609632492
+        }
+      ]
+    },
+    {
+      "name": "Hsp70 protein",
+      "n": 2048,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 2.021443799107156,
+          "y": 0.09453124552965164
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 2.4371356138676794,
+          "y": 0.07783203572034836
+        }
+      ]
+    },
+    {
+      "name": "IBH1-like, N-terminal domain",
+      "n": 694,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 5.20801220522444,
+          "y": 0.09236311167478561
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 6.689482440706241,
+          "y": 0.0920749381184578
+        }
+      ]
+    },
+    {
+      "name": "Immunoglobulin V-set domain",
+      "n": 2048,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 3.9078061375346835,
+          "y": 0.281494140625
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 7.514812097458083,
+          "y": 0.2637695372104645
+        }
+      ]
+    },
+    {
+      "name": "Influenza non-structural protein (NS2)",
+      "n": 709,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 14.766745430691834,
+          "y": 0.018617771565914154
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 15.228070314643542,
+          "y": 0.019746119156479836
+        }
+      ]
+    },
+    {
+      "name": "KLHDC2/KLHL20/DRC7 Kelch-repeats domain",
+      "n": 2048,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 3.5414897734869486,
+          "y": 0.20712889730930328
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 7.071343209447004,
+          "y": 0.18789063394069672
+        }
+      ]
+    },
+    {
+      "name": "L-arabinose isomerase C-terminal domain",
+      "n": 2048,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 2.649116731475093,
+          "y": 0.00971679762005806
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 3.0343456358197045,
+          "y": 0.00888671912252903
+        }
+      ]
+    },
+    {
+      "name": "La domain",
+      "n": 2048,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 4.1517762657363635,
+          "y": 0.08706054836511612
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 9.887449805627313,
+          "y": 0.08598633110523224
+        }
+      ]
+    },
+    {
+      "name": "Large ribosomal RNA subunit accumulation protein YceD",
+      "n": 2048,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 4.649396804500638,
+          "y": 0.00624999962747097
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 5.39102083504729,
+          "y": 0.006640625186264515
+        }
+      ]
+    },
+    {
+      "name": "Leucine Rich Repeat",
+      "n": 1032,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 3.611341250954456,
+          "y": 0.035465117543935776
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 5.445046799474836,
+          "y": 0.03032946027815342
+        }
+      ]
+    },
+    {
+      "name": "Leucyl-tRNA synthetase, editing domain",
+      "n": 2048,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 2.3055752133026006,
+          "y": 0.014160157181322575
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 2.663738180193075,
+          "y": 0.015869140625
+        }
+      ]
+    },
+    {
+      "name": "LIM domain",
+      "n": 2048,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 2.593550045863214,
+          "y": 0.2070312649011612
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 7.9294187163570395,
+          "y": 0.20249025523662567
+        }
+      ]
+    },
+    {
+      "name": "Major surface antigen from hepadnavirus",
+      "n": 2048,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 1.2069195336177387,
+          "y": 0.03090820088982582
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 14.613931937951813,
+          "y": 0.02753906324505806
+        }
+      ]
+    },
+    {
+      "name": "Mechanosensitive ion channel, transmembrane helix 1",
+      "n": 1225,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 5.1078208830317475,
+          "y": 0.02546938881278038
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 7.802726255873636,
+          "y": 0.026285715401172638
+        }
+      ]
+    },
+    {
+      "name": "Methyltransferase domain",
+      "n": 2048,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 3.8623171765303286,
+          "y": 0.08061523735523224
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 4.343146786509813,
+          "y": 0.083251953125
+        }
+      ]
+    },
+    {
+      "name": "N-acetylglucosamine binding protein domain 2",
+      "n": 426,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 4.241812563316891,
+          "y": 0.06948357075452805
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 6.416087703159462,
+          "y": 0.06431925296783447
+        }
+      ]
+    },
+    {
+      "name": "N-terminal TM domain of oligopeptide transport permease C",
+      "n": 2048,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 3.599937064729184,
+          "y": 0.03076171875
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 4.07695914987845,
+          "y": 0.03203125298023224
+        }
+      ]
+    },
+    {
+      "name": "NADH ubiquinone oxidoreductase, 20 Kd subunit",
+      "n": 2048,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 3.0778329844817716,
+          "y": 0.07822265475988388
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 4.23226941161424,
+          "y": 0.07470703125
+        }
+      ]
+    },
+    {
+      "name": "Neuraminidase",
+      "n": 2048,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 12.553732941343977,
+          "y": 0.00390625
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 16.778478316032995,
+          "y": 0.003613281063735485
+        }
+      ]
+    },
+    {
+      "name": "Nineteen complex-related protein 2",
+      "n": 353,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 6.320633108900291,
+          "y": 0.1906515508890152
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 13.324463015640111,
+          "y": 0.16543909907341003
+        }
+      ]
+    },
+    {
+      "name": "Nitric oxide reductase subunit B, cytochrome c-like domain",
+      "n": 1931,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 3.2647132853390746,
+          "y": 0.018539616838097572
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 5.146639239391668,
+          "y": 0.01517348550260067
+        }
+      ]
+    },
+    {
+      "name": "Nitrogen Permease regulator of amino acid transport activity 3",
+      "n": 2048,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 5.64108606335342,
+          "y": 0.01103515550494194
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 12.156376073813984,
+          "y": 0.011474609375
+        }
+      ]
+    },
+    {
+      "name": "NNF2 middle helical domain",
+      "n": 473,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 8.271254917130808,
+          "y": 0.027484143152832985
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 15.37989070458697,
+          "y": 0.034038055688142776
+        }
+      ]
+    },
+    {
+      "name": "Olfactory receptor",
+      "n": 2048,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 2.9571233406623585,
+          "y": 0.012548827566206455
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 4.404126503991236,
+          "y": 0.01123046875
+        }
+      ]
+    },
+    {
+      "name": "PAZ domain",
+      "n": 2048,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 3.07653663802843,
+          "y": 0.07675781100988388
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 10.943723812308004,
+          "y": 0.06894531100988388
+        }
+      ]
+    },
+    {
+      "name": "Peptidase C26",
+      "n": 2048,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 3.8169842440571626,
+          "y": 0.02358398586511612
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 4.286733147775568,
+          "y": 0.02192382887005806
+        }
+      ]
+    },
+    {
+      "name": "Peptidase family M28",
+      "n": 2048,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 3.9300876090124732,
+          "y": 0.0786132887005806
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 4.636245573214822,
+          "y": 0.07197266072034836
+        }
+      ]
+    },
+    {
+      "name": "Peptidase family M49",
+      "n": 2048,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 3.0397888463487464,
+          "y": 0.02182617038488388
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 5.291831998244481,
+          "y": 0.01767578162252903
+        }
+      ]
+    },
+    {
+      "name": "Pre-mRNA-splicing factor BUD31",
+      "n": 2048,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 2.0206089322470957,
+          "y": 0.025634765625
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 13.64548855881679,
+          "y": 0.02329101786017418
+        }
+      ]
+    },
+    {
+      "name": "Protein kinase domain",
+      "n": 2048,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 4.794028163886051,
+          "y": 0.0659179762005806
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 6.346345577550844,
+          "y": 0.05996094271540642
+        }
+      ]
+    },
+    {
+      "name": "Protein of unknown function (DUF808)",
+      "n": 2048,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 3.1075997424426793,
+          "y": 0.00996093824505806
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 2.727364738593108,
+          "y": 0.00991210900247097
+        }
+      ]
+    },
+    {
+      "name": "Protein prenyltransferase alpha subunit repeat",
+      "n": 2048,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 4.5334934341134625,
+          "y": 0.02792968973517418
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 6.660277122164937,
+          "y": 0.02739257737994194
+        }
+      ]
+    },
+    {
+      "name": "Queuosine biosynthesis protein QueC",
+      "n": 2048,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 2.8287419428152596,
+          "y": 0.02373046800494194
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 3.0689477065151776,
+          "y": 0.02309570461511612
+        }
+      ]
+    },
+    {
+      "name": "Ras family",
+      "n": 2048,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 3.1289662822882027,
+          "y": 0.11054687947034836
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 4.640469921891494,
+          "y": 0.10419921576976776
+        }
+      ]
+    },
+    {
+      "name": "Retroviral Vif (Viral infectivity) protein",
+      "n": 1847,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 1.9878518318967882,
+          "y": 0.008283703587949276
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 19.647288597484362,
+          "y": 0.007200866937637329
+        }
+      ]
+    },
+    {
+      "name": "Rhodopsin-family GPCRs",
+      "n": 2048,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 3.873727179748217,
+          "y": 0.255126953125
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 7.540378142692084,
+          "y": 0.19965818524360657
+        }
+      ]
+    },
+    {
+      "name": "Ribosomal protein L6",
+      "n": 2048,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 2.6203051864258065,
+          "y": 0.02265625074505806
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 2.5468534664345066,
+          "y": 0.02065429650247097
+        }
+      ]
+    },
+    {
+      "name": "Ribosomal protein S21e",
+      "n": 567,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 4.086249617292128,
+          "y": 0.1012345626950264
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 7.895112210911596,
+          "y": 0.09470899403095245
+        }
+      ]
+    },
+    {
+      "name": "Ribosomal protein S7p/S5e",
+      "n": 2048,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 2.451431422032339,
+          "y": 0.02548828162252903
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 2.7149283528875214,
+          "y": 0.02646484412252903
+        }
+      ]
+    },
+    {
+      "name": "Ribosomal Proteins L2, RNA binding N-terminal domain",
+      "n": 2048,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 2.388729031902336,
+          "y": 0.03530273586511612
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 2.7576082111143734,
+          "y": 0.03500976413488388
+        }
+      ]
+    },
+    {
+      "name": "RNA 3'-terminal phosphate cyclase (RTC), insert domain",
+      "n": 2048,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 3.453572958925839,
+          "y": 0.03076172061264515
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 4.263023415639681,
+          "y": 0.03261718899011612
+        }
+      ]
+    },
+    {
+      "name": "RNA replicase, beta-chain",
+      "n": 868,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 7.097391040892376,
+          "y": 0.0031105992384254932
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 10.00725838241489,
+          "y": 0.0027649770490825176
+        }
+      ]
+    },
+    {
+      "name": "Schlafen, AlbA_2",
+      "n": 1064,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 4.789756992337317,
+          "y": 0.12640978395938873
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 8.042997932310291,
+          "y": 0.12650375068187714
+        }
+      ]
+    },
+    {
+      "name": "Sigma2 domain of PhyR",
+      "n": 2048,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 3.5319390446761165,
+          "y": 0.01894531399011612
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 3.860747283323586,
+          "y": 0.01948242262005806
+        }
+      ]
+    },
+    {
+      "name": "Snf7",
+      "n": 2048,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 2.7357102415108843,
+          "y": 0.08051759004592896
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 5.129544428799058,
+          "y": 0.07358399033546448
+        }
+      ]
+    },
+    {
+      "name": "Streptomyces extracellular neutral proteinase (M7) family",
+      "n": 1755,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 3.436836221329918,
+          "y": 0.012250712141394615
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 4.123775228600122,
+          "y": 0.009002849459648132
+        }
+      ]
+    },
+    {
+      "name": "Telomere-associated protein TERB2",
+      "n": 373,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 7.769863581377482,
+          "y": 0.06890080869197845
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 17.349005828772714,
+          "y": 0.06487935036420822
+        }
+      ]
+    },
+    {
+      "name": "TM129 PH-like domain",
+      "n": 599,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 5.246640625235366,
+          "y": 0.060934897512197495
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 12.902629878437406,
+          "y": 0.06427379697561264
+        }
+      ]
+    },
+    {
+      "name": "Transcription initiation factor IIA, gamma subunit",
+      "n": 2048,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 2.6056411341259684,
+          "y": 0.01274414174258709
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 15.738934527105908,
+          "y": 0.011669921688735485
+        }
+      ]
+    },
+    {
+      "name": "Transferrin",
+      "n": 2048,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 3.6280566556013145,
+          "y": 0.05039062350988388
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 5.721635134745502,
+          "y": 0.05048828572034836
+        }
+      ]
+    },
+    {
+      "name": "tRNA-binding domain",
+      "n": 658,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 3.6113902797610384,
+          "y": 0.019604861736297607
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 4.342005115856386,
+          "y": 0.01975684054195881
+        }
+      ]
+    },
+    {
+      "name": "UDP-3-O-acyl N-acetylglycosamine deacetylase",
+      "n": 2048,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 2.936025707648982,
+          "y": 0.01401367038488388
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 3.1537315089724767,
+          "y": 0.01313476637005806
+        }
+      ]
+    },
+    {
+      "name": "Viral coat protein",
+      "n": 798,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 7.879151590944897,
+          "y": 0.04135338217020035
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 15.19081462576403,
+          "y": 0.033959902822971344
+        }
+      ]
+    },
+    {
+      "name": "Wntless, GOLD domain",
+      "n": 1357,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 2.4506010780568666,
+          "y": 0.019675755873322487
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 12.826584676672761,
+          "y": 0.01989683136343956
+        }
+      ]
+    },
+    {
+      "name": "YceG-like family",
+      "n": 2048,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 3.7779227702593516,
+          "y": 0.00449218787252903
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 3.959376614448818,
+          "y": 0.005419922061264515
+        }
+      ]
+    },
+    {
+      "name": "zinc-finger of a C2HC-type",
+      "n": 437,
+      "points": [
+        {
+          "model": "ProtT5-XL UniRef50",
+          "x": 4.0433774173072825,
+          "y": 0.14485126733779907
+        },
+        {
+          "model": "ESM3 small open",
+          "x": 7.388474965445456,
+          "y": 0.14713959395885468
+        }
+      ]
+    }
+  ]
+}

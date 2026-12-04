@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Protein families · Pseudoperplexity and Qwen3-14B alignment</title>
+  <style>
+    :root{color-scheme:dark;--bg:#141a20;--panel:#1c232b;--line:#394550;--text:#edf3fa;--muted:#b7c2cc;--link:#83bffd}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,sans-serif}
+    main{max-width:1020px;margin:auto;padding:28px 26px 56px}
+    a{color:var(--link);text-underline-offset:3px}
+    nav{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:14px}
+    h1{font-size:clamp(26px,4.5vw,38px);line-height:1.16;letter-spacing:-.035em;margin:28px 0 8px}
+    p{margin:0 0 16px;color:var(--muted)}
+    .lede{max-width:790px}
+    .card{margin:20px 0 16px;padding:20px 20px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+    label{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+    select{max-width:100%;width:100%;padding:10px 12px;color:var(--text);background:#25303b;border:1px solid #637583;border-radius:6px;font:15px system-ui,sans-serif}
+    select:focus-visible,a:focus-visible,.table-wrap:focus-visible{outline:3px solid #8fc9ff;outline-offset:3px}
+    h2{font-size:19px;margin:17px 0 4px;line-height:1.35;overflow-wrap:anywhere}
+    #coverage{font-size:14px}
+    #chart{width:100%;height:450px}
+    .table-wrap{overflow-x:auto}
+    table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+    caption{text-align:left;color:var(--muted);font-size:14px;margin:3px 0 8px}
+    th,td{padding:9px;text-align:right;border-bottom:1px solid var(--line)}
+    th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
+    thead th{color:var(--muted);font-weight:600}
+    tbody th{font-weight:500}
+    .marker{display:inline-block;width:10px;height:10px;margin-right:8px;background:var(--color);flex-shrink:0}
+    .circle{border-radius:50%}.diamond{transform:rotate(45deg)}
+    .model-label{display:flex;align-items:center;white-space:nowrap}
+    footer{margin-top:18px;font-size:13px;color:var(--muted)}
+    @media(max-width:600px){main{padding:20px 12px 36px}.card{padding:12px 8px}select{font-size:14px}#chart{height:420px}th,td{padding:7px 6px}table{font-size:12px;min-width:530px}}
+    @media(max-width:600px){table.single-family{min-width:0}table.single-family tr>:first-child{display:none}table.single-family .model-label{white-space:normal}}
+  </style>
+  <script src="../assets/plotly.min.js" defer></script>
+  <script src="chart.js" defer></script>
+</head>
+<body>
+<main>
+  <nav aria-label="Dashboard"><a href="../">All reports</a><a href="../cohort0-preview/">Cohort0 comparison</a></nav>
+  <h1>Protein families · Pseudoperplexity and alignment</h1>
+  <p class="lede">Each family has one point for ProtT5-XL UniRef50 and one for ESM3 small open. Pseudoperplexity uses the first 511 residues, or the whole sequence if shorter. Alignment is the mean fraction of each protein’s ten nearest neighbors that the protein model and Qwen3-14B share within that family.</p>
+  <section class="card" aria-labelledby="view-title">
+    <label for="family">Protein family</label>
+    <select id="family" disabled><option>Loading verified family scores…</option></select>
+    <h2 id="view-title" aria-live="polite">Matched family scores</h2>
+    <p id="coverage" role="status"></p>
+    <div id="chart" role="img" aria-label="Median sequence pseudoperplexity on the x-axis and mKNN alignment with Qwen3-14B (k=10) on the y-axis. Exact plotted values appear in the table below."></div>
+    <noscript>Enable JavaScript to choose a family and display its chart and values.</noscript>
+  </section>
+  <div class="table-wrap" role="region" aria-label="Plotted values; scroll horizontally on small screens" tabindex="0">
+    <table>
+      <caption id="table-caption">Values for the selected family</caption>
+      <thead><tr><th scope="col">Family</th><th scope="col">Checkpoint</th><th scope="col">Proteins</th><th scope="col">Median PPPL</th><th scope="col">Raw mKNN alignment</th></tr></thead>
+      <tbody id="points"></tbody>
+    </table>
+  </div>
+  <footer>Family pseudoperplexity scores from December 3, 2026. Raw alignment scores come from the original family runs.</footer>
+</main>
+</body>
+</html>

@@ -13,17 +13,16 @@ async function start() {
   const res = await fetch("points.json");
   if (!res.ok) throw new Error("Could not load verified checkpoint scores.");
   const data = await res.json();
-  const allPoints = [...data.shared.points, ...data.full.points];
-  const xMax = Math.ceil(Math.max(...allPoints.map(p => p.x)) * 1.08 / 2) * 2;
-  const yMax = Math.ceil(Math.max(...allPoints.map(p => p.y)) * 1.13 * 10) / 10;
   const chart = document.getElementById("chart");
   const buttons = [...document.querySelectorAll("button[data-view]")];
   const small = window.matchMedia("(max-width: 600px)");
-  let active = "shared";
+  let active = "full";
 
   function draw() {
     const view = data[active];
     const points = view.points;
+    const xMax = Math.ceil(Math.max(...points.map(p => p.x)) * 1.1 / 2) * 2;
+    const yMax = Math.ceil(Math.max(...points.map(p => p.y)) * 1.15 * 20) / 20;
     const n = view.n.toLocaleString("en-US");
     const shared = active === "shared";
     buttons.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.view === active)));
@@ -31,7 +30,7 @@ async function start() {
       ? "Six checkpoints on " + n + " shared accessions"
       : points.length + " completed checkpoints on all " + n + " accessions";
     document.getElementById("coverage").textContent = shared
-      ? "These " + n + " accessions have verified scores for all six models (" + view.unique.toLocaleString("en-US") + " distinct sequences). This subset can change as results arrive."
+      ? "The December 3 snapshot compares the same " + n + " accessions across all six models (" + view.unique.toLocaleString("en-US") + " distinct sequences)."
       : "Both axes cover the original September roster of " + n + " accessions (" + view.unique.toLocaleString("en-US") + " distinct sequences).";
     document.getElementById("method").textContent = shared
       ? "Alignment averages the shared fraction of each protein’s ten nearest neighbors. The October per-protein lists use the September embeddings and search the full 2,048-protein cohort."
@@ -73,7 +72,7 @@ async function start() {
       font:{family:"system-ui, sans-serif",color:"#edf3fa",size:13},showlegend:false,
       margin:{l:small.matches ? 62 : 76,r:18,t:16,b:53},
       xaxis:{...axis,title:{text:"Median sequence pseudoperplexity"},range:[0,xMax],dtick:2},
-      yaxis:{...axis,title:{text:"mKNN alignment with Qwen3-14B (k=10)"},range:[0,yMax],dtick:0.1,tickformat:".1f"},
+      yaxis:{...axis,title:{text:"mKNN alignment with Qwen3-14B (k=10)"},range:[0,yMax],nticks:6,tickformat:".2f"},
       hovermode:"closest",annotations
     }, {displayModeBar:false,responsive:true});
   }
