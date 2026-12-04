@@ -3909,13 +3909,13 @@ return Plotly;
 <div class="controls"><label>Qwen3 checkpoint <select id="h1Checkpoint"></select></label><label>ESM3 input <select id="deltaContext"><option value="e">First 511 residues</option><option value="full">Full sequence</option></select></label><label><input type="checkbox" id="deltaLogRatio"> Use log pseudoperplexity ratio</label></div>
 <div id="preliminaryDeltaPlot" class="plot"></div><p class="status" id="deltaFitStatistics"></p>
 <p class="muted" id="deltaAxisNote"></p>
-<p class="muted">mKNN is the mean fraction of 10 neighbors shared with the selected Qwen3 checkpoint. Positive Δ mKNN favors ProtT5-XL. A negative rank association means larger ProtT5-XL pseudoperplexity advantages tend to accompany larger ProtT5-XL mKNN advantages.</p>
+<p class="muted">mKNN and Δ mKNN are shown as raw fractions. mKNN is the mean fraction of 10 neighbors shared with the selected Qwen3 checkpoint. Positive Δ mKNN favors ProtT5-XL. A negative rank association means larger ProtT5-XL pseudoperplexity advantages tend to accompany larger ProtT5-XL mKNN advantages.</p>
 <h3>Difference slopes across Qwen3 sizes</h3>
 <p class="muted" id="deltaSlopeNote"></p>
 <div class="tablewrap" id="deltaSlopes"></div>
 <div id="sequenceSlopeSizePlot" class="plot hypothesis-trend"></div>
 <div id="relationship"><h3 id="preliminary-own-model">ProtT5-XL and ESM3 separately</h3>
-<p class="muted">Both panels show raw sequence pseudoperplexity and mKNN alignment (k = 10) with the selected Qwen3 checkpoint. They share axis scales and use the same 95 alignment-valid families.</p>
+<p class="muted">Both panels show raw sequence pseudoperplexity and mKNN alignment (k = 10) with the selected Qwen3 checkpoint. They share axis scales, with zero centered on each axis, and use the same 95 alignment-valid families.</p>
 <div class="row hypothesis-pair">
 <div><h4>ProtT5-XL</h4><div id="relationshipPlot" class="plot"></div><p class="status" id="protT5RankStatistic"></p></div>
 <div><h4>ESM3</h4><div id="esmRelationshipPlot" class="plot"></div><p class="status" id="esm3RankStatistic"></p></div>
@@ -4012,7 +4012,7 @@ async function alignment(){
  $('alignmentPlot').removeAllListeners('plotly_click');$('alignmentPlot').on('plotly_click',e=>{$('clickedFamily').innerHTML=familyHover(e.points[0].customdata)});
 }
 function modelFields(m){return {pppl:m+'_pppl',logp:m==='prott5'?'prott5_mean_logp':m+'_mean_logp',n:m+'_n',alignment:m==='prott5'?'prott5_alignment':'esm3_alignment',label:m==='prott5'?'ProtT5-XL · first 511 residues':m==='esm3_full'?'ESM3 · full sequence':'ESM3 · first 511 residues'}}
-function ppplHover(r,m){let f=modelFields(m);return '<b>'+esc(cname(r))+'</b><br>'+esc(fullname(r))+' · '+r.pfam+'<br>'+f.label+'<br>pseudoperplexity: '+num(r[f.pppl],8)+'<br>Mean log probability: '+num(r[f.logp],8)+'<br>Completed: '+r[f.n]+' / '+r.n+' proteins<br>Own alignment: '+num(100*r[f.alignment],5)+'%<br>ProtT5-XL − ESM3 gap: '+num(r.gap_pp,6)+' pp'}
+function ppplHover(r,m){let f=modelFields(m);return '<b>'+esc(cname(r))+'</b><br>'+esc(fullname(r))+' · '+r.pfam+'<br>'+f.label+'<br>pseudoperplexity: '+num(r[f.pppl],8)+'<br>Mean log probability: '+num(r[f.logp],8)+'<br>Completed: '+r[f.n]+' / '+r.n+' proteins<br>Own alignment: '+num(r[f.alignment],5)+'<br>ProtT5-XL − ESM3 gap: '+num(mknnGap(r),6)}
 async function pppl(){
  let m=$('ppplModel').value,key=m==='prott5'?'t':m==='esm3_full'?'full':'e',label=m==='prott5'?'ProtT5-XL · first 511 residues':m==='esm3_full'?'ESM3 · full sequence':'ESM3 · first 511 residues',needle=$('ppplSearch').value.trim().toLowerCase(),rs=ABSOLUTE_PPPL.filter(r=>(!$('ppplFocus').checked||H[r.pfam])&&(!needle||[cname(r),r.name,r.pfam].some(v=>String(v).toLowerCase().includes(needle)))).slice().sort((a,b)=>$('ppplOrder').value==='ascending'?a[key]-b[key]:b[key]-a[key]);
  $('coverageNotice').textContent='Verified complete results for all 96 families. '+label+': '+rs.length+' families shown.';
@@ -4040,6 +4040,29 @@ const paddedRange=(values,minimum=-Infinity)=>{
  const min=Math.min(...values),max=Math.max(...values),pad=(max-min)*.08;
  return [Math.max(minimum,min-pad),max+pad];
 };
+// Equal positive and negative spans keep zero at the center; each axis retains its own units.
+function centeredAxis(values){
+ const extent=Math.max(...values.filter(Number.isFinite).map(Math.abs),0)*1.02||1;
+ const power=10**Math.floor(Math.log10(extent/4));
+ const multiple=[1,2,2.5,5,10].reduce((best,value)=>
+  Math.abs(Math.log(value*power/(extent/4)))<Math.abs(Math.log(best*power/(extent/4)))?value:best);
+ const step=multiple*power,limit=Number((Math.ceil(extent/step)*step).toPrecision(12));
+ const decimals=Math.max(0,Math.ceil(-Math.log10(step)))+(multiple===2.5?1:0);
+ return {type:'linear',autorange:false,range:[-limit,limit],tickmode:'linear',tick0:0,dtick:step,
+  tickformat:'.'+decimals+'~f',zeroline:true,zerolinewidth:2,zerolinecolor:'#d4e0ec'};
+}
+async function centeredPlot(id,traces,axes){
+ const xRange=[...axes.xaxis.range],yRange=[...axes.yaxis.range];
+ // Start a fresh view after a selector change so Plotly's reset uses the current centered bounds.
+ const graph=await Plotly.newPlot(id,traces,layout(axes),{...cfg,doubleClick:'reset'});
+ graph.on('plotly_relayout',event=>{
+  if(event['xaxis.autorange']===true||event['yaxis.autorange']===true){
+   Plotly.relayout(graph,{'xaxis.autorange':false,'xaxis.range':[...xRange],
+    'yaxis.autorange':false,'yaxis.range':[...yRange]});
+  }
+ });
+ return graph;
+}
 const rankLabel=rho=>'Spearman ρ = '+num(rho,3);
 const slopeChangeLabel=change=>(change>0?'+':'')+num(change,8);
 function colorSlopeChange(cell,change){
@@ -4071,14 +4094,15 @@ async function renderHypothesisScatters(){
  const checkpoints=DATA.checkpoints.checkpoints;
  const label=checkpoints.find(row=>row.id===checkpoint).label;
  const statistics=DATA.hypotheses.statistics[context],xType=useRatio?'ratio':'raw';
- const {rho,slope}=statistics[checkpoint][xType];
+ const {rho,slope:percentagePointSlope}=statistics[checkpoint][xType];
+ const slope=percentagePointSlope/100;
  const x=ALIGNED_PPPL.map(row=>useRatio?Math.log(row.t/row[context]):row.t-row[context]);
- const y=ALIGNED_PPPL.map(row=>100*(row.alignment[checkpoint][0]-row.alignment[checkpoint][1]));
+ const y=ALIGNED_PPPL.map(row=>row.alignment[checkpoint][0]-row.alignment[checkpoint][1]);
  const xTitle=useRatio?'ln(ProtT5-XL pseudoperplexity / ESM3 pseudoperplexity)':'Δ sequence pseudoperplexity (ProtT5-XL − ESM3)';
  const hover=ALIGNED_PPPL.map((row,i)=>{
   const [prot,esm]=row.alignment[checkpoint];
   return familyLabel(row)+'<br>'+label+'<br>ProtT5-XL pseudoperplexity: '+num(row.t,4)+'<br>ESM3 pseudoperplexity: '+num(row[context],4)+
-   '<br>'+xTitle+': '+num(x[i],4)+'<br>ProtT5-XL mKNN₁₀: '+num(prot,5)+'<br>ESM3 mKNN₁₀: '+num(esm,5)+'<br>Δ mKNN₁₀: '+num(y[i],5)+' percentage points';
+   '<br>'+xTitle+': '+num(x[i],4)+'<br>ProtT5-XL mKNN₁₀: '+num(prot,5)+'<br>ESM3 mKNN₁₀: '+num(esm,5)+'<br>Δ mKNN₁₀: '+num(y[i],5)+' (raw fraction)';
  });
  const annotations=[['PF00001','GPCR',26,28],['PF00509','Haemagglutinin',64,-39]].map(([pfam,text,ax,ay])=>{
   const index=ALIGNED_PPPL.findIndex(row=>row.pfam===pfam);
@@ -4089,19 +4113,20 @@ async function renderHypothesisScatters(){
  $('deltaFitStatistics').textContent=rankLabel(rho)+' · OLS slope m = '+num(slope,8)+' · 95 families';
  $('deltaAxisNote').textContent='ProtT5-XL has lower pseudoperplexity in '+x.filter(value=>value<0).length+
   ' of 95 families. The displayed '+(useRatio?'log ratio':'raw difference')+' ranges from '+num(Math.min(...x),2)+
-  ' to '+num(Math.max(...x),2)+'. ESM3 input: '+contextLabel+'.';
- const tasks=[plot('preliminaryDeltaPlot',[{...pointTrace(x,y,hover,'#73b5f4'),showlegend:false},fittedLine(x,y,slope)],{
-  margin:{...hypothesisMargin,t:55},annotations,xaxis:chartAxis(xTitle,{type:'linear',range:paddedRange(x)}),
-  yaxis:chartAxis(mknnGapTitle+' (percentage points)',{type:'linear'}),showlegend:true
+  ' to '+num(Math.max(...x),2)+'. Both axes are centered on zero. ESM3 input: '+contextLabel+'.';
+ const deltaFit=fittedLine(x,y,slope);
+ const tasks=[centeredPlot('preliminaryDeltaPlot',[{...pointTrace(x,y,hover,'#73b5f4'),showlegend:false},deltaFit],{
+  margin:{...hypothesisMargin,t:55},annotations,xaxis:chartAxis(xTitle,centeredAxis([...x,...deltaFit.x])),
+  yaxis:chartAxis(mknnGapTitle+' (raw fraction)',centeredAxis([...y,...deltaFit.y])),showlegend:true
  })];
- const baseline=statistics[baselineCheckpoint][xType].slope;
- const changes=checkpoints.map(({id})=>statistics[id][xType].slope-baseline);
+ const baseline=statistics[baselineCheckpoint][xType].slope/100;
+ const changes=checkpoints.map(({id})=>statistics[id][xType].slope/100-baseline);
  $('deltaSlopeNote').textContent='OLS slopes use '+(useRatio?'the log pseudoperplexity ratio':'the raw pseudoperplexity difference')+
-  ' and ESM3 '+contextLabel+'. Δm is the slope minus the Qwen3-0.6B slope.';
+  ' and raw Δ mKNN fractions, with ESM3 '+contextLabel+'. Δm is the slope minus the Qwen3-0.6B slope.';
  table('deltaSlopes',['Qwen3 checkpoint','OLS slope m','Δm vs Qwen3-0.6B'],
-  checkpoints.map(({id,label},i)=>[label,num(statistics[id][xType].slope,8),slopeChangeLabel(changes[i])]));
+  checkpoints.map(({id,label},i)=>[label,num(statistics[id][xType].slope/100,8),slopeChangeLabel(changes[i])]));
  $('deltaSlopes').querySelectorAll('tbody td:last-child').forEach((cell,i)=>colorSlopeChange(cell,changes[i]));
- const sizeSlopes=checkpoints.map(({id})=>statistics[id][xType].slope);
+ const sizeSlopes=checkpoints.map(({id})=>statistics[id][xType].slope/100);
  tasks.push(plot('sequenceSlopeSizePlot',[sizeSlopeTrace('ProtT5-XL − ESM3',sizeSlopes,'#73b5f4')],{
   margin:hypothesisMargin,xaxis:checkpointAxis(),showlegend:false,
   yaxis:chartAxis('OLS slope m · Δ mKNN₁₀ vs '+(useRatio?'log ratio':'Δ sequence pseudoperplexity'),{tickformat:'.6f'})
@@ -4109,15 +4134,18 @@ async function renderHypothesisScatters(){
  const sequenceKeys=['t',context],ownStats=statistics[checkpoint].own;
  const ownX=sequenceKeys.map(key=>ALIGNED_PPPL.map(row=>row[key]));
  const ownY=proteinModels.map((_,i)=>ALIGNED_PPPL.map(row=>row.alignment[checkpoint][i]));
+ const ownFits=proteinModels.map((_,i)=>fittedLine(ownX[i],ownY[i],ownStats[i].slope));
+ const ownXAxis=centeredAxis([...ownX.flat(),...ownFits.flatMap(fit=>fit.x)]);
+ const ownYAxis=centeredAxis([...ownY.flat(),...ownFits.flatMap(fit=>fit.y)]);
  proteinModels.forEach((model,i)=>{
   const {rho,slope}=ownStats[i];
   $([ 'protT5RankStatistic','esm3RankStatistic' ][i]).textContent=rankLabel(rho)+' · OLS slope m = '+num(slope,8);
   const ownHover=ALIGNED_PPPL.map((row,j)=>familyLabel(row)+'<br>'+model+' sequence pseudoperplexity: '+num(ownX[i][j],4)+
    '<br>mKNN₁₀ with '+label+': '+num(ownY[i][j],5));
   const points={...pointTrace(ownX[i],ownY[i],ownHover,proteinColors[i]),showlegend:false};
-  tasks.push(plot(['relationshipPlot','esmRelationshipPlot'][i],[points,fittedLine(ownX[i],ownY[i],slope)],{
-   margin:{...hypothesisMargin,t:55},xaxis:chartAxis(model+' sequence pseudoperplexity',{type:'linear',range:paddedRange(ownX.flat(),0)}),
-   yaxis:chartAxis('mKNN₁₀ with '+label,{type:'linear',range:paddedRange(ownY.flat(),0)}),showlegend:true
+  tasks.push(centeredPlot(['relationshipPlot','esmRelationshipPlot'][i],[points,ownFits[i]],{
+   margin:{...hypothesisMargin,t:55},xaxis:chartAxis(model+' sequence pseudoperplexity',{...ownXAxis,range:[...ownXAxis.range]}),
+   yaxis:chartAxis('mKNN₁₀ with '+label,{...ownYAxis,range:[...ownYAxis.range]}),showlegend:true
   }));
  });
  const ownSlopes=checkpoints.map(({id})=>statistics[id].own.map(result=>result.slope));

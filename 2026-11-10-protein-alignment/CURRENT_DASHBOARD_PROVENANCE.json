@@ -1,7 +1,7 @@
 {
   "scope": "96 verified sequence-scoring families; 95 alignment-valid families",
   "source": "Verified combined96 family_summary.csv and archived original-order Qwen3 alignment",
-  "dashboard_sha256": "b7ae7f2204346d5b9e09845643e226257bc0431233783cd8f365f28ee16c63df",
+  "dashboard_sha256": "7da8fb46d8739a387bee17863478f8e61003417e6961d59b691edd8695999133",
   "historical_snapshot": "historical-20261110.html",
   "note": "Website copy adds navigation; provenance.json describes historical November 10 snapshot, not current dashboard.",
   "name_likelihood_scope": "Verified 58-family Qwen3 recovery report, matched to the PPPL plan by family, protein ID and sequence hash",
@@ -12,7 +12,7 @@
     "matchedMemberships": 118784,
     "matchedSequenceAlignmentMemberships": 152083
   },
-  "display": "Raw linear axes by default. Sequence pseudoperplexity comparisons retain the optional log ratio. Protein-name perplexity panels are omitted from the current dashboard.",
+  "display": "Raw linear mKNN fractions throughout H1. H1 \u0394mKNN uses ProtT5-XL minus ESM3 without percentage-point scaling; its OLS slopes and checkpoint slope changes are expressed in raw-fraction units. H1 and paired raw pseudoperplexity scatter axes are symmetric around zero, use decimal ticks and include all points plus OLS segments. Paired charts share domains for the selected checkpoint and ESM3 input. H1 retains the optional log pseudoperplexity ratio.",
   "prott5_display": {
     "checkpoint": "Rostlab/prot_t5_xl_uniref50",
     "short_label": "ProtT5-XL",
@@ -26,5 +26,10 @@
   "alignment_memberships": 152083,
   "excluded_from_alignment": [
     "PF28552"
-  ]
+  ],
+  "centered_axes_update": {
+    "date": "2026-12-03",
+    "change_scope": "Display-only axes and mKNN unit conversion; embedded scientific data, source statistics, r/p, cohorts, models and scoring settings unchanged. Native reset and double-click restore centered bounds for the current selection; manual zoom and pan remain available.",
+    "source_slope_conversion": "H1 archived percentage-point OLS slopes divided by 100 at display time; single-model raw slopes unchanged."
+  }
 }
