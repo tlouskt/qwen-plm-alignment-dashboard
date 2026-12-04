@@ -21,10 +21,10 @@
     select:focus-visible,a:focus-visible,.table-wrap:focus-visible{outline:3px solid #8fc9ff;outline-offset:3px}
     h2{font-size:19px;margin:17px 0 4px;line-height:1.35;overflow-wrap:anywhere}
     #coverage{font-size:14px}
-    #chart{width:100%;height:450px}
-    #paired-chart{width:100%;max-width:650px;aspect-ratio:1;margin:0 auto}
-    #family-alignment h2{margin:0 0 4px}
-    #family-alignment p{font-size:14px}
+    #chart,#name-diversity-chart{width:100%;height:450px}
+    #paired-chart,#direct-neighbor-chart{width:100%;max-width:650px;aspect-ratio:1;margin:0 auto}
+    #family-alignment h2,#direct-neighbor-overlap h2,#name-diversity-alignment h2{margin:0 0 4px}
+    #family-alignment p,#direct-neighbor-overlap p,#name-diversity-alignment p{font-size:14px}
     .table-wrap{overflow-x:auto}
     table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
     caption{text-align:left;color:var(--muted);font-size:14px;margin:3px 0 8px}
@@ -45,13 +45,13 @@
     @media(max-width:600px){table.single-family{min-width:0}table.single-family tr>:first-child{display:none}table.single-family .model-label{white-space:normal}}
   </style>
   <script src="../assets/plotly.min.js" defer></script>
-  <script src="chart.js?v=paired-alignment-20261204" defer></script>
+  <script src="chart.js?v=direct-neighbors-20261204" defer></script>
 <link rel="stylesheet" href="../assets/plot-menu.css"></head>
 <body>
 <main>
   <nav aria-label="Dashboard"><details class="plot-menu"><summary>Plots</summary><div><a href="../family-pppl-alignment/">2,048 unique sequences per family</a><a href="../cohort0-preview/">Cohort0 · original 2,048 proteins</a></div></details> <a href="../">All reports</a><a href="../cohort0-preview/">Cohort0 comparison</a></nav>
   <h1>2,048 unique sequences per family</h1>
-  <p class="lede">ProtT5-XL UniRef50 (≈3B total) and ESM3 small open (1.4B) are scored on the same 2,048 distinct full-length sequences in each family. Median pseudoperplexity uses the first 511 residues, or the whole sequence if shorter. Alignment is the mean fraction of each protein’s ten nearest neighbors that the protein model and Qwen3-14B share within that family.</p>
+  <p class="lede">ProtT5-XL UniRef50 (≈3B total) and ESM3 small open (1.4B) are scored on the same 2,048 distinct full-length sequences in each family. Median pseudoperplexity uses the first 511 residues, or the whole sequence if shorter. For each model pair, mKNN alignment is the mean fraction of each protein’s ten nearest neighbors that both models select within its family.</p>
   <section class="card" aria-labelledby="view-title">
     <label for="family">Highlight a family</label>
     <select id="family" disabled><option>Loading verified family scores…</option></select>
@@ -64,6 +64,20 @@
     <h2 id="paired-title">ProtT5 vs. ESM3 alignment with Qwen3-14B</h2>
     <p>Each dot is one family of 2,048 unique sequences. Above the dashed line, ESM3 has higher alignment with Qwen3-14B. Below it, ProtT5 has higher alignment.</p>
     <div id="paired-chart" role="img" aria-label="Each family has one dot. The x-axis is ProtT5-XL UniRef50 (≈3B total) alignment and the y-axis is ESM3 small open (1.4B) alignment. Both are raw mKNN scores with Qwen3-14B at k=10. Family scores are listed in the table below."></div>
+  </section>
+  <section class="card" id="direct-neighbor-overlap" aria-labelledby="direct-neighbor-title">
+    <h2 id="direct-neighbor-title">Direct protein-model overlap vs. alignment with Qwen3-14B</h2>
+    <p>Each family has two points. Both use the direct raw mKNN overlap between ProtT5-XL UniRef50 (≈3B total) and ESM3 small open (1.4B) on the horizontal axis. The vertical axis shows each protein model’s overlap with Qwen3-14B. All comparisons use the same 2,048 sequences and k=10 within each family.</p>
+    <p id="direct-neighbor-coverage" role="status">Loading verified direct neighbor overlap…</p>
+    <div id="direct-neighbor-chart" role="img" aria-label="Direct ProtT5–ESM3 raw mKNN overlap on the x-axis and raw mKNN alignment with Qwen3-14B on the y-axis. Orange circles show ProtT5 and blue diamonds show ESM3. Hover for family scores and mean shared neighbor counts out of ten."></div>
+    <p>All 58 families fall below the equality line. ProtT5 and ESM3 share more neighbors with each other than either shares with Qwen3-14B. Multiplying a raw score by 10 gives the mean number of shared neighbors per protein. <a href="direct-neighbors.json">Download family scores and name counts</a>.</p>
+  </section>
+  <section class="card" id="name-diversity-alignment" aria-labelledby="name-diversity-title">
+    <h2 id="name-diversity-title">Distinct protein names vs. alignment with Qwen3-14B</h2>
+    <p>The horizontal axis counts distinct exact protein names in the 2,048 inputs used by Qwen3-14B for each family. Each family has one point for ProtT5-XL UniRef50 (≈3B total) and one for ESM3 small open (1.4B), using the same raw alignment scores as above.</p>
+    <p id="name-diversity-coverage" role="status">Loading verified name counts…</p>
+    <div id="name-diversity-chart" role="img" aria-label="Count of distinct exact protein names in each family's 2,048 Qwen3-14B inputs on the x-axis, and raw mKNN alignment with Qwen3-14B at k=10 on the y-axis. Orange circles show ProtT5 and blue diamonds show ESM3. Hover for family counts and scores."></div>
+    <p>Across families, Spearman’s ρ is 0.843 for ProtT5 and 0.835 for ESM3. Olfactory receptors and LIM domains have 660 and 651 distinct names, respectively, yet differ sharply in alignment. Name count measures diversity of labels. The association alone cannot establish why alignment differs.</p>
   </section>
   <details id="excluded-families">
     <summary>Excluded families</summary>

@@ -1,0 +1,468 @@
+{
+  "families": [
+    {
+      "pfam_id": "PF00005",
+      "family": "ABC transporter",
+      "unique_names": 561,
+      "prott5_esm3": 0.524951171875,
+      "prott5_qwen": 0.11538086086511612,
+      "esm3_qwen": 0.11923827975988388
+    },
+    {
+      "pfam_id": "PF00004",
+      "family": "ATPase family associated with various cellular activities (AAA)",
+      "unique_names": 409,
+      "prott5_esm3": 0.54208984375,
+      "prott5_qwen": 0.15346679091453552,
+      "esm3_qwen": 0.14633789658546448
+    },
+    {
+      "pfam_id": "PF02771",
+      "family": "Acyl-CoA dehydrogenase, N-terminal domain",
+      "unique_names": 152,
+      "prott5_esm3": 0.57626953125,
+      "prott5_qwen": 0.07211914658546448,
+      "esm3_qwen": 0.07358399033546448
+    },
+    {
+      "pfam_id": "PF00406",
+      "family": "Adenylate kinase",
+      "unique_names": 89,
+      "prott5_esm3": 0.502587890625,
+      "prott5_qwen": 0.05258788913488388,
+      "esm3_qwen": 0.05092773586511612
+    },
+    {
+      "pfam_id": "PF04379",
+      "family": "ApaG domain",
+      "unique_names": 66,
+      "prott5_esm3": 0.53173828125,
+      "prott5_qwen": 0.02436523325741291,
+      "esm3_qwen": 0.02490234375
+    },
+    {
+      "pfam_id": "PF00951",
+      "family": "Arterivirus GL envelope glycoprotein",
+      "unique_names": 240,
+      "prott5_esm3": 0.385107421875,
+      "prott5_qwen": 0.04155273735523224,
+      "esm3_qwen": 0.03779297322034836
+    },
+    {
+      "pfam_id": "PF03797",
+      "family": "Autotransporter beta-domain",
+      "unique_names": 276,
+      "prott5_esm3": 0.568701171875,
+      "prott5_qwen": 0.066650390625,
+      "esm3_qwen": 0.0671386793255806
+    },
+    {
+      "pfam_id": "PF06750",
+      "family": "Bacterial Peptidase A24 N-terminal domain",
+      "unique_names": 81,
+      "prott5_esm3": 0.5228515625,
+      "prott5_qwen": 0.01215820387005806,
+      "esm3_qwen": 0.011474610306322575
+    },
+    {
+      "pfam_id": "PF14370",
+      "family": "C-terminal topoisomerase domain",
+      "unique_names": 9,
+      "prott5_esm3": 0.412841796875,
+      "prott5_qwen": 0.011767578311264515,
+      "esm3_qwen": 0.01059570349752903
+    },
+    {
+      "pfam_id": "PF06391",
+      "family": "CDK-activating kinase assembly factor MAT1",
+      "unique_names": 90,
+      "prott5_esm3": 0.4099609375,
+      "prott5_qwen": 0.03037109412252903,
+      "esm3_qwen": 0.03017578274011612
+    },
+    {
+      "pfam_id": "PF04030",
+      "family": "D-arabinono-1,4-lactone oxidase",
+      "unique_names": 91,
+      "prott5_esm3": 0.5380859375,
+      "prott5_qwen": 0.04013672098517418,
+      "esm3_qwen": 0.04042968899011612
+    },
+    {
+      "pfam_id": "PF14432",
+      "family": "DYW family of nucleic acid deaminases",
+      "unique_names": 515,
+      "prott5_esm3": 0.442529296875,
+      "prott5_qwen": 0.06166992336511612,
+      "esm3_qwen": 0.05888672173023224
+    },
+    {
+      "pfam_id": "PF00920",
+      "family": "Dihydroxy-acid/6-phosphogluconate dehydratase N-terminal",
+      "unique_names": 40,
+      "prott5_esm3": 0.488916015625,
+      "prott5_qwen": 0.02680664137005806,
+      "esm3_qwen": 0.02460937574505806
+    },
+    {
+      "pfam_id": "PF00009",
+      "family": "Elongation factor Tu GTP binding domain",
+      "unique_names": 190,
+      "prott5_esm3": 0.509326171875,
+      "prott5_qwen": 0.12470702826976776,
+      "esm3_qwen": 0.11870117485523224
+    },
+    {
+      "pfam_id": "PF25599",
+      "family": "Ephrin cysteine rich domain",
+      "unique_names": 109,
+      "prott5_esm3": 0.327734375,
+      "prott5_qwen": 0.054931640625,
+      "esm3_qwen": 0.06318359076976776
+    },
+    {
+      "pfam_id": "PF10415",
+      "family": "Fumarase C C-terminus",
+      "unique_names": 39,
+      "prott5_esm3": 0.4392578125,
+      "prott5_qwen": 0.02592773362994194,
+      "esm3_qwen": 0.02192382887005806
+    },
+    {
+      "pfam_id": "PF03321",
+      "family": "GH3 family N-terminal domain",
+      "unique_names": 155,
+      "prott5_esm3": 0.51455078125,
+      "prott5_qwen": 0.0341796875,
+      "esm3_qwen": 0.03193359449505806
+    },
+    {
+      "pfam_id": "PF04577",
+      "family": "Glycosyltransferase 61",
+      "unique_names": 222,
+      "prott5_esm3": 0.492138671875,
+      "prott5_qwen": 0.04008789360523224,
+      "esm3_qwen": 0.0400390662252903
+    },
+    {
+      "pfam_id": "PF00509",
+      "family": "Haemagglutinin",
+      "unique_names": 5,
+      "prott5_esm3": 0.55625,
+      "prott5_qwen": 0.00834960862994194,
+      "esm3_qwen": 0.008740234188735485
+    },
+    {
+      "pfam_id": "PF00512",
+      "family": "His Kinase A (phospho-acceptor) domain",
+      "unique_names": 49,
+      "prott5_esm3": 0.44638671875,
+      "prott5_qwen": 0.03623046725988388,
+      "esm3_qwen": 0.03837890923023224
+    },
+    {
+      "pfam_id": "PF00046",
+      "family": "Homeodomain",
+      "unique_names": 965,
+      "prott5_esm3": 0.541796875,
+      "prott5_qwen": 0.17099609971046448,
+      "esm3_qwen": 0.19326172769069672
+    },
+    {
+      "pfam_id": "PF22617",
+      "family": "Homocitrate synthase post-HMGL domain-like",
+      "unique_names": 72,
+      "prott5_esm3": 0.556787109375,
+      "prott5_qwen": 0.06010742485523224,
+      "esm3_qwen": 0.06289061903953552
+    },
+    {
+      "pfam_id": "PF00012",
+      "family": "Hsp70 protein",
+      "unique_names": 273,
+      "prott5_esm3": 0.50615234375,
+      "prott5_qwen": 0.09453124552965164,
+      "esm3_qwen": 0.07783203572034836
+    },
+    {
+      "pfam_id": "PF07686",
+      "family": "Immunoglobulin V-set domain",
+      "unique_names": 1024,
+      "prott5_esm3": 0.575244140625,
+      "prott5_qwen": 0.281494140625,
+      "esm3_qwen": 0.2637695372104645
+    },
+    {
+      "pfam_id": "PF24681",
+      "family": "KLHDC2/KLHL20/DRC7 Kelch-repeats domain",
+      "unique_names": 481,
+      "prott5_esm3": 0.5408203125,
+      "prott5_qwen": 0.20712889730930328,
+      "esm3_qwen": 0.18789063394069672
+    },
+    {
+      "pfam_id": "PF11762",
+      "family": "L-arabinose isomerase C-terminal domain",
+      "unique_names": 12,
+      "prott5_esm3": 0.49599609375,
+      "prott5_qwen": 0.00971679762005806,
+      "esm3_qwen": 0.00888671912252903
+    },
+    {
+      "pfam_id": "PF00412",
+      "family": "LIM domain",
+      "unique_names": 651,
+      "prott5_esm3": 0.5578125,
+      "prott5_qwen": 0.2070312649011612,
+      "esm3_qwen": 0.20249025523662567
+    },
+    {
+      "pfam_id": "PF05383",
+      "family": "La domain",
+      "unique_names": 409,
+      "prott5_esm3": 0.517822265625,
+      "prott5_qwen": 0.08706054836511612,
+      "esm3_qwen": 0.08598633110523224
+    },
+    {
+      "pfam_id": "PF02620",
+      "family": "Large ribosomal RNA subunit accumulation protein YceD",
+      "unique_names": 13,
+      "prott5_esm3": 0.60458984375,
+      "prott5_qwen": 0.00624999962747097,
+      "esm3_qwen": 0.006640625186264515
+    },
+    {
+      "pfam_id": "PF13603",
+      "family": "Leucyl-tRNA synthetase, editing domain",
+      "unique_names": 9,
+      "prott5_esm3": 0.458203125,
+      "prott5_qwen": 0.014160157181322575,
+      "esm3_qwen": 0.015869140625
+    },
+    {
+      "pfam_id": "PF00695",
+      "family": "Major surface antigen from hepadnavirus",
+      "unique_names": 102,
+      "prott5_esm3": 0.418212890625,
+      "prott5_qwen": 0.03090820088982582,
+      "esm3_qwen": 0.02753906324505806
+    },
+    {
+      "pfam_id": "PF13649",
+      "family": "Methyltransferase domain",
+      "unique_names": 298,
+      "prott5_esm3": 0.580517578125,
+      "prott5_qwen": 0.08061523735523224,
+      "esm3_qwen": 0.083251953125
+    },
+    {
+      "pfam_id": "PF12911",
+      "family": "N-terminal TM domain of oligopeptide transport permease C",
+      "unique_names": 147,
+      "prott5_esm3": 0.5849609375,
+      "prott5_qwen": 0.03076171875,
+      "esm3_qwen": 0.03203125298023224
+    },
+    {
+      "pfam_id": "PF01058",
+      "family": "NADH ubiquinone oxidoreductase, 20 Kd subunit",
+      "unique_names": 283,
+      "prott5_esm3": 0.55458984375,
+      "prott5_qwen": 0.07822265475988388,
+      "esm3_qwen": 0.07470703125
+    },
+    {
+      "pfam_id": "PF00064",
+      "family": "Neuraminidase",
+      "unique_names": 2,
+      "prott5_esm3": 0.45693359375,
+      "prott5_qwen": 0.00390625,
+      "esm3_qwen": 0.003613281063735485
+    },
+    {
+      "pfam_id": "PF03666",
+      "family": "Nitrogen Permease regulator of amino acid transport activity 3",
+      "unique_names": 16,
+      "prott5_esm3": 0.41708984375,
+      "prott5_qwen": 0.01103515550494194,
+      "esm3_qwen": 0.011474609375
+    },
+    {
+      "pfam_id": "PF13853",
+      "family": "Olfactory receptor",
+      "unique_names": 660,
+      "prott5_esm3": 0.3154296875,
+      "prott5_qwen": 0.012548827566206455,
+      "esm3_qwen": 0.01123046875
+    },
+    {
+      "pfam_id": "PF02170",
+      "family": "PAZ domain",
+      "unique_names": 355,
+      "prott5_esm3": 0.35673828125,
+      "prott5_qwen": 0.07675781100988388,
+      "esm3_qwen": 0.06894531100988388
+    },
+    {
+      "pfam_id": "PF07722",
+      "family": "Peptidase C26",
+      "unique_names": 98,
+      "prott5_esm3": 0.532666015625,
+      "prott5_qwen": 0.02358398586511612,
+      "esm3_qwen": 0.02192382887005806
+    },
+    {
+      "pfam_id": "PF04389",
+      "family": "Peptidase family M28",
+      "unique_names": 162,
+      "prott5_esm3": 0.61748046875,
+      "prott5_qwen": 0.0786132887005806,
+      "esm3_qwen": 0.07197266072034836
+    },
+    {
+      "pfam_id": "PF03571",
+      "family": "Peptidase family M49",
+      "unique_names": 32,
+      "prott5_esm3": 0.41328125,
+      "prott5_qwen": 0.02182617038488388,
+      "esm3_qwen": 0.01767578162252903
+    },
+    {
+      "pfam_id": "PF01125",
+      "family": "Pre-mRNA-splicing factor BUD31",
+      "unique_names": 178,
+      "prott5_esm3": 0.3484375,
+      "prott5_qwen": 0.025634765625,
+      "esm3_qwen": 0.02329101786017418
+    },
+    {
+      "pfam_id": "PF00069",
+      "family": "Protein kinase domain",
+      "unique_names": 316,
+      "prott5_esm3": 0.508251953125,
+      "prott5_qwen": 0.0659179762005806,
+      "esm3_qwen": 0.05996094271540642
+    },
+    {
+      "pfam_id": "PF05661",
+      "family": "Protein of unknown function (DUF808)",
+      "unique_names": 46,
+      "prott5_esm3": 0.461962890625,
+      "prott5_qwen": 0.00996093824505806,
+      "esm3_qwen": 0.00991210900247097
+    },
+    {
+      "pfam_id": "PF01239",
+      "family": "Protein prenyltransferase alpha subunit repeat",
+      "unique_names": 89,
+      "prott5_esm3": 0.427099609375,
+      "prott5_qwen": 0.02792968973517418,
+      "esm3_qwen": 0.02739257737994194
+    },
+    {
+      "pfam_id": "PF06508",
+      "family": "Queuosine biosynthesis protein QueC",
+      "unique_names": 52,
+      "prott5_esm3": 0.55947265625,
+      "prott5_qwen": 0.02373046800494194,
+      "esm3_qwen": 0.02309570461511612
+    },
+    {
+      "pfam_id": "PF05189",
+      "family": "RNA 3'-terminal phosphate cyclase (RTC), insert domain",
+      "unique_names": 111,
+      "prott5_esm3": 0.524755859375,
+      "prott5_qwen": 0.03076172061264515,
+      "esm3_qwen": 0.03261718899011612
+    },
+    {
+      "pfam_id": "PF00071",
+      "family": "Ras family",
+      "unique_names": 585,
+      "prott5_esm3": 0.489208984375,
+      "prott5_qwen": 0.11054687947034836,
+      "esm3_qwen": 0.10419921576976776
+    },
+    {
+      "pfam_id": "PF00001",
+      "family": "Rhodopsin-family GPCRs",
+      "unique_names": 1090,
+      "prott5_esm3": 0.4435546875,
+      "prott5_qwen": 0.255126953125,
+      "esm3_qwen": 0.19965818524360657
+    },
+    {
+      "pfam_id": "PF00181",
+      "family": "Ribosomal Proteins L2, RNA binding N-terminal domain",
+      "unique_names": 72,
+      "prott5_esm3": 0.455419921875,
+      "prott5_qwen": 0.03530273586511612,
+      "esm3_qwen": 0.03500976413488388
+    },
+    {
+      "pfam_id": "PF00347",
+      "family": "Ribosomal protein L6",
+      "unique_names": 61,
+      "prott5_esm3": 0.43779296875,
+      "prott5_qwen": 0.02265625074505806,
+      "esm3_qwen": 0.02065429650247097
+    },
+    {
+      "pfam_id": "PF00177",
+      "family": "Ribosomal protein S7p/S5e",
+      "unique_names": 74,
+      "prott5_esm3": 0.484228515625,
+      "prott5_qwen": 0.02548828162252903,
+      "esm3_qwen": 0.02646484412252903
+    },
+    {
+      "pfam_id": "PF22029",
+      "family": "Sigma2 domain of PhyR",
+      "unique_names": 105,
+      "prott5_esm3": 0.5845703125,
+      "prott5_qwen": 0.01894531399011612,
+      "esm3_qwen": 0.01948242262005806
+    },
+    {
+      "pfam_id": "PF03357",
+      "family": "Snf7",
+      "unique_names": 393,
+      "prott5_esm3": 0.489794921875,
+      "prott5_qwen": 0.08051759004592896,
+      "esm3_qwen": 0.07358399033546448
+    },
+    {
+      "pfam_id": "PF02751",
+      "family": "Transcription initiation factor IIA, gamma subunit",
+      "unique_names": 46,
+      "prott5_esm3": 0.346337890625,
+      "prott5_qwen": 0.01274414174258709,
+      "esm3_qwen": 0.011669921688735485
+    },
+    {
+      "pfam_id": "PF00405",
+      "family": "Transferrin",
+      "unique_names": 145,
+      "prott5_esm3": 0.407177734375,
+      "prott5_qwen": 0.05039062350988388,
+      "esm3_qwen": 0.05048828572034836
+    },
+    {
+      "pfam_id": "PF03331",
+      "family": "UDP-3-O-acyl N-acetylglycosamine deacetylase",
+      "unique_names": 12,
+      "prott5_esm3": 0.531640625,
+      "prott5_qwen": 0.01401367038488388,
+      "esm3_qwen": 0.01313476637005806
+    },
+    {
+      "pfam_id": "PF02618",
+      "family": "YceG-like family",
+      "unique_names": 6,
+      "prott5_esm3": 0.6009765625,
+      "prott5_qwen": 0.00449218787252903,
+      "esm3_qwen": 0.005419922061264515
+    }
+  ]
+}
