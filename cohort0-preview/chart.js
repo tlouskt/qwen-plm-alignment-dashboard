@@ -10,7 +10,7 @@ const style = {
 };
 
 async function start() {
-  const res = await fetch("points.json?v=cohort0-150m-20261204");
+  const res = await fetch("points.json?v=cohort0-a85d2c28ac26");
   if (!res.ok) throw new Error("Could not load verified checkpoint scores.");
   const data = await res.json();
   const chart = document.getElementById("chart");
@@ -28,7 +28,7 @@ async function start() {
     buttons.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.view === active)));
     document.getElementById("view-title").textContent = shared
       ? "Six checkpoints on " + n + " shared accessions"
-      : points.length + " of " + Object.keys(style).length + " checkpoints completed on all " + n + " accessions";
+      : (points.length === Object.keys(style).length ? "All six checkpoints completed on all " : points.length + " of " + Object.keys(style).length + " checkpoints completed on all ") + n + " accessions";
     document.getElementById("coverage").textContent = shared
       ? "The December 3 snapshot compares the same " + n + " accessions across all six models (" + view.unique.toLocaleString("en-US") + " distinct sequences)."
       : "Both axes cover the original September roster of " + n + " accessions (" + view.unique.toLocaleString("en-US") + " distinct sequences).";
