@@ -1,12 +1,12 @@
 "use strict";
 
 const style = {
-  t6_8M:           { label: "ESM2-8M", color: "#79cbb9", dx: 0, dy: -28 },
-  t12_35M:         { label: "ESM2-35M", color: "#a9cf77", dx: 6, dy: -35 },
-  t30_150M:        { label: "ESM2-150M", color: "#69c8c1", dx: 0, dy: 30 },
-  t33_650M:        { label: "ESM2-650M", color: "#d3cc86", dx: 0, dy: 25 },
-  esm3_prefix511:  { label: "ESM3 small open (1.4B)", color: "#8cbdf5", dx: -12, dy: -30 },
-  prott5_prefix511:{ label: "ProtT5-XL UniRef50 (≈3B total)", color: "#f3ae77", dx: 0, dy: -25 }
+  t6_8M:           { label: "ESM2-8M", color: "#79cbb9", name: "ESM2 (8M)" },
+  t12_35M:         { label: "ESM2-35M", color: "#a9cf77", name: "ESM2 (35M)" },
+  t30_150M:        { label: "ESM2-150M", color: "#69c8c1", name: "ESM2 (150M)" },
+  t33_650M:        { label: "ESM2-650M", color: "#d3cc86", name: "ESM2 (650M)" },
+  esm3_prefix511:  { label: "ESM3 small open (1.4B)", color: "#8cbdf5", name: "ESM3 small open<br>(1.4B)" },
+  prott5_prefix511:{ label: "ProtT5-XL UniRef50 (≈3B total)", color: "#f3ae77", name: "ProtT5-XL UniRef50<br>(≈3B total)" }
 };
 
 async function start() {
@@ -62,22 +62,70 @@ async function start() {
       marker:{size:small.matches ? 12 : 14, color:points.map(p => style[p.model].color), line:{width:1,color:"#12191f"}},
       hovertemplate:"<b>%{text}</b><br>Median PPPL %{x:.4f}<br>Raw overlap %{y:.6f}<br>" + n + " accessions<extra></extra>"
     };
-    const annotations = small.matches ? [] : points.map(p => {
-      const s = style[p.model];
-      return {x:p.x, y:p.y, text:s.label, ax:s.dx, ay:s.dy, arrowhead:0,arrowwidth:1,
-        arrowcolor:s.color,standoff:8, font:{size:12,color:s.color}, bgcolor:"#1c232b"};
-    });
+    const margin = {l:small.matches ? 62 : 76,r:18,t:small.matches ? 90 : 24,b:53};
+    const width = chart.clientWidth, height = chart.clientHeight;
+    const plotWidth = width - margin.l - margin.r;
+    const plotHeight = height - margin.t - margin.b;
+    const fontSize = small.matches ? 11 : 12;
+    const context = document.createElement("canvas").getContext("2d");
+    context.font = fontSize + "px system-ui, sans-serif";
+    const dots = points.map(p => ({x:margin.l + p.x / xMax * plotWidth,
+      y:margin.t + (1 - p.y / yMax) * plotHeight}));
+    const annotations = Array(points.length);
+    const placed = [];
+    const overlaps = (a,b,gap=7) => a.l < b.r + gap && a.r + gap > b.l && a.t < b.b + gap && a.b + gap > b.t;
+    const crosses = (start,end,box) => {
+      let low = 0, high = 1;
+      for (const [axis,min,max] of [["x",box.l-3,box.r+3],["y",box.t-3,box.b+3]]) {
+        const delta = end[axis] - start[axis];
+        if (!delta) {if (start[axis] < min || start[axis] > max) return false;}
+        else {
+          const a = (min-start[axis])/delta, b = (max-start[axis])/delta;
+          low = Math.max(low,Math.min(a,b)); high = Math.min(high,Math.max(a,b));
+          if (low > high) return false;
+        }
+      }
+      return true;
+    };
+    // Place the highest points first; search nearby free space before using the
+    // extra phone headroom. Leader lines keep displaced labels tied to their dots.
+    for (const index of points.map((_,i) => i).sort((a,b) => dots[a].y - dots[b].y)) {
+      const p = points[index], s = style[p.model], dot = dots[index];
+      const lines = [...s.name.split("<br>"), "Median PPPL " + p.x.toFixed(4)];
+      const boxWidth = Math.ceil(Math.max(...lines.map(line => context.measureText(line).width))) + 14;
+      const boxHeight = Math.ceil(lines.length * fontSize * 1.3) + 10;
+      let best;
+      for (let cy = 8 + boxHeight / 2; cy <= height - margin.b - boxHeight / 2 - 8; cy += 6) {
+        for (let cx = 8 + boxWidth / 2; cx <= width - boxWidth / 2 - 8; cx += 6) {
+          const box = {l:cx-boxWidth/2,r:cx+boxWidth/2,t:cy-boxHeight/2,b:cy+boxHeight/2};
+          // Keep labels clear of the axis ticks and titles below the top margin.
+          if (box.b > margin.t - 8 && box.l < margin.l + 8) continue;
+          if (placed.some(other => overlaps(box,other))) continue;
+          if (dots.some(d => overlaps(box,{l:d.x-8,r:d.x+8,t:d.y-8,b:d.y+8},3))) continue;
+          const center = {x:cx,y:cy};
+          const crossings = placed.filter(other => crosses(dot,center,other) || crosses(other.dot,other.center,box)).length;
+          const distance = Math.hypot(cx-dot.x, cy-dot.y) + crossings * 1000;
+          if (!best || distance < best.distance) best = {...box,cx,cy,dot,center,distance};
+        }
+      }
+      if (!best) throw new Error("Could not place every checkpoint label without overlap.");
+      placed.push(best);
+      annotations[index] = {x:p.x,y:p.y,text:lines.join("<br>"),ax:best.cx-dot.x,ay:best.cy-dot.y,
+        xanchor:"center",yanchor:"middle",align:"center",arrowhead:0,arrowwidth:1,
+        arrowcolor:s.color,standoff:9,font:{size:fontSize,color:s.color},
+        bgcolor:"#1c232b",bordercolor:s.color,borderwidth:1,borderpad:4};
+    }
     Plotly.react(chart, [trace], {
       autosize:true, paper_bgcolor:"#1c232b", plot_bgcolor:"#1c232b",
       font:{family:"system-ui, sans-serif",color:"#edf3fa",size:13},showlegend:false,
-      margin:{l:small.matches ? 62 : 76,r:18,t:16,b:53},
-      xaxis:{...axis,title:{text:"Median sequence pseudoperplexity"},range:[0,xMax],dtick:2},
+      margin,
+      xaxis:{...axis,title:{text:"Median sequence pseudoperplexity",font:{size:small.matches ? (width < 320 ? 11 : 13) : 15.6}},range:[0,xMax],dtick:2},
       yaxis:{...axis,title:{text:"mKNN alignment with Qwen3-14B (k=10)"},range:[0,yMax],nticks:6,tickformat:".2f"},
       hovermode:"closest",annotations
     }, {displayModeBar:false,responsive:true});
   }
   buttons.forEach(b => b.addEventListener("click", () => {active = b.dataset.view; draw();}));
-  small.addEventListener("change", draw);
+  window.addEventListener("resize", draw);
   draw();
 }
 
