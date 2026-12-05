@@ -125,24 +125,30 @@ async function start() {
       const points = rows.filter(p => p.model === s.key);
       const highlighted = p => p.family === selector.value;
       if (!showAll) points.sort((a, b) => Number(highlighted(a)) - Number(highlighted(b)));
+      const selected = showAll ? null : points[points.length - 1];
+      const count = "n = " + points[0].n.toLocaleString("en-US") + " per family";
+      const legendLabel = s.label + "<br>" + (selected ? "(" + selected.x.toFixed(4) + ", " + selected.y.toFixed(4) + ") · " : "") + count;
       return {
-        type:"scatter", mode:"markers", name:s.label,
+        type:"scatter", mode:"markers", name:legendLabel,
         x:points.map(p => p.x), y:points.map(p => p.y),
         customdata:points.map(p => [p.family, s.label, p.n]),
         marker:{size:showAll ? 9 : points.map(p => highlighted(p) ? 15 : 8),
           opacity:showAll ? 1 : points.map(p => highlighted(p) ? 1 : 0.4),
           color:s.color,symbol:s.symbol,line:{width:1,color:"#12191f"}},
-        hovertemplate:"<b>%{customdata[0]}</b><br>%{customdata[1]}<br>%{customdata[2]:,} proteins<br>Median PPPL %{x:.4f}<br>Raw mKNN alignment %{y:.6f}<extra></extra>"
+        hovertemplate:"<b>%{customdata[0]}</b><br>%{customdata[1]}<br>%{customdata[2]:,} proteins<br>(%{x:.4f}, %{y:.4f})<extra></extra>"
       };
     });
     const axis = {color:"#bdc9d4",gridcolor:"#35414b",zeroline:false,fixedrange:true};
     const ppplDraw = Plotly.react(chart, traces, {
       autosize:true,paper_bgcolor:"#1c232b",plot_bgcolor:"#1c232b",
       font:{family:"system-ui, sans-serif",color:"#edf3fa",size:small.matches ? 11 : 13},
-      margin:{l:small.matches ? 62 : 76,r:16,t:small.matches ? 66 : 43,b:58},
-      legend:{orientation:"h",x:0,y:1.15,font:{size:small.matches ? 11 : 13},itemclick:false,itemdoubleclick:false},
+      margin:{l:small.matches ? 60 : 72,r:small.matches ? 12 : 200,t:small.matches ? (showAll ? 96 : 104) : 12,b:52},
+      legend:{orientation:"v",x:small.matches ? 0 : 1.03,y:small.matches ? 1.03 : 0.6,
+        xanchor:"left",yanchor:small.matches ? "bottom" : "middle",font:{size:small.matches ? 11 : 12},
+        title:{text:"(pseudoperplexity, alignment score)",font:{size:11}},
+        itemclick:false,itemdoubleclick:false},
       xaxis:{...axis,title:{text:"Median sequence pseudoperplexity",standoff:12},range:[0,xMax],dtick:small.matches ? 5 : 2},
-      yaxis:{...axis,title:{text:"mKNN alignment with Qwen3-14B (k=10)",standoff:12},range:[0,yMax],dtick:0.05,tickformat:".2f"},
+      yaxis:{...axis,title:{text:"mKNN alignment with Qwen3-14B (k=10)",font:{size:small.matches ? 11 : 13},standoff:12},range:[0,yMax],dtick:0.05,tickformat:".2f"},
       hovermode:"closest"
     }, {displayModeBar:false,responsive:true});
     const highlighted = p => p.name === selector.value;
