@@ -34,6 +34,11 @@
     th,td{padding:9px;text-align:right;border-bottom:1px solid var(--line)}
     th:first-child,td:first-child{text-align:left}
     thead th{color:var(--muted);font-weight:600}
+    #duplicate-pairs{margin-top:28px}
+    #duplicate-pairs p{font-size:14px;margin-bottom:8px}
+    #duplicate-pairs td:nth-child(2){text-align:left}
+    #duplicate-pairs th:nth-child(2){text-align:left}
+    #duplicate-pairs td span{display:inline-block;font-variant-numeric:tabular-nums}
     .dot{display:inline-block;width:10px;height:10px;margin-right:8px;border-radius:50%;background:var(--color)}
     footer{margin-top:18px;font-size:13px;color:var(--muted)}
     @media(max-width:700px){.plot-figure{grid-template-columns:minmax(0,1fr);gap:8px}.plot-figure figcaption{padding:0 4px}#coordinate-legend{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}}
@@ -58,7 +63,7 @@
         <ul id="coordinate-legend" aria-label="Checkpoint coordinates"></ul>
       </figcaption>
     </figure>
-    <p id="method">Each accession contributes once to the median. Alignment uses the original September roster.</p>
+    <p id="method">Each accession contributes once to the median. Alignment uses the original September roster. <a href="#duplicate-pairs">See the nine identical-sequence pairs.</a></p>
     <noscript>Enable JavaScript to display the chart.</noscript>
   </section>
   <div class="table-wrap">
@@ -67,6 +72,26 @@
     <tbody id="points"></tbody>
   </table>
   </div>
+  <section id="duplicate-pairs" aria-labelledby="pairs-title">
+    <h2 id="pairs-title">Nine pairs of accessions share an identical sequence</h2>
+    <p>The September roster contains 2,030 sequences that appear once and nine that appear twice. Each pair below matches across its entire amino acid sequence. Both accessions in each pair count toward n = 2,048 for every model.</p>
+    <div class="table-wrap">
+      <table aria-label="Identical full-length sequences in cohort0">
+        <thead><tr><th scope="col">Protein</th><th scope="col">UniProt accession pair</th><th scope="col">Length (aa)</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">DNA-binding protein H-NS</th><td><span>A0A0F6B244</span> / <span>A0A0H3NBY9</span></td><td>137</td></tr>
+          <tr><th scope="row">Transcriptional regulatory protein WalR</th><td><span>A0A0H2UQ68</span> / <span>A0A0H2ZN37</span></td><td>234</td></tr>
+          <tr><th scope="row">Peptidoglycan hydrolase PcsB</th><td><span>A0A0H2US70</span> / <span>A0A0H2ZQ76</span></td><td>392</td></tr>
+          <tr><th scope="row">Lipid II isoglutaminyl synthase subunit GatD</th><td><span>A0A0H2WZ38</span> / <span>A0A0H3JN63</span></td><td>243</td></tr>
+          <tr><th scope="row">Peptidoglycan deacetylase PgdA</th><td><span>A0A0H3GDH9</span> / <span>A0A3Q0NBH7</span></td><td>466</td></tr>
+          <tr><th scope="row">L-aspartate/glutamate-specific racemase</th><td><span>A0A0H3JGH6</span> / <span>A0A140N890</span></td><td>230</td></tr>
+          <tr><th scope="row">Putative nickel-responsive regulator</th><td><span>C3MW06</span> / <span>C3NH39</span></td><td>133</td></tr>
+          <tr><th scope="row">Non-structural protein 1 (NS1)</th><td><span>Q20NN7</span> / <span>Q6LDH2</span></td><td>230</td></tr>
+          <tr><th scope="row">Nuclear export protein (NEP/NS2)</th><td><span>Q288Z1</span> / <span>Q2VNE8</span></td><td>121</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
   <footer>Full-roster coverage checked December 5, 2026 (Pacific).</footer>
 </main>
 </body>
