@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "family_count": 58,
+  "sequences_per_family": 2048,
+  "membership_count": 118784,
+  "distinct_accessions": 118751,
+  "reference": "Qwen3-14B",
+  "k": 10,
+  "scoring_context": "first 511 amino acids, or full sequence if shorter",
+  "candidate_pool": "Each protein has neighbors only within its original 2048-member family.",
+  "x_definition": "Median of 58 within-family PPPL medians. Each family median uses all 2048 per-sequence values; all 58 families have equal weight.",
+  "y_definition": "Arithmetic mean of 58 published raw within-family mKNN means; all families have 2048 members. Original tie choices and per-family numeric means are preserved.",
+  "models": [
+    {
+      "key": "t6_8M",
+      "label": "ESM2-8M",
+      "x": 12.92160979484664,
+      "y": null,
+      "pppl_families": 58,
+      "alignment_families": 0,
+      "pppl_memberships": 118784,
+      "pppl_nonfinite": 0
+    },
+    {
+      "key": "t12_35M",
+      "label": "ESM2-35M",
+      "x": 9.314978518571875,
+      "y": null,
+      "pppl_families": 58,
+      "alignment_families": 0,
+      "pppl_memberships": 118784,
+      "pppl_nonfinite": 0
+    },
+    {
+      "key": "t30_150M",
+      "label": "ESM2-150M",
+      "x": 5.9931934051746545,
+      "y": null,
+      "pppl_families": 58,
+      "alignment_families": 0,
+      "pppl_memberships": 118784,
+      "pppl_nonfinite": 0
+    },
+    {
+      "key": "t33_650M",
+      "label": "ESM2-650M",
+      "x": null,
+      "y": null,
+      "pppl_families": 20,
+      "alignment_families": 0,
+      "pppl_memberships": 45056,
+      "pppl_nonfinite": 0
+    },
+    {
+      "key": "prott5_prefix511",
+      "label": "ProtT5-XL UniRef50",
+      "x": 3.1423527857685736,
+      "y": 0.05922178161362636,
+      "pppl_families": 58,
+      "alignment_families": 58,
+      "pppl_memberships": 118784,
+      "pppl_nonfinite": 0
+    },
+    {
+      "key": "esm3_prefix511",
+      "label": "ESM3 small open",
+      "x": 4.554245225795175,
+      "y": 0.05663641728460789,
+      "pppl_families": 58,
+      "alignment_families": 58,
+      "pppl_memberships": 118784,
+      "pppl_nonfinite": 0
+    }
+  ]
+}
