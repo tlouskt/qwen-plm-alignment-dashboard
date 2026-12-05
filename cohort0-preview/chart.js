@@ -64,7 +64,12 @@ async function start() {
     });
     document.getElementById("coordinate-legend").replaceChildren(...entries);
 
-    const axis = {color:"#bdc9d4",gridcolor:"#35414b",zeroline:false,fixedrange:true};
+    const axisColor = "#8899a7";
+    const panelColor = "#1c232b";
+    const axis = {color:"#bdc9d4",gridcolor:"#35414b",showline:true,linecolor:axisColor,linewidth:1,zeroline:false,fixedrange:true};
+    // The break sits on a short axis stub below the first y tick.
+    const yDomainStart = 0.12;
+    const breakAnchor = {type:"path",xref:"paper",yref:"paper",xsizemode:"pixel",ysizemode:"pixel",xanchor:0,yanchor:yDomainStart * 0.42};
     const trace = {
       type:"scatter", mode:"markers", x:points.map(p => p.x), y:points.map(p => p.y),
       text:points.map(p => style[p.model].label),
@@ -73,9 +78,14 @@ async function start() {
     };
     const margin = {l:small.matches ? 58 : 68, r:12, t:12, b:48};
     Plotly.react(chart, [trace], {
-      autosize:true, paper_bgcolor:"#1c232b", plot_bgcolor:"#1c232b",
+      autosize:true, paper_bgcolor:panelColor, plot_bgcolor:panelColor,
       font:{family:"system-ui, sans-serif",color:"#edf3fa",size:13},showlegend:false,
       margin,
+      shapes:[
+        {type:"line",xref:"paper",yref:"paper",x0:0,x1:0,y0:0,y1:yDomainStart,line:{color:axisColor,width:1}},
+        {...breakAnchor,path:"M -5,-5 L 5,-1 L 5,5 L -5,1 Z",fillcolor:panelColor,line:{width:0}},
+        {...breakAnchor,path:"M -5,-5 L 5,-1 M -5,1 L 5,5",line:{color:"#edf3fa",width:1.6}}
+      ],
       annotations:points.map(p => {
         const model = style[p.model];
         return {
@@ -86,8 +96,8 @@ async function start() {
           standoff:small.matches ? 6 : 8, bgcolor:"#1c232b", borderpad:2, captureevents:false
         };
       }),
-      xaxis:{...axis,title:{text:"Median sequence pseudoperplexity",font:{size:small.matches ? 12 : 14}},range:[0,xMax],dtick:2},
-      yaxis:{...axis,title:{text:"mKNN alignment with Qwen3-14B (k=10)",font:{size:small.matches ? 11 : 13}},range:[yMin,yMax],dtick:0.01,tickformat:".2f"},
+      xaxis:{...axis,anchor:"free",position:0,title:{text:"Median sequence pseudoperplexity",font:{size:small.matches ? 12 : 14}},range:[0,xMax],dtick:2},
+      yaxis:{...axis,domain:[yDomainStart,1],title:{text:"mKNN alignment with Qwen3-14B (k=10)",font:{size:small.matches ? 11 : 13}},range:[yMin,yMax],dtick:0.01,tickformat:".2f"},
       hovermode:"closest"
     }, {displayModeBar:false,responsive:true});
   }

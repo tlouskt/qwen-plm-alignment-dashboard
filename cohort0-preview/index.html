@@ -19,7 +19,7 @@
     h2{font-size:19px;margin:17px 0 4px;line-height:1.35}
     #coverage,#method{font-size:14px}
     .plot-figure{display:grid;grid-template-columns:minmax(0,1fr) minmax(232px,auto);align-items:center;gap:20px;max-width:860px;margin:8px auto 12px}
-    #chart{width:100%;height:300px;min-width:0}
+    #chart{width:100%;height:332px;min-width:0}
     .table-wrap{overflow-x:auto}
     .plot-figure figcaption{font-size:13px}
     #coordinate-legend{list-style:none;margin:0;padding:0;display:grid;gap:7px}
@@ -40,11 +40,11 @@
     .dot{display:inline-block;width:10px;height:10px;margin-right:8px;border-radius:50%;background:var(--color)}
     footer{margin-top:18px;font-size:13px;color:var(--muted)}
     @media(max-width:700px){.plot-figure{grid-template-columns:minmax(0,1fr);gap:8px}.plot-figure figcaption{padding:0 4px}#coordinate-legend{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}}
-    @media(max-width:600px){main{padding:20px 12px 36px}.card{padding:12px 8px}#chart{height:256px}th,td{padding:7px 3px}table{font-size:12px}}
+    @media(max-width:600px){main{padding:20px 12px 36px}.card{padding:12px 8px}#chart{height:292px}th,td{padding:7px 3px}table{font-size:12px}}
     @media(max-width:360px){#coordinate-legend{grid-template-columns:1fr}#coordinate-legend li{grid-template-columns:14px minmax(0,1fr) auto;align-items:center}.legend-mark{grid-row:1}.legend-n{grid-column:3}}
   </style>
   <script src="../assets/plotly.min.js" defer></script>
-  <script src="chart.js?v=cohort0-y-range-20261205" defer></script>
+  <script src="chart.js?v=cohort0-y-break-20261205" defer></script>
 <link rel="stylesheet" href="../assets/plot-menu.css"></head>
 <body>
 <main>
@@ -55,12 +55,12 @@
     <h2 id="view-title" aria-live="polite">Matched protein scores</h2>
     <p id="coverage"></p>
     <figure class="plot-figure">
-      <div id="chart" role="img" aria-label="Each circle is labeled with its median sequence pseudoperplexity and raw mKNN alignment with Qwen3-14B (k=10). Model names and scores are also listed in the table below."></div>
+      <div id="chart" role="img" aria-describedby="scale-note" aria-label="Each circle is labeled with its median sequence pseudoperplexity and raw mKNN alignment with Qwen3-14B (k=10). Model names and scores are also listed in the table below."></div>
       <figcaption>
         <ul id="coordinate-legend" aria-label="Model and sample size"></ul>
       </figcaption>
     </figure>
-    <p id="method">Each accession contributes once to the median. Alignment uses the original September roster. <a href="#duplicate-pairs">See the nine identical-sequence pairs.</a></p>
+    <p id="method"><span id="scale-note">The double slash marks the omitted range from zero to the first y-axis tick.</span> Each accession contributes once to the median. <a href="#duplicate-pairs">See the nine identical-sequence pairs.</a></p>
     <noscript>Enable JavaScript to display the chart.</noscript>
   </section>
   <div class="table-wrap">
