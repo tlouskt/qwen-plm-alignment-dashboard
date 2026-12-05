@@ -10,7 +10,7 @@ const style = {
 };
 
 async function start() {
-  const res = await fetch("points.json?v=cohort0-5c1218489c38");
+  const res = await fetch("points.json?v=cohort0-1c8d7498eb54");
   if (!res.ok) throw new Error("Could not load verified checkpoint scores.");
   const data = await res.json();
   const chart = document.getElementById("chart");
