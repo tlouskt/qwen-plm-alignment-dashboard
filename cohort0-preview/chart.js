@@ -1,12 +1,12 @@
 "use strict";
 
 const style = {
-  t6_8M:            { label: "ESM2-8M", color: "#79cbb9", dx: -16, dy: -28 },
-  t12_35M:          { label: "ESM2-35M", color: "#a9cf77", dx: 14, dy: 39 },
-  t30_150M:         { label: "ESM2-150M", color: "#c7a9ee", dx: 1, dy: 64 },
-  t33_650M:         { label: "ESM2-650M", color: "#d3cc86", dx: -19, dy: 20 },
+  t6_8M:            { label: "ESM2-8M", color: "#79cbb9", dx: -3, dy: 18 },
+  t12_35M:          { label: "ESM2-35M", color: "#a9cf77", dx: 10, dy: -26 },
+  t30_150M:         { label: "ESM2-150M", color: "#c7a9ee", dx: -8, dy: 18 },
+  t33_650M:         { label: "ESM2-650M", color: "#d3cc86", dx: -15, dy: -22 },
   esm3_prefix511:   { label: "ESM3 small open (1.4B)", color: "#8cbdf5", dx: 24, dy: -18 },
-  prott5_prefix511: { label: "ProtT5-XL UniRef50 (≈3B total)", color: "#f3ae77", dx: -5, dy: -36 }
+  prott5_prefix511: { label: "ProtT5-XL UniRef50 (≈3B total)", color: "#f3ae77", dx: 52, dy: 0 }
 };
 
 async function start() {
@@ -19,7 +19,9 @@ async function start() {
   function draw() {
     const points = view.points;
     const xMax = Math.ceil(Math.max(...points.map(p => p.x)) * 1.1 / 2) * 2;
-    const yMax = Math.ceil(Math.max(...points.map(p => p.y)) * 1.15 * 20) / 20;
+    const alignmentScores = points.map(p => p.y);
+    const yMin = Math.floor(Math.min(...alignmentScores) * 100) / 100;
+    const yMax = Math.ceil(Math.max(...alignmentScores) * 100) / 100;
     const n = view.n.toLocaleString("en-US");
     document.getElementById("view-title").textContent = points.length + " checkpoints on " + n + " accessions";
     document.getElementById("coverage").textContent = "Each model uses the same " + n + " UniProt accessions ("
@@ -85,7 +87,7 @@ async function start() {
         };
       }),
       xaxis:{...axis,title:{text:"Median sequence pseudoperplexity",font:{size:small.matches ? 12 : 14}},range:[0,xMax],dtick:2},
-      yaxis:{...axis,title:{text:"mKNN alignment with Qwen3-14B (k=10)",font:{size:small.matches ? 11 : 13}},range:[0,yMax],nticks:6,tickformat:".2f"},
+      yaxis:{...axis,title:{text:"mKNN alignment with Qwen3-14B (k=10)",font:{size:small.matches ? 11 : 13}},range:[yMin,yMax],dtick:0.01,tickformat:".2f"},
       hovermode:"closest"
     }, {displayModeBar:false,responsive:true});
   }
