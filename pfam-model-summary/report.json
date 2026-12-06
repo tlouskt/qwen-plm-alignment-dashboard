@@ -46,9 +46,9 @@
       "label": "ESM2-650M",
       "x": null,
       "y": null,
-      "pppl_families": 20,
+      "pppl_families": 48,
       "alignment_families": 0,
-      "pppl_memberships": 45056,
+      "pppl_memberships": 98304,
       "pppl_nonfinite": 0
     },
     {
