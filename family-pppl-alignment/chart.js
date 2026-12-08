@@ -1,16 +1,26 @@
 "use strict";
 
-const models = [
+const pairedModels = [
   {key:"ProtT5-XL UniRef50", label:"ProtT5-XL UniRef50 (≈3B total)", color:"#f3ae77", symbol:"circle"},
   {key:"ESM3 small open", label:"ESM3 small open (1.4B)", color:"#8cbdf5", symbol:"diamond"}
 ];
+const models = [
+  {key:"ESM2-8M", label:"ESM2-8M", color:"#79cbb9"},
+  {key:"ESM2-35M", label:"ESM2-35M", color:"#a9cf77"},
+  {key:"ESM2-150M", label:"ESM2-150M", color:"#c7a9ee"},
+  {key:"ESM2-650M", label:"ESM2-650M", color:"#d3cc86"},
+  ...pairedModels
+];
 
 async function start() {
-  const res = await fetch("points.json?v=n2048-20261204");
+  const res = await fetch("points.json?v=six-family-models-20261208");
   if (!res.ok) throw new Error("Could not load verified family scores.");
   const data = await res.json();
   const families = data.families;
-  if (!families.length || families.some(f => f.n !== 2048 || f.points.length !== models.length)) {
+  const validFamily = f => f.n === 2048 && f.points.length === models.length &&
+    models.every(m => f.points.some(p => p.model === m.key && Number.isFinite(p.x) && p.x >= 1 && p.y >= 0 && p.y <= 1 && Number.isFinite(p.y)));
+  if (data.reference !== "Qwen3-14B" || data.k !== 10 || families.length !== 58 ||
+      new Set(families.map(f => f.name)).size !== 58 || !families.every(validFamily)) {
     throw new Error("Unexpected family roster or score count.");
   }
   const selector = document.getElementById("family");
@@ -20,6 +30,13 @@ async function start() {
   const nameChart = document.getElementById("name-diversity-chart");
   const small = window.matchMedia("(max-width: 600px)");
   const allPoints = families.flatMap(f => f.points);
+  const esm2SizeOrder = ["ESM2-8M","ESM2-35M","ESM2-150M","ESM2-650M"];
+  const trends = families.map(f => {
+    const scores = esm2SizeOrder.map(key => f.points.find(p => p.model === key));
+    const steps = scores.slice(1);
+    return {name:f.name,lower: scores[3].x < scores[0].x,higher: scores[3].y > scores[0].y,
+      falling:steps.filter((p,i)=>p.x<scores[i].x).length,rising:steps.filter((p,i)=>p.y>scores[i].y).length};
+  });
   const xMax = Math.ceil(Math.max(...allPoints.map(p => p.x)) * 1.08 / 2) * 2;
   const yMax = Math.ceil(Math.max(...allPoints.map(p => p.y)) * 1.13 / 0.05) * 0.05;
   const pairs = families.map(f => {
@@ -31,6 +48,7 @@ async function start() {
     return {name:f.name, prott5:prott5.y, esm3:esm3.y};
   });
   const pairedMax = Math.ceil(Math.max(...pairs.map(p => Math.max(p.prott5, p.esm3))) * 1.04 / 0.05) * 0.05;
+  const nameYMax = Math.ceil(Math.max(...pairs.map(p => Math.max(p.prott5, p.esm3))) * 1.13 / 0.05) * 0.05;
   const directResponse = await fetch("direct-neighbors.json?v=direct-neighbors-20261204");
   if (!directResponse.ok) throw new Error("Could not load verified direct neighbor overlap.");
   const directData = await directResponse.json();
@@ -90,11 +108,15 @@ async function start() {
     const title = "Median pseudoperplexity and mKNN alignment";
     document.getElementById("view-title").textContent = title;
     document.getElementById("coverage").textContent = showAll
-      ? rows.length + " points across " + families.length + " families. Hover over a point to see its family and scores."
-      : selector.value + " is highlighted (" + tableRows[0].n.toLocaleString("en-US") + " proteins).";
+      ? rows.length + " points · 58 families × 6 models. Select a family to see its six points on their own axes."
+      : selector.value + " · 6 models · the same 2,048 proteins. Axes fit this family’s scores.";
     document.getElementById("table-caption").textContent = showAll
       ? "Values for all " + families.length + " families (" + rows.length + " model points)"
-      : "Values for the highlighted family · " + selector.value;
+      : "Values for " + selector.value;
+    const trend = trends.find(t => t.name === selector.value);
+    document.getElementById("esm2-trend").textContent = showAll
+      ? `From ESM2-8M to ESM2-650M, pseudoperplexity falls in ${trends.filter(t=>t.lower).length} of ${families.length} families and alignment rises in ${trends.filter(t=>t.higher).length}. Both trends hold at every size increase in ${trends.filter(t=>t.falling===3 && t.rising===3).length} families.`
+      : `Across the three ESM2 size increases in this family, pseudoperplexity falls at ${trend.falling} of 3 steps and alignment rises at ${trend.rising} of 3.`;
     chart.setAttribute("aria-label", title + ". Median sequence pseudoperplexity on the x-axis and mKNN alignment with Qwen3-14B (k=10) on the y-axis.");
 
     document.getElementById("points").replaceChildren(...tableRows.map(p => {
@@ -107,7 +129,7 @@ async function start() {
       const label = document.createElement("span");
       label.className = "model-label";
       const marker = document.createElement("span");
-      marker.className = "marker " + s.symbol;
+      marker.className = "marker circle";
       marker.style.setProperty("--color", s.color);
       marker.setAttribute("aria-hidden", "true");
       label.append(marker, s.label);
@@ -121,20 +143,29 @@ async function start() {
       return tr;
     }));
 
+    document.getElementById("model-legend").replaceChildren(...models.map(s => {
+      const li = document.createElement("li");
+      const mark = document.createElement("span");
+      mark.className = "marker circle";
+      mark.style.setProperty("--color",s.color);
+      mark.setAttribute("aria-hidden","true");
+      li.append(mark,document.createTextNode(s.label));
+      if (!showAll) {
+        const p = tableRows.find(p => p.model === s.key);
+        const coords = document.createElement("small");
+        coords.textContent = "(" + p.x.toFixed(2) + ", " + p.y.toFixed(4) + ")";
+        li.append(coords);
+      }
+      return li;
+    }));
     const traces = models.map(s => {
-      const points = rows.filter(p => p.model === s.key);
-      const highlighted = p => p.family === selector.value;
-      if (!showAll) points.sort((a, b) => Number(highlighted(a)) - Number(highlighted(b)));
-      const selected = showAll ? null : points[points.length - 1];
-      const count = "n = " + points[0].n.toLocaleString("en-US") + " per family";
-      const legendLabel = s.label + "<br>" + (selected ? "(" + selected.x.toFixed(4) + ", " + selected.y.toFixed(4) + ") · " : "") + count;
+      const points = tableRows.filter(p => p.model === s.key);
       return {
-        type:"scatter", mode:"markers", name:legendLabel,
+        type:"scatter", mode:"markers", name:s.label,
         x:points.map(p => p.x), y:points.map(p => p.y),
         customdata:points.map(p => [p.family, s.label, p.n]),
-        marker:{size:showAll ? 9 : points.map(p => highlighted(p) ? 15 : 8),
-          opacity:showAll ? 1 : points.map(p => highlighted(p) ? 1 : 0.4),
-          color:s.color,symbol:s.symbol,line:{width:1,color:"#12191f"}},
+        marker:{size:showAll ? 8 : 12,opacity:showAll ? 0.84 : 1,
+          color:s.color,symbol:"circle",line:{width:0.8,color:"#12191f"}},
         hovertemplate:"<b>%{customdata[0]}</b><br>%{customdata[1]}<br>%{customdata[2]:,} proteins<br>(%{x:.4f}, %{y:.4f})<extra></extra>"
       };
     });
@@ -142,13 +173,9 @@ async function start() {
     const ppplDraw = Plotly.react(chart, traces, {
       autosize:true,paper_bgcolor:"#1c232b",plot_bgcolor:"#1c232b",
       font:{family:"system-ui, sans-serif",color:"#edf3fa",size:small.matches ? 11 : 13},
-      margin:{l:small.matches ? 60 : 72,r:small.matches ? 12 : 200,t:small.matches ? (showAll ? 96 : 104) : 12,b:52},
-      legend:{orientation:"v",x:small.matches ? 0 : 1.03,y:small.matches ? 1.03 : 0.6,
-        xanchor:"left",yanchor:small.matches ? "bottom" : "middle",font:{size:small.matches ? 11 : 12},
-        title:{text:"(pseudoperplexity, alignment score)",font:{size:11}},
-        itemclick:false,itemdoubleclick:false},
-      xaxis:{...axis,title:{text:"Median sequence pseudoperplexity",standoff:12},range:[0,xMax],dtick:small.matches ? 5 : 2},
-      yaxis:{...axis,title:{text:"mKNN alignment with Qwen3-14B (k=10)",font:{size:small.matches ? 11 : 13},standoff:12},range:[0,yMax],dtick:0.05,tickformat:".2f"},
+      margin:{l:small.matches ? 65 : 72,r:small.matches ? 14 : 18,t:12,b:52},showlegend:false,
+      xaxis:{...axis,title:{text:"Median sequence pseudoperplexity",standoff:12},...(showAll ? {range:[0,xMax],dtick:small.matches ? 5 : 2} : {autorange:true,nticks:6})},
+      yaxis:{...axis,title:{text:"mKNN alignment with Qwen3-14B (k=10)",font:{size:small.matches ? 11 : 13},standoff:12},...(showAll ? {range:[0,yMax],dtick:0.05,tickformat:".2f"} : {autorange:true,nticks:6})},
       hovermode:"closest"
     }, {displayModeBar:false,responsive:true});
     const highlighted = p => p.name === selector.value;
@@ -173,7 +200,7 @@ async function start() {
     document.getElementById("direct-neighbor-coverage").textContent = showAll
       ? directFamilies.length + " families · " + (directFamilies.length * 2) + " model points. Hover for all three scores and mean shared neighbors out of 10."
       : selector.value + " is highlighted in both series. Hover for all three scores and mean shared neighbors out of 10.";
-    const directTraces = models.map((model,i) => {
+    const directTraces = pairedModels.map((model,i) => {
       const points = [...directFamilies];
       const selected = p => p.family === selector.value;
       if (!showAll) points.sort((a,b) => Number(selected(a)) - Number(selected(b)));
@@ -206,7 +233,7 @@ async function start() {
     document.getElementById("name-diversity-coverage").textContent = showAll
       ? directFamilies.length + " families · " + (directFamilies.length * 2) + " model points. Hover for the exact name count and raw alignment scores."
       : selector.value + " is highlighted in both series. Hover for the exact name count and raw alignment scores.";
-    const nameTraces = models.map((model,i) => {
+    const nameTraces = pairedModels.map((model,i) => {
       const points = [...directFamilies];
       const selected = p => p.family === selector.value;
       if (!showAll) points.sort((a,b) => Number(selected(a)) - Number(selected(b)));
@@ -229,7 +256,7 @@ async function start() {
       margin:{l:small.matches ? 62 : 76,r:20,t:small.matches ? 80 : 48,b:70},
       legend:{orientation:"h",x:0,y:small.matches ? 1.25 : 1.15,font:{size:small.matches ? 10 : 12},itemclick:false,itemdoubleclick:false},
       xaxis:{...axis,title:{text:"Distinct exact protein names in 2,048 inputs",standoff:12},range:[0,nameMax],dtick:200,tickformat:",d"},
-      yaxis:{...axis,title:{text:"mKNN alignment with Qwen3-14B (k=10)",standoff:12},range:[0,yMax],dtick:0.05,tickformat:".2f"},
+      yaxis:{...axis,title:{text:"mKNN alignment with Qwen3-14B (k=10)",standoff:12},range:[0,nameYMax],dtick:0.05,tickformat:".2f"},
       annotations:directFamilies.filter(f => ["LIM domain","Olfactory receptor"].includes(f.family) && (showAll || f.family === selector.value)).map(f => ({
         x:f.unique_names,y:f.prott5_qwen,text:f.family,showarrow:true,ax:small.matches ? 4 : 18,ay:-22,
         xanchor:small.matches ? "center" : "left",arrowhead:0,arrowcolor:"#b7c2cc",font:{size:small.matches ? 10 : 12,color:"#edf3fa"}
