@@ -20,6 +20,11 @@ function coordinateLabels(points, xMax, yMin, yMax, width, height, fontSize) {
     const h = fontSize + 10;
     const pos = positions[i];
     const offsets = [[0,-27],[0,27],[-w/2-14,0],[w/2+14,0],[-w/2-10,-29],[w/2+10,-29],[-w/2-10,29],[w/2+10,29],[0,-54],[0,54],[-w/2-10,-56],[w/2+10,56],[0,-81],[0,81],[-w/2-10,-83],[w/2+10,83]];
+    const extra = [];
+    for (let cy=h/2+5; cy<height-h/2; cy+=12) {
+      for (let cx=w/2+5; cx<width-w/2; cx+=12) extra.push([cx-pos.x,cy-pos.y]);
+    }
+    offsets.push(...extra.sort((a,b)=>Math.hypot(...a)-Math.hypot(...b)));
     let best;
     offsets.forEach(([dx,dy],rank) => {
       dx = Math.max(w/2+3,Math.min(width-w/2-3,pos.x+dx))-pos.x;
@@ -33,7 +38,7 @@ function coordinateLabels(points, xMax, yMin, yMax, width, height, fontSize) {
     });
     labels.push(best.box);
     return {
-      x:p.x,y:p.y,xref:"x",yref:"y",ax:best.dx,ay:best.dy,text,
+      x:p.x,y:p.y,xref:"x",yref:"y",ax:best.dx,ay:best.dy,xanchor:"center",yanchor:"middle",text,
       font:{size:fontSize,color:modelStyles[p.key].color},showarrow:true,arrowhead:0,
       arrowwidth:1,arrowcolor:modelStyles[p.key].color,standoff:8,
       bgcolor:"#1c232b",borderpad:2,captureevents:false
@@ -42,7 +47,7 @@ function coordinateLabels(points, xMax, yMin, yMax, width, height, fontSize) {
 }
 
 async function start() {
-  const response = await fetch("report.json");
+  const response = await fetch("report.json?v=dec8-final");
   if (!response.ok) throw new Error("Could not load verified model summaries.");
   const report = await response.json();
   if (report.family_count !== 58 || report.sequences_per_family !== 2048 || report.membership_count !== 118784 || !Array.isArray(report.models)) {

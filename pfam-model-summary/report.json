@@ -9,15 +9,15 @@
   "scoring_context": "first 511 amino acids, or full sequence if shorter",
   "candidate_pool": "Each protein has neighbors only within its original 2048-member family.",
   "x_definition": "Median of 58 within-family PPPL medians. Each family median uses all 2048 per-sequence values; all 58 families have equal weight.",
-  "y_definition": "Arithmetic mean of 58 published raw within-family mKNN means; all families have 2048 members. Original tie choices and per-family numeric means are preserved.",
+  "y_definition": "Arithmetic mean of 58 raw within-family mKNN alignment scores with Qwen3-14B (k=10). Each family has 2,048 sequences and contributes equally.",
   "models": [
     {
       "key": "t6_8M",
       "label": "ESM2-8M",
       "x": 12.92160979484664,
-      "y": null,
+      "y": 0.053100586346960785,
       "pppl_families": 58,
-      "alignment_families": 0,
+      "alignment_families": 58,
       "pppl_memberships": 118784,
       "pppl_nonfinite": 0
     },
@@ -25,9 +25,9 @@
       "key": "t12_35M",
       "label": "ESM2-35M",
       "x": 9.314978518571875,
-      "y": null,
+      "y": 0.05401653632650088,
       "pppl_families": 58,
-      "alignment_families": 0,
+      "alignment_families": 58,
       "pppl_memberships": 118784,
       "pppl_nonfinite": 0
     },
@@ -35,20 +35,20 @@
       "key": "t30_150M",
       "label": "ESM2-150M",
       "x": 5.9931934051746545,
-      "y": null,
+      "y": 0.05588884141842096,
       "pppl_families": 58,
-      "alignment_families": 0,
+      "alignment_families": 58,
       "pppl_memberships": 118784,
       "pppl_nonfinite": 0
     },
     {
       "key": "t33_650M",
       "label": "ESM2-650M",
-      "x": null,
-      "y": null,
-      "pppl_families": 48,
-      "alignment_families": 0,
-      "pppl_memberships": 98304,
+      "x": 4.359109311295809,
+      "y": 0.05853987150375956,
+      "pppl_families": 58,
+      "alignment_families": 58,
+      "pppl_memberships": 118784,
       "pppl_nonfinite": 0
     },
     {
