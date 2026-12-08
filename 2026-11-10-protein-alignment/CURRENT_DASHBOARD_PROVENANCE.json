@@ -1,7 +1,7 @@
 {
   "scope": "96 verified sequence-scoring families; 95 alignment-valid families",
   "source": "Verified combined96 family_summary.csv and archived original-order Qwen3 alignment",
-  "dashboard_sha256": "7da8fb46d8739a387bee17863478f8e61003417e6961d59b691edd8695999133",
+  "dashboard_sha256": "77253970c11176aaeeae8096c7cb20e5cd7bdb4dee247f7575481c69ca2f09a1",
   "historical_snapshot": "historical-20261110.html",
   "note": "Website copy adds navigation; provenance.json describes historical November 10 snapshot, not current dashboard.",
   "name_likelihood_scope": "Verified 58-family Qwen3 recovery report, matched to the PPPL plan by family, protein ID and sequence hash",
@@ -31,5 +31,14 @@
     "date": "2026-12-03",
     "change_scope": "Display-only axes and mKNN unit conversion; embedded scientific data, source statistics, r/p, cohorts, models and scoring settings unchanged. Native reset and double-click restore centered bounds for the current selection; manual zoom and pan remain available.",
     "source_slope_conversion": "H1 archived percentage-point OLS slopes divided by 100 at display time; single-model raw slopes unchanged."
+  },
+  "first511_distributions": {
+    "release": "2026-12-08",
+    "source": "../esm2-perplexity/distribution-scores.json",
+    "complete_families": 96,
+    "distinct_sequences_per_checkpoint": 152899,
+    "checkpoints": 6,
+    "memberships": 152936,
+    "sha256": "12e2b8fa54435dc2984dd70fa331db88ecc42f030ea2c9fb7a79a0ae5f0857fe"
   }
 }

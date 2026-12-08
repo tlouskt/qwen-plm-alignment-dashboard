@@ -61,6 +61,7 @@ html.has-expanded-plot{overflow:hidden}
 <h2 id="ridge-matched-heading">Matched pseudoperplexity · first 511 residues</h2>
 <figure class="panel ridge-panel">
 <figcaption><small>All six checkpoints see the same first 511 amino acids and score the same canonical positions. For shorter proteins, they see the whole sequence.</small><span class="ridge-key">Median score</span></figcaption>
+<p id="ridge-matched-coverage" aria-live="polite">Loading verified distributions…</p>
 <div data-zoom-group="ridge-matched"></div>
 <div class="ridge-chart"><canvas id="matched-checkpoint-ridges" role="img" aria-label="Loading shared-sequence score distributions"></canvas>
 <output class="ridge-tooltip" aria-hidden="true" hidden></output></div>
@@ -70,7 +71,8 @@ html.has-expanded-plot{overflow:hidden}
 <section class="plot-group" id="checkpoint-distributions" aria-labelledby="ridge-heading">
 <h2 id="ridge-heading">All available first-511 scores</h2>
 <figure class="panel ridge-panel">
-<figcaption><small>Each curve uses the available first-511 scores for that checkpoint. The sequence sets can differ.</small><span class="ridge-key">Median score</span></figcaption>
+<figcaption><small>Each curve uses every verified first-511 score for that checkpoint. With all six checkpoints complete, each covers the same sequences as the matched plot.</small><span class="ridge-key">Median score</span></figcaption>
+<p id="ridge-coverage" aria-live="polite">Loading verified distributions…</p>
 <div data-zoom-group="ridge"></div>
 <div class="ridge-chart"><canvas id="checkpoint-ridges" role="img" aria-label="Loading ProtT5-XL, ESM3, and ESM2 score distributions"></canvas>
 <output id="ridge-tooltip" class="ridge-tooltip" aria-hidden="true" hidden></output></div>
@@ -357,48 +359,37 @@ function renderFamilySummary(){
   plot(el(id),rows,xc,yc,labels,range,'family-summary-detail',true);
  }
 }
-const ridgeColors=['#80d5bb','#b1d481','#68b9ac','#d0d993'];
-const ridgeCharts={};
+const ridgeCharts = {};
+const distributionGroups = [['ridge-matched','matched'], ['ridge','available']];
 
-function prepareCheckpointRidges(){
- const checkpoints=models.map((label,i)=>{
-  const complete=snap.complete_pairs[snap.models[i]]?.length??0;
-  return {column:i+3,label:'ESM2-'+label.split(' · ')[1],color:ridgeColors[i],
-   coverageNote:complete<snap.study_total?'Incomplete · '+fmt(complete)+' families complete':''};
- }).reverse();
- checkpoints.unshift(
-  {column:2,label:'ProtT5-XL UniRef50',parameters:'≈3B',color:'#efaf74'},
-  {column:1,label:'ESM3 small open · first 511',parameters:'1.4B',color:'#83bffd'}
- );
- const getSeries=rows=>checkpoints.map(checkpoint=>{
-  const {column,label}=checkpoint;
-  const scores=rows.map(row=>row[column]).filter(score=>column<3||score!==null);
-  if(scores.some(score=>!Number.isFinite(score)||score<1))throw Error('Invalid '+label+' scores');
-  return {...checkpoint,scores:scores.sort((a,b)=>a-b)};
- });
- const available=getSeries(pooledRows);
- for(const row of available){
-  if(row.column>=3&&row.scores.length!==snap.pooled.esm2_counts[row.column-3])throw Error('Invalid '+row.label+' score count');
+async function loadCheckpointRidges(){
+ const pinnedHash='12e2b8fa54435dc2984dd70fa331db88ecc42f030ea2c9fb7a79a0ae5f0857fe';
+ const data=JSON.parse(await verifiedText('distribution-scores.json',pinnedHash));
+ const keys=['prott5_prefix511','esm3_prefix511','t33_650M','t30_150M','t12_35M','t6_8M'];
+ if(data.schema_version!==1 || data.samples!==145 || data.bandwidth!==0.5 ||
+    data.low!==1 || !Number.isFinite(data.high) || data.high<=data.low ||
+    data.study_families!==96 || data.study_sequences!==152899 ||
+    data.matched_sequences!==data.study_sequences)throw Error('Unexpected distribution scope');
+ for(const [group,field] of distributionGroups){
+  const series=data[field];
+  if(!Array.isArray(series) || series.length!==keys.length ||
+     !series.every((r,i)=>r.key===keys[i] && r.complete_families===data.study_families &&
+      r.n===data.study_sequences && Number.isFinite(r.median) && r.median>=data.low && r.median<=data.high &&
+      Array.isArray(r.bins) && r.bins.length===data.samples && r.bins.every(b=>Number.isInteger(b) && b>=0) &&
+      r.bins.reduce((a,b)=>a+b,0)===r.n))throw Error('Invalid '+field+' distribution');
+  prepareRidges(group,series,data);
+  el(group+'-coverage').textContent=fmt(data.study_families)+' of '+fmt(data.study_families)+' families complete · '+
+    fmt(data.study_sequences)+' distinct sequences per checkpoint · verified December 8, 2026.';
  }
- const matched=getSeries(pooledRows.filter(row=>row.slice(3).every(score=>score!==null)));
- const high=Math.ceil(Math.max(20,...available.map(row=>row.scores.at(-1)??1))+1.5);
- prepareRidges('ridge',available,1,high);
- prepareRidges('ridge-matched',matched,1,high);
+ renderRidgeCharts();
 }
 
-function prepareRidges(group,series,low,high){
- // Smooth a normalized histogram in raw PPPL units using a shared bandwidth.
- const samples=145,step=(high-low)/(samples-1),bandwidth=.5;
+function prepareRidges(group,series,{low,high,samples,bandwidth}){
+ // Smooth verified histogram counts using the original shared bandwidth in PPPL units.
+ const step=(high-low)/(samples-1);
  const kernel=Array.from({length:Math.ceil(3*bandwidth/step)+1},(_,i)=>Math.exp(-.5*(i*step/bandwidth)**2));
  for(const row of series){
-  row.n=row.scores?.length??row.n;
-  if(!row.n)continue;
-  const bins=row.bins??Array(samples).fill(0);
-  if(row.scores){
-   const middle=Math.floor(row.n/2);
-   row.median=row.n%2?row.scores[middle]:(row.scores[middle-1]+row.scores[middle])/2;
-   for(const score of row.scores)bins[Math.round((score-low)/step)]++;
-  }
+  const bins=row.bins;
   row.density=bins.map((_,i)=>{
    let mass=0;
    for(let offset=1-kernel.length;offset<kernel.length;offset++)mass+=(bins[i+offset]??0)*kernel[Math.abs(offset)];
@@ -432,10 +423,13 @@ function renderCheckpointRidges(group){
  const sampleLabel=row=>(row.parameters?row.parameters+' · ':'')+'n = '+fmt(row.n)+' plotted';
  g.font='11px system-ui';
  const noteWidth=Math.max(...series.map(row=>Math.max(g.measureText(row.coverageNote??'').width,g.measureText(sampleLabel(row)).width)));
- const left=Math.max(82,Math.ceil(Math.max(labelWidth,noteWidth))+16);
+ const narrow=w<470;
+ const left=narrow?10:Math.max(82,Math.ceil(Math.max(labelWidth,noteWidth))+16);
  const right=w-18,top=12,bottom=h-46;
  chartBounds.set(canvas,{left,right,top,bottom});
- const rowHeight=(bottom-top)/series.length,ridgeHeight=rowHeight*.81;
+ const rowHeight=(bottom-top)/series.length;
+ const stackLabels=narrow && labelWidth+noteWidth+16>right-left;
+ const ridgeHeight=narrow?Math.max(8,rowHeight-(stackLabels?32:20)):rowHeight*.81;
  const [min,max]=plotRanges(group,low,high).x;
  const x=value=>left+(right-left)*(value-min)/(max-min);
  const baselines=series.map((_,i)=>top+(i+1)*rowHeight);
@@ -449,9 +443,10 @@ function renderCheckpointRidges(group){
  for(const [i,row] of series.entries()){
   const y=baselines[i];
   g.strokeStyle=rule;g.beginPath();g.moveTo(left,y);g.lineTo(right,y);g.stroke();
-  g.textAlign='right';g.font='600 13px system-ui';g.fillStyle=ink;g.fillText(row.label,left-12,y-5);
-  g.font='11px system-ui';g.fillStyle=muted;g.fillText(sampleLabel(row),left-12,y+10);
-  if(row.coverageNote)g.fillText(row.coverageNote,left-12,y+23);
+  g.textAlign=narrow?'left':'right';g.font='600 13px system-ui';g.fillStyle=ink;
+  g.fillText(row.label,narrow?left:left-12,narrow?y-rowHeight+12:y-5);
+  g.textAlign=narrow && stackLabels?'left':'right';g.font='11px system-ui';g.fillStyle=muted;
+  g.fillText(sampleLabel(row),narrow?(stackLabels?left:right):left-12,narrow?y-rowHeight+(stackLabels?25:12):y+10);
   if(!row.n){
    g.textAlign='left';g.fillText('Awaiting verified scores',left+12,y-11);
    medians.push(null);continue;
@@ -520,13 +515,21 @@ catch(e){if(id===seq){activeRows=[];render();el('status').textContent='Could not
 async function refresh(){try{const response=await fetch('coverage.json?t='+Math.floor(Date.now()/120000),{cache:'no-store'});if(!response.ok)throw Error('fetch');const next=await response.json();if(snap&&snap.updated===next.updated)return;
 const version=next.pooled.sha256+next.pooled.dates_sha256,changed=version!==poolVersion;
 if(changed){const loaded=await loadPooled(next.pooled);pooledRows=loaded.rows;dateEvidence=loaded.dates;poolVersion=version;}
-snap=next;if(changed)prepareCheckpointRidges();order=Object.keys(snap.families).sort((a,b)=>snap.families[a].name.localeCompare(snap.families[b].name));
+snap=next;order=Object.keys(snap.families).sort((a,b)=>snap.families[a].name.localeCompare(snap.families[b].name));
 const selected=el('family').value;
 el('family').replaceChildren(...order.map(key=>new Option(snap.families[key].name+' · '+key,key)));
 if(order.includes(selected))el('family').value=selected;
 if(first){first=false;const p=new URLSearchParams(location.hash.slice(1));el('family').value=order.includes(p.get('family'))?p.get('family'):'PF00001';el('model').value=Math.max(0,snap.models.indexOf(p.get('model')));el('stage').value=p.has('stage')?Number(p.get('stage')!=='preview'):Number(p.has('family')||p.has('model')?snap.families[el('family').value].counts[1][+el('model').value]>0:!!bestFullRun());if(el('stage').value==='1'&&!p.has('family')&&!p.has('model'))selectVerified()}
-el('updated').textContent='Verified snapshot: '+new Date(snap.updated).toLocaleString('en-US',{timeZone:'America/Los_Angeles',timeZoneName:'short'});renderPooled();renderFamilySummary();renderRidgeCharts();await update(!el(location.hash.slice(1)))}catch(e){if(!ready)el('pool-status').textContent='Could not verify pooled scores. Retrying in two minutes.';el('updated').textContent=ready?'Refresh unavailable; displaying the last loaded snapshot.':'Coverage unavailable. Please reload.'}}
+el('updated').textContent='Sequence explorer snapshot: '+new Date(snap.updated).toLocaleString('en-US',{timeZone:'America/Los_Angeles',timeZoneName:'short'});renderPooled();renderFamilySummary();renderRidgeCharts();await update(!el(location.hash.slice(1)))}catch(e){if(!ready)el('pool-status').textContent='Could not verify pooled scores. Retrying in two minutes.';el('updated').textContent=ready?'Refresh unavailable; displaying the last loaded snapshot.':'Coverage unavailable. Please reload.'}}
 el('poolModel').onchange=()=>{el('poolDetail').textContent='';el('family-summary-detail').textContent='';renderPooled();renderFamilySummary()};
-for(const id of ['family','model'])el(id).onchange=update;el('stage').onchange=()=>{if(snap&&el('stage').value==='1')selectVerified();update()};el('showVerified').onclick=()=>{selectVerified();update()};el('search').oninput=table;let timer;window.addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(()=>{if(ready){render();renderPooled();renderFamilySummary()}renderRidgeCharts()},120)});bindPlotZoom();refresh();setInterval(refresh,120000);
-if(window.parent!==window&&new URLSearchParams(location.search).get('embed')==='1'){document.documentElement.classList.add('embedded');const main=document.querySelector('main');const resize=()=>parent.postMessage({type:'esm2-height',height:main.getBoundingClientRect().height+16},'*');new ResizeObserver(resize).observe(main);resize()}
+for(const id of ['family','model'])el(id).onchange=update;el('stage').onchange=()=>{if(snap&&el('stage').value==='1')selectVerified();update()};el('showVerified').onclick=()=>{selectVerified();update()};el('search').oninput=table;let timer;window.addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(()=>{if(ready){render();renderPooled();renderFamilySummary()}renderRidgeCharts()},120)});bindPlotZoom();
+loadCheckpointRidges().catch(()=>{
+ for(const [group] of distributionGroups)el(group+'-coverage').textContent='Could not verify the distribution data. Reload this page to try again.';
+});
+refresh();setInterval(refresh,120000);
+if(window.parent!==window&&new URLSearchParams(location.search).get('embed')==='1'){document.documentElement.classList.add('embedded');const main=document.querySelector('main');
+ // Put the distributions immediately below their heading on the meeting dashboard.
+ const header=main.querySelector('header');
+ header.before(el('matched-checkpoint-distributions'),el('checkpoint-distributions'));
+ const resize=()=>parent.postMessage({type:'esm2-height',height:main.getBoundingClientRect().height+16},'*');new ResizeObserver(resize).observe(main);resize()}
 </script></body></html>
