@@ -460,9 +460,15 @@ function renderCheckpointRidges(group){
   medians.push([x(row.median),y]);
  }
  g.save();g.beginPath();g.rect(left,top,right-left,bottom-top+5);g.clip();
- for(const point of medians){
-  if(!point)continue;
-  g.beginPath();g.arc(...point,4,0,2*Math.PI);g.fillStyle=ink;g.fill();
+ g.font='600 12px system-ui';g.textAlign='center';g.fillStyle=ink;
+ g.strokeStyle=styles.getPropertyValue('--panel');g.lineWidth=3;g.lineJoin='round';
+ for(const [i,point] of medians.entries()){
+  if(!point || point[0]<left || point[0]>right)continue;
+  const [mx,my]=point;
+  g.beginPath();g.arc(mx,my,4,0,2*Math.PI);g.fill();
+  const label=series[i].median.toFixed(2),pad=g.measureText(label).width/2+2;
+  const labelX=Math.max(left+pad,Math.min(right-pad,mx));
+  g.strokeText(label,labelX,my-9);g.fillText(label,labelX,my-9);
  }
  g.restore();
  g.fillStyle=ink;g.font='13px system-ui';g.textAlign='center';
