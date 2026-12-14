@@ -69,7 +69,7 @@
   </style>
   <script src="../assets/plotly.min.js" defer></script>
   <script src="zoom.js?v=1" defer></script>
-  <script src="slope-plots.js?v=adjacent-model-slopes-1" defer></script>
+  <script src="slope-plots.js?v=family-line-colors-1" defer></script>
   <script src="chart.js?v=adjacent-model-slopes-1" defer></script>
 <link rel="stylesheet" href="../assets/plot-menu.css"></head>
 <body>
@@ -93,16 +93,16 @@
     <noscript>Enable JavaScript to display the all-family scatter plot and score table.</noscript>
   </section>
   <section class="card slope-card" id="family-slope-lines" aria-labelledby="slope-lines-title">
-    <h2 id="slope-lines-title">Family lines colored by segment slope</h2>
-    <p>Each segment connects two adjacent model dots in the order shown below. Reading left to right, violet segments slope down, teal segments slope up, and slate-gray segments are flat. The scale is expanded near zero.</p>
+    <h2 id="slope-lines-title">Family lines colored by first-to-last slope</h2>
+    <p>Each family’s line connects all six models. Its color shows the slope from ProtT5-XL UniRef50 to ESM2-8M. Blue means a negative slope, red a positive slope, and gray marks zero. The color scale is expanded near zero.</p>
     <div class="slope-tools">
       <button id="slope-expand" type="button" aria-controls="slope-lines" aria-pressed="false">Larger axes</button>
       <button id="slope-reset" type="button" aria-controls="slope-lines">Reset zoom</button>
       <span>Drag a box to zoom both axes.</span>
     </div>
     <div class="slope-figure">
-      <div id="slope-lines" role="img" aria-label="Family lines with each segment colored by the slope between its two model dots."></div>
-      <figure id="slope-scale"><figcaption>Segment slope</figcaption><div class="slope-gradient"></div><div class="slope-ticks"></div></figure>
+      <div id="slope-lines" role="img" aria-label="Each family has one line through six model points, colored by its first-to-last slope."></div>
+      <figure id="slope-scale"><figcaption>Family slope</figcaption><div class="slope-gradient"></div><div class="slope-ticks"></div></figure>
     </div>
     <ul id="slope-model-key" aria-label="Checkpoint colors, in line order"></ul>
   </section>
