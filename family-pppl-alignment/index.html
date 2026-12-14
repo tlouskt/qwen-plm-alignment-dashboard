@@ -51,24 +51,26 @@
     @media(max-width:360px){#paired-chart .xtitle,#paired-chart .ytitle{font-size:10px!important}}
     .slope-card h2{margin:0 0 5px}
     .slope-card p{font-size:14px}
-    #slope-lines{height:490px;width:100%}
-    #slope-histogram{height:340px;width:100%}
-    #slope-scale{width:min(100%,480px);margin:13px 0;color:var(--text);font-size:13px}
-    #slope-scale figcaption{margin-bottom:5px}
-    .slope-gradient{height:10px;border-radius:3px}
-    .slope-ticks{position:relative;height:23px;font-size:12px;font-variant-numeric:tabular-nums}
-    .slope-ticks span{position:absolute;top:2px;transform:translateX(-50%)}
-    .slope-ticks span:first-child{transform:none}
-    .slope-ticks span:last-child{transform:translateX(-100%)}
+    .slope-figure{display:grid;grid-template-columns:minmax(0,1fr) max-content;align-items:center;gap:12px}
+    #slope-lines{height:490px;width:100%;min-width:0}
+    .slope-card.expanded{position:relative;left:50%;transform:translateX(-50%);width:min(1480px,calc(100vw - 12px))}
+    .slope-card.expanded #slope-lines{height:max(660px,74vh)}
+    .slope-tools{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 12px;color:var(--muted);font-size:13px}
+    .slope-tools button{border:1px solid #637583;border-radius:5px;padding:6px 12px;background:#25303b;color:var(--text);font:inherit;cursor:pointer}
+    .slope-tools button:focus-visible{outline:3px solid #8fc9ff;outline-offset:2px}
+    #slope-scale{display:grid;grid-template-columns:10px 7ch;column-gap:5px;margin:0;color:var(--text);font-size:13px}
+    #slope-scale figcaption{grid-column:1/-1;margin-bottom:12px;font-weight:600}
+    .slope-gradient{height:230px;border-radius:3px}
+    .slope-ticks{position:relative;font-size:12px;font-variant-numeric:tabular-nums}
+    .slope-ticks span{position:absolute;left:0;transform:translateY(50%);white-space:nowrap}
     #slope-model-key{display:flex;flex-wrap:wrap;gap:5px 15px;padding:0;list-style:none;font-size:13px}
     #slope-model-key li{display:inline-flex;align-items:center}
-    #slope-counts{font-size:16px;font-weight:600;color:var(--text)}
-    @media(max-width:600px){#slope-lines{height:385px}#slope-histogram{height:310px}.slope-ticks{font-size:11px}}
+    @media(max-width:600px){.slope-figure{gap:2px}#slope-scale{grid-template-columns:8px 7ch;column-gap:3px;font-size:11px}.slope-gradient{height:200px}#slope-lines{height:385px}.slope-ticks{font-size:11px}.slope-card.expanded #slope-lines{height:max(480px,70vh)}}
   </style>
   <script src="../assets/plotly.min.js" defer></script>
-  <script src="family-slope.js?v=1" defer></script>
-  <script src="slope-plots.js?v=1" defer></script>
-  <script src="chart.js?v=remove-name-alignment-1" defer></script>
+  <script src="zoom.js?v=1" defer></script>
+  <script src="slope-plots.js?v=adjacent-model-slopes-1" defer></script>
+  <script src="chart.js?v=adjacent-model-slopes-1" defer></script>
 <link rel="stylesheet" href="../assets/plot-menu.css"></head>
 <body>
 <main>
@@ -91,17 +93,18 @@
     <noscript>Enable JavaScript to display the all-family scatter plot and score table.</noscript>
   </section>
   <section class="card slope-card" id="family-slope-lines" aria-labelledby="slope-lines-title">
-    <h2 id="slope-lines-title">Family lines colored by fitted slope</h2>
-    <p>Each line connects one family’s six model scores. Its color shows the change in Qwen3-14B alignment per unit increase in median pseudoperplexity, estimated across all six models.</p>
-    <figure id="slope-scale"><figcaption>Fitted slope · color scale expanded near zero</figcaption><div class="slope-gradient"></div><div class="slope-ticks"></div></figure>
-    <div id="slope-lines" role="img" aria-label="Protein-family lines colored by fitted slope; dots colored by model."></div>
+    <h2 id="slope-lines-title">Family lines colored by segment slope</h2>
+    <p>Each segment connects two adjacent model dots in the order shown below. Reading left to right, violet segments slope down, teal segments slope up, and slate-gray segments are flat. The scale is expanded near zero.</p>
+    <div class="slope-tools">
+      <button id="slope-expand" type="button" aria-controls="slope-lines" aria-pressed="false">Larger axes</button>
+      <button id="slope-reset" type="button" aria-controls="slope-lines">Reset zoom</button>
+      <span>Drag a box to zoom both axes.</span>
+    </div>
+    <div class="slope-figure">
+      <div id="slope-lines" role="img" aria-label="Family lines with each segment colored by the slope between its two model dots."></div>
+      <figure id="slope-scale"><figcaption>Segment slope</figcaption><div class="slope-gradient"></div><div class="slope-ticks"></div></figure>
+    </div>
     <ul id="slope-model-key" aria-label="Checkpoint colors, in line order"></ul>
-  </section>
-  <section class="card slope-card" id="family-slope-distribution" aria-labelledby="slope-histogram-title">
-    <h2 id="slope-histogram-title">Distribution of fitted slopes across 58 families</h2>
-    <p id="slope-counts" role="status"></p>
-    <p>Each family counts once. Slopes below zero mean higher pseudoperplexity goes with lower alignment. Each bin spans 0.001 units of raw alignment per unit of pseudoperplexity.</p>
-    <div id="slope-histogram" role="img" aria-label="Histogram of family slopes, with a bin boundary at zero."></div>
   </section>
   <section class="card" id="family-alignment" aria-labelledby="paired-title">
     <h2 id="paired-title">ProtT5 vs. ESM3 alignment with Qwen3-14B</h2>
