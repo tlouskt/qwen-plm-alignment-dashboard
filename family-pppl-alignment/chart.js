@@ -3,13 +3,14 @@
 const protT5Model = {key:"ProtT5-XL UniRef50", label:"ProtT5-XL UniRef50 (≈3B total)", color:"#f3ae77", symbol:"circle"};
 const esm3Model = {key:"ESM3 small open", label:"ESM3 small open (1.4B)", color:"#8cbdf5", symbol:"diamond"};
 const pairedModels = [protT5Model, esm3Model];
-// The family scatter and its legend follow increasing checkpoint size.
+// The scatter connects each family's points in the same order as the legend.
 const models = [
-  {key:"ESM2-8M", label:"ESM2-8M", color:"#79cbb9"},
-  {key:"ESM2-35M", label:"ESM2-35M", color:"#a9cf77"},
-  {key:"ESM2-150M", label:"ESM2-150M", color:"#c7a9ee"},
+  protT5Model,
   {key:"ESM2-650M", label:"ESM2-650M", color:"#d3cc86"},
-  esm3Model, protT5Model
+  esm3Model,
+  {key:"ESM2-150M", label:"ESM2-150M", color:"#c7a9ee"},
+  {key:"ESM2-35M", label:"ESM2-35M", color:"#a9cf77"},
+  {key:"ESM2-8M", label:"ESM2-8M", color:"#79cbb9"}
 ];
 
 function centeredRanks(values) {
@@ -163,7 +164,7 @@ async function start() {
     document.getElementById("esm2-trend").textContent = showAll
       ? `From ESM2-8M to ESM2-650M, pseudoperplexity falls in ${trends.filter(t=>t.lower).length} of ${families.length} families and alignment rises in ${trends.filter(t=>t.higher).length}. Both trends hold at every size increase in ${trends.filter(t=>t.falling===3 && t.rising===3).length} families.`
       : `Across the three ESM2 size increases in this family, pseudoperplexity falls at ${trend.falling} of 3 steps and alignment rises at ${trend.rising} of 3.`;
-    chart.setAttribute("aria-label", title + ". Median sequence pseudoperplexity on the x-axis and mKNN alignment with Qwen3-14B (k=10) on the y-axis. Each line connects one protein family's models in order of parameter count.");
+    chart.setAttribute("aria-label", title + ". Median sequence pseudoperplexity on the x-axis and mKNN alignment with Qwen3-14B (k=10) on the y-axis. Exact plotted values appear in the table below.");
 
     document.getElementById("points").replaceChildren(...tableRows.map(p => {
       const s = models.find(m => m.key === p.model);

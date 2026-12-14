@@ -1,12 +1,12 @@
 "use strict";
 
 const models = [
-  ["ESM2-8M", "ESM2-8M", "#79cbb9"],
-  ["ESM2-35M", "ESM2-35M", "#a9cf77"],
-  ["ESM2-150M", "ESM2-150M", "#c7a9ee"],
+  ["ProtT5-XL UniRef50", "ProtT5-XL UniRef50 (≈3B)", "#f3ae77"],
   ["ESM2-650M", "ESM2-650M", "#d3cc86"],
   ["ESM3 small open", "ESM3 small open (1.4B)", "#8cbdf5"],
-  ["ProtT5-XL UniRef50", "ProtT5-XL UniRef50 (≈3B)", "#f3ae77"]
+  ["ESM2-150M", "ESM2-150M", "#c7a9ee"],
+  ["ESM2-35M", "ESM2-35M", "#a9cf77"],
+  ["ESM2-8M", "ESM2-8M", "#79cbb9"]
 ];
 const examples = ["Rhodopsin-family GPCRs", "LIM domain", "Ephrin cysteine rich domain"];
 const modes = ["level", "slope", "examples"];
@@ -64,6 +64,9 @@ async function start() {
     examples:"Select any three families to compare their six scores on identical axes."
   };
   const mobile = window.matchMedia("(max-width:910px)");
+  const panelGrid = document.getElementById("panels");
+  const fullX = [0, 18], fullY = [0, 0.30];
+  let viewX = fullX, viewY = fullY;
   const legend = document.getElementById("legend");
   for (const [, name, color] of models) {
     const item = document.createElement("span"), dot = document.createElement("i");
@@ -73,12 +76,19 @@ async function start() {
   }
   const panels = [0, 1, 2].map(i => {
     const article = document.createElement("article");
-    article.innerHTML = `<header><h2 id="heading-${i}"></h2><p class="detail"></p><label class="sr" for="family-${i}">Family in panel ${i+1}</label><select id="family-${i}"></select></header>
+    article.innerHTML = `<header><h2 id="heading-${i}"></h2><p class="detail"></p><label class="sr" for="family-${i}">Family in panel ${i+1}</label><select id="family-${i}"></select>
+      <div class="plot-tools"><button id="fit-${i}" type="button">Fit these points</button><button id="reset-${i}" type="button" disabled>Reset axes</button></div></header>
       <div class="plot" id="chart-${i}" role="img"></div>
       <details class="roster" open><summary></summary><ul id="roster-${i}"></ul></details>`;
     article.setAttribute("aria-labelledby", "heading-" + i);
-    document.getElementById("panels").append(article);
+    panelGrid.append(article);
     const select = article.querySelector("select"), roster = article.querySelector("ul");
+    const chart = article.querySelector(".plot"), reset = article.querySelector("#reset-" + i);
+    article.querySelector("#fit-" + i).addEventListener("click", () => {
+      const markers = chart.data.filter(trace => trace.mode === "markers");
+      setView(paddedRange(markers.flatMap(t => t.x), fullX), paddedRange(markers.flatMap(t => t.y), fullY));
+    });
+    reset.addEventListener("click", () => setView(fullX, fullY));
     select.addEventListener("change", () => draw(i));
     roster.addEventListener("click", event => {
       const button = event.target.closest("button[data-family]");
@@ -91,8 +101,29 @@ async function start() {
         article.scrollIntoView({block:"start"});
       }
     });
-    return {article, select, roster, chart:article.querySelector(".plot")};
+    return {article, select, roster, chart, reset};
   });
+
+  function paddedRange(values, bounds) {
+    const low = Math.min(...values), high = Math.max(...values);
+    const padding = Math.max((high - low) * 0.10, (bounds[1] - bounds[0]) * 0.001);
+    return [Math.max(bounds[0], low - padding), Math.min(bounds[1], high + padding)];
+  }
+
+  function sameRange(a, b) {
+    return a[0] === b[0] && a[1] === b[1];
+  }
+
+  function setView(x, y) {
+    viewX = [...x];
+    viewY = [...y];
+    for (const {chart, reset} of panels) {
+      reset.disabled = sameRange(viewX, fullX) && sameRange(viewY, fullY);
+      if (!sameRange(chart.layout.xaxis.range, viewX) || !sameRange(chart.layout.yaxis.range, viewY)) {
+        Plotly.relayout(chart, {"xaxis.range":[...viewX], "yaxis.range":[...viewY]});
+      }
+    }
+  }
 
   let mode;
   function changeMode() {
@@ -131,7 +162,7 @@ async function start() {
     const single = shown.length === 1, title = mode === "examples" ? name : group.title;
     article.querySelector("h2").textContent = title;
     article.querySelector("label").textContent = "Choose a family in " + title;
-    article.querySelector(".detail").textContent = mode === "examples"
+    article.querySelector(".detail").textContent = single
       ? "Median alignment " + shown[0].level.toFixed(3) + " · slope " + slopeLabel(shown[0].slope)
       : group.note + " · " + group.members.length + " families";
     for (const button of roster.querySelectorAll("button")) button.setAttribute("aria-pressed", String(button.dataset.family === name));
@@ -148,16 +179,23 @@ async function start() {
       marker:{size:single ? 10 : 7, color, opacity:single ? 1 : 0.9, line:{color:"#18232b",width:0.55}},
       hovertemplate:"<b>%{customdata[0]}</b><br>" + label + "<br>Median pseudoperplexity %{x:.3f}<br>Raw alignment %{y:.5f}<br>Family slope %{customdata[1]:+.5f}<extra></extra>"
     }));
-    const axis = {fixedrange:true, gridcolor:"#36424c", linecolor:"#566672", zeroline:false, showline:true, tickfont:{size:11}, tickcolor:"#566672", ticks:"outside", ticklen:3};
-    const yTitle = i === 0 || mobile.matches;
+    const axis = {autorange:false, gridcolor:"#36424c", linecolor:"#566672", zeroline:false, showline:true, tickfont:{size:12}, tickcolor:"#566672", ticks:"outside", ticklen:3};
+    const yTitle = panelGrid.classList.contains("expanded") || i === 0 || mobile.matches;
     chart.setAttribute("aria-label", (all ? title : name) + ". " + shown.length + " family lines. Median pseudoperplexity versus raw mKNN alignment with Qwen3-14B at k=10.");
-    Plotly.react(chart, traces, {
-      showlegend:false, autosize:true, paper_bgcolor:"#1c232b", plot_bgcolor:"#1c232b",
-      font:{family:"system-ui,sans-serif",size:12,color:"#d6e0e9"}, margin:{l:yTitle ? 64 : 40,r:12,b:48,t:12},
-      xaxis:{...axis,range:[0,18],dtick:3,title:{text:"Median sequence pseudoperplexity",standoff:10,font:{size:12}}},
-      yaxis:{...axis,range:[0,.30],dtick:.05,tickformat:".2f",title:{text:yTitle ? "mKNN alignment with Qwen3-14B (k=10)" : "",standoff:6,font:{size:11}}},
+    const firstDraw = !chart.data;
+    const rendering = Plotly.react(chart, traces, {
+      showlegend:false, autosize:true, dragmode:"zoom", paper_bgcolor:"#1c232b", plot_bgcolor:"#1c232b",
+      font:{family:"system-ui,sans-serif",size:12,color:"#d6e0e9"}, margin:{l:mobile.matches ? 52 : 67,r:12,b:48,t:12},
+      xaxis:{...axis,range:[...viewX],nticks:mobile.matches ? 6 : 9,title:{text:"Median sequence pseudoperplexity",standoff:10,font:{size:12}}},
+      yaxis:{...axis,range:[...viewY],nticks:7,title:{text:yTitle ? "mKNN alignment with Qwen3-14B (k=10)" : "",standoff:6,font:{size:11}}},
       hovermode:"closest",hoverlabel:{font:{size:12}}
-    }, {responsive:true,displayModeBar:false});
+    }, {responsive:true,displayModeBar:false,scrollZoom:false,doubleClick:false,showTips:false});
+    if (firstDraw) rendering.then(() => chart.on("plotly_relayout", event => {
+      if (Object.keys(event).some(key => key.startsWith("xaxis.range") || key.startsWith("yaxis.range"))) {
+        const x = chart.layout.xaxis.range, y = chart.layout.yaxis.range;
+        if (!sameRange(x, viewX) || !sameRange(y, viewY)) setView(x, y);
+      }
+    }));
   }
   for (const key of modes) {
     const button = document.getElementById("mode-" + key);
@@ -165,6 +203,16 @@ async function start() {
     button.addEventListener("click", () => { location.hash = key; });
   }
   window.addEventListener("hashchange", changeMode);
+  const compact = document.getElementById("compact");
+  compact.disabled = false;
+  compact.addEventListener("click", () => {
+    const expanded = panelGrid.classList.toggle("expanded");
+    compact.textContent = expanded ? "Compact view" : "Expand plots";
+    panels.forEach(({chart}, i) => {
+      draw(i);
+      Plotly.Plots.resize(chart);
+    });
+  });
   mobile.addEventListener("change", () => panels.forEach((_, i) => draw(i)));
   changeMode();
 }

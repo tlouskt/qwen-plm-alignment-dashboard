@@ -13,6 +13,7 @@ h1{margin:0;font-size:clamp(24px,3vw,37px);letter-spacing:-.035em;line-height:1.
 button,select{font:inherit;color:var(--text);background:#222c35;border:1px solid #50606c;border-radius:6px}
 button{padding:6px 12px;font-size:14px;cursor:pointer}
 button[aria-pressed=true]{background:#d8e8f2;border-color:#d8e8f2;color:#19222b;font-weight:650}
+button:disabled{cursor:default;opacity:.48}
 button:focus-visible,select:focus-visible{outline:3px solid #83bffd;outline-offset:2px}
 #explain{color:var(--muted);font-size:14px;margin:6px 0 18px}
 .legend{gap:6px 19px;margin:12px 0 11px;font-size:13px}
@@ -48,14 +49,31 @@ summary:focus-visible,a:focus-visible{outline:3px solid #83bffd;outline-offset:2
   #panels{grid-template-rows:auto 325px auto;row-gap:0}
   #panels article{display:grid;grid-row:span 3;grid-template-rows:subgrid;align-items:start;align-self:stretch}
 }
+.plot-tools{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.plot-tools button{font-size:13px;padding:4px 10px}
+#compact{margin-left:auto}
+#panels.expanded{grid-template-columns:minmax(0,1fr);grid-template-rows:none;gap:18px}
+#panels.expanded .plot{height:clamp(480px,49vw,710px)}
+@media(min-width:911px){
+  #panels.expanded article{grid-row:auto;grid-template: "heading roster" auto "plot roster" auto / minmax(0,1fr) clamp(205px,19%,265px);gap:0 12px}
+  #panels.expanded header{grid-area:heading}
+  #panels.expanded .plot{grid-area:plot}
+  #panels.expanded .roster{grid-area:roster;max-height:clamp(480px,55vw,800px);overflow:auto}
+  #panels.expanded article:has(.roster[hidden]){grid-template-columns:minmax(0,1fr) 0;column-gap:0}
+}
+@media(max-width:910px){
+  main{padding-inline:6px}
+  #panels.expanded article{padding-inline:3px}
+  #panels.expanded .plot{height:clamp(400px,65vh,590px)}
+}
 </style>
 <script defer src="../assets/plotly.min.js"></script>
-<script defer src="groups.js?v=family-groups-1"></script>
+<script defer src="groups.js?v=family-axes-2"></script>
 </head><body><main>
 <nav aria-label="Dashboard"><a href="./#view-title">All families scatter plot</a><a href="../">All reports</a></nav>
 <h1>Pseudoperplexity and alignment within protein families</h1>
 <p class="intro">One line per family connects six protein models, scored on the same 2,048 proteins.</p>
-<div class="controls" role="group" aria-label="Choose a panel view"><span>Group by</span><button disabled id="mode-level" type="button">Alignment level</button><button disabled id="mode-slope" type="button">Fitted slope</button><button disabled id="mode-examples" type="button">Individual families</button></div>
+<div class="controls" role="group" aria-label="Choose a panel view"><span>Group by</span><button disabled id="mode-level" type="button">Alignment level</button><button disabled id="mode-slope" type="button">Fitted slope</button><button disabled id="mode-examples" type="button">Individual families</button><button disabled id="compact" type="button" aria-controls="panels">Compact view</button></div>
 <p id="explain" role="status">Loading family scores…</p><div id="legend" class="legend" aria-label="Models in connecting-line order"></div>
-<p class="note">Lines connect models in order of size. Select a family name beneath a panel to isolate its six scores.</p><div id="panels"></div>
+<p class="note">Each family’s line follows the legend from ProtT5-XL to ESM2-8M. Select a family to isolate its six scores. Drag a box to zoom both axes, or choose “Fit these points.” All three panels share the zoom.</p><div id="panels" class="expanded"></div>
 <noscript>Enable JavaScript to explore the family groups.</noscript></main></body></html>
