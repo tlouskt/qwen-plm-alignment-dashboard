@@ -65,6 +65,11 @@ async function start() {
   const oppositeFamilies = coefficients.filter(rho => rho > 0).length;
   const zeroFamilies = coefficients.filter(rho => rho === 0).length;
   const undefinedFamilies = coefficients.filter(rho => rho === null).length;
+  const slopes = new Map(families.map(f => {
+    const points = models.map(model => f.points.find(p => p.model === model.key));
+    return [f.name, fittedFamilySlope(points, f.name)];
+  }));
+  makeSlopeKeys(models);
   const esm2SizeOrder = ["ESM2-8M","ESM2-35M","ESM2-150M","ESM2-650M"];
   const trends = families.map(f => {
     const scores = esm2SizeOrder.map(key => f.points.find(p => p.model === key));
@@ -225,14 +230,16 @@ async function start() {
       };
     });
     const axis = {color:"#bdc9d4",gridcolor:"#35414b",zeroline:false,fixedrange:true};
-    const ppplDraw = Plotly.react(chart, [familyLines, ...traces], {
+    const scatterLayout = {
       autosize:true,paper_bgcolor:"#1c232b",plot_bgcolor:"#1c232b",
       font:{family:"system-ui, sans-serif",color:"#edf3fa",size:small.matches ? 11 : 13},
       margin:{l:small.matches ? 65 : 72,r:small.matches ? 14 : 18,t:12,b:52},showlegend:false,
       xaxis:{...axis,title:{text:"Median sequence pseudoperplexity",standoff:12},...(showAll ? {range:[0,xMax],dtick:small.matches ? 5 : 2} : {autorange:true,nticks:6})},
       yaxis:{...axis,title:{text:"mKNN alignment with Qwen3-14B (k=10)",font:{size:small.matches ? 11 : 13},standoff:12},...(showAll ? {range:[0,yMax],dtick:0.05,tickformat:".2f"} : {autorange:true,nticks:6})},
       hovermode:"closest"
-    }, {displayModeBar:false,responsive:true});
+    };
+    const coloredDraw = drawSlopeLines(visibleFamilies, slopes, models, traces, structuredClone(scatterLayout));
+    const ppplDraw = Plotly.react(chart, [familyLines, ...traces], scatterLayout, {displayModeBar:false,responsive:true});
     const highlighted = p => p.name === selector.value;
     const displayed = showAll ? pairs : [...pairs].sort((a,b) => Number(highlighted(a)) - Number(highlighted(b)));
     const tickAxis = {...axis,range:[0,pairedMax],dtick:0.05,tickformat:".2f",constrain:"domain"};
@@ -285,11 +292,12 @@ async function start() {
       })),
       hovermode:"closest"
     },{displayModeBar:false,responsive:true});
-    return Promise.all([ppplDraw,pairedDraw,nameDraw]);
+    return Promise.all([ppplDraw,coloredDraw,pairedDraw,nameDraw]);
   }
   selector.addEventListener("change", () => draw().catch(showError));
-  small.addEventListener("change", () => draw().catch(showError));
-  await draw();
+  const drawAll = () => Promise.all([draw(), drawSlopeHistogram(slopes, small.matches)]);
+  small.addEventListener("change", () => drawAll().catch(showError));
+  await drawAll();
 }
 
 function showError() {

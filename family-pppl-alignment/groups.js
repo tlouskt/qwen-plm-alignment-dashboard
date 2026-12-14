@@ -23,11 +23,7 @@ function summarize(family) {
       !points.every(p => p && Number.isFinite(p.x) && Number.isFinite(p.y) && p.x >= 1 && p.y >= 0 && p.y <= 1)) {
     throw new Error("Expected six matched scores for " + family.name);
   }
-  const meanX = points.reduce((total, p) => total + p.x, 0) / points.length;
-  const meanY = points.reduce((total, p) => total + p.y, 0) / points.length;
-  const xVariation = points.reduce((total, p) => total + (p.x - meanX) ** 2, 0);
-  if (xVariation === 0) throw new Error("Undefined slope for " + family.name);
-  const slope = points.reduce((total, p) => total + (p.x - meanX) * (p.y - meanY), 0) / xVariation;
+  const slope = fittedFamilySlope(points, family.name);
   return {name:family.name, points, slope, level:median(points.map(p => p.y))};
 }
 

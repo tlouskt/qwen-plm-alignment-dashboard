@@ -50,9 +50,26 @@
     @media(max-width:600px){main{padding:20px 12px 36px}.card{padding:12px 8px}select{font-size:14px}#chart{height:330px}th,td{padding:7px 6px}table{font-size:12px;min-width:530px}}
     @media(max-width:600px){table.single-family{min-width:0}table.single-family tr>:first-child{display:none}table.single-family .model-label{white-space:normal}}
     @media(max-width:360px){#paired-chart .xtitle,#paired-chart .ytitle,#name-diversity-chart .xtitle{font-size:10px!important}}
+    .slope-card h2{margin:0 0 5px}
+    .slope-card p{font-size:14px}
+    #slope-lines{height:490px;width:100%}
+    #slope-histogram{height:340px;width:100%}
+    #slope-scale{width:min(100%,480px);margin:13px 0;color:var(--text);font-size:13px}
+    #slope-scale figcaption{margin-bottom:5px}
+    .slope-gradient{height:10px;border-radius:3px}
+    .slope-ticks{position:relative;height:23px;font-size:12px;font-variant-numeric:tabular-nums}
+    .slope-ticks span{position:absolute;top:2px;transform:translateX(-50%)}
+    .slope-ticks span:first-child{transform:none}
+    .slope-ticks span:last-child{transform:translateX(-100%)}
+    #slope-model-key{display:flex;flex-wrap:wrap;gap:5px 15px;padding:0;list-style:none;font-size:13px}
+    #slope-model-key li{display:inline-flex;align-items:center}
+    #slope-counts{font-size:16px;font-weight:600;color:var(--text)}
+    @media(max-width:600px){#slope-lines{height:385px}#slope-histogram{height:310px}.slope-ticks{font-size:11px}}
   </style>
   <script src="../assets/plotly.min.js" defer></script>
-  <script src="chart.js?v=family-overview-20261214b" defer></script>
+  <script src="family-slope.js?v=1" defer></script>
+  <script src="slope-plots.js?v=1" defer></script>
+  <script src="chart.js?v=family-slope-distributions-1" defer></script>
 <link rel="stylesheet" href="../assets/plot-menu.css"></head>
 <body>
 <main>
@@ -73,6 +90,19 @@
     <p id="esm2-trend"></p>
     <p id="six-model-coverage"><a href="../pfam-model-summary/family-scores.csv">Download all 348 family scores</a> · <a href="../pfam-model-summary/">See one point per model across all 58 families</a></p>
     <noscript>Enable JavaScript to display the all-family scatter plot and score table.</noscript>
+  </section>
+  <section class="card slope-card" id="family-slope-lines" aria-labelledby="slope-lines-title">
+    <h2 id="slope-lines-title">Family lines colored by fitted slope</h2>
+    <p>Each line connects one family’s six model scores. Its color shows the change in Qwen3-14B alignment per unit increase in median pseudoperplexity, estimated across all six models.</p>
+    <figure id="slope-scale"><figcaption>Fitted slope · color scale expanded near zero</figcaption><div class="slope-gradient"></div><div class="slope-ticks"></div></figure>
+    <div id="slope-lines" role="img" aria-label="Protein-family lines colored by fitted slope; dots colored by model."></div>
+    <ul id="slope-model-key" aria-label="Checkpoint colors, in line order"></ul>
+  </section>
+  <section class="card slope-card" id="family-slope-distribution" aria-labelledby="slope-histogram-title">
+    <h2 id="slope-histogram-title">Distribution of fitted slopes across 58 families</h2>
+    <p id="slope-counts" role="status"></p>
+    <p>Each family counts once. Slopes below zero mean higher pseudoperplexity goes with lower alignment. Each bin spans 0.001 units of raw alignment per unit of pseudoperplexity.</p>
+    <div id="slope-histogram" role="img" aria-label="Histogram of family slopes, with a bin boundary at zero."></div>
   </section>
   <section class="card" id="family-alignment" aria-labelledby="paired-title">
     <h2 id="paired-title">ProtT5 vs. ESM3 alignment with Qwen3-14B</h2>
