@@ -28,9 +28,9 @@
     #model-legend li{display:grid;grid-template-columns:11px 1fr;align-items:baseline;column-gap:8px}
     #model-legend .marker{width:9px;height:9px}#model-legend small{grid-column:2;color:var(--muted);font-variant-numeric:tabular-nums}
     @media(max-width:760px){.family-figure{grid-template-columns:minmax(0,1fr);gap:0}#model-legend{grid-template-columns:1fr 1fr;gap:6px 14px;padding:0 8px 12px}}
-    #paired-chart,#direct-neighbor-chart{width:100%;max-width:650px;aspect-ratio:1;margin:0 auto}
-    #family-alignment h2,#direct-neighbor-overlap h2,#name-diversity-alignment h2{margin:0 0 4px}
-    #family-alignment p,#direct-neighbor-overlap p,#name-diversity-alignment p{font-size:14px}
+    #paired-chart{width:100%;max-width:650px;aspect-ratio:1;margin:0 auto}
+    #family-alignment h2,#name-diversity-alignment h2{margin:0 0 4px}
+    #family-alignment p,#name-diversity-alignment p{font-size:14px}
     .table-wrap{overflow-x:auto}
     table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
     caption{text-align:left;color:var(--muted);font-size:14px;margin:3px 0 8px}
@@ -52,7 +52,7 @@
     @media(max-width:360px){#paired-chart .xtitle,#paired-chart .ytitle,#name-diversity-chart .xtitle{font-size:10px!important}}
   </style>
   <script src="../assets/plotly.min.js" defer></script>
-  <script src="chart.js?v=family-path-order-20261214" defer></script>
+  <script src="chart.js?v=family-overview-20261214b" defer></script>
 <link rel="stylesheet" href="../assets/plot-menu.css"></head>
 <body>
 <main>
@@ -78,13 +78,6 @@
     <h2 id="paired-title">ProtT5 vs. ESM3 alignment with Qwen3-14B</h2>
     <p>Each dot is one family of 2,048 unique sequences. Above the dashed line, ESM3 has higher alignment with Qwen3-14B. Below it, ProtT5 has higher alignment.</p>
     <div id="paired-chart" role="img" aria-label="Each family has one dot. The x-axis is ProtT5-XL UniRef50 (≈3B total) alignment and the y-axis is ESM3 small open (1.4B) alignment. Both are raw mKNN scores with Qwen3-14B at k=10. Family scores are listed in the table below."></div>
-  </section>
-  <section class="card" id="direct-neighbor-overlap" aria-labelledby="direct-neighbor-title">
-    <h2 id="direct-neighbor-title">Direct protein-model overlap vs. alignment with Qwen3-14B</h2>
-    <p>Each family has two points. Both use the direct raw mKNN overlap between ProtT5-XL UniRef50 (≈3B total) and ESM3 small open (1.4B) on the horizontal axis. The vertical axis shows each protein model’s overlap with Qwen3-14B. All comparisons use the same 2,048 sequences and k=10 within each family.</p>
-    <p id="direct-neighbor-coverage" role="status">Loading verified direct neighbor overlap…</p>
-    <div id="direct-neighbor-chart" role="img" aria-label="Direct ProtT5–ESM3 raw mKNN overlap on the x-axis and raw mKNN alignment with Qwen3-14B on the y-axis. Orange circles show ProtT5 and blue diamonds show ESM3. Hover for family scores and mean shared neighbor counts out of ten."></div>
-    <p>All 58 families fall below the equality line. ProtT5 and ESM3 share more neighbors with each other than either shares with Qwen3-14B. Multiplying a raw score by 10 gives the mean number of shared neighbors per protein. <a href="direct-neighbors.json">Download family scores and name counts</a>.</p>
   </section>
   <section class="card" id="name-diversity-alignment" aria-labelledby="name-diversity-title">
     <h2 id="name-diversity-title">Distinct protein names vs. alignment with Qwen3-14B</h2>
