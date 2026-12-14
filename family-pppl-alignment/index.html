@@ -52,7 +52,7 @@
     @media(max-width:360px){#paired-chart .xtitle,#paired-chart .ytitle,#name-diversity-chart .xtitle{font-size:10px!important}}
   </style>
   <script src="../assets/plotly.min.js" defer></script>
-  <script src="chart.js?v=six-family-models-20261208" defer></script>
+  <script src="chart.js?v=family-lines-20261214" defer></script>
 <link rel="stylesheet" href="../assets/plot-menu.css"></head>
 <body>
 <main>
@@ -64,6 +64,7 @@
     <select id="family" disabled><option>Loading verified family scores…</option></select>
     <h2 id="view-title" aria-live="polite">Matched family scores</h2>
     <p id="coverage" role="status"></p>
+    <p>Each line connects one protein family’s six dots in model-size order, from ESM2-8M through ESM3 small open to ProtT5-XL.</p>
     <figure class="family-figure"><div id="chart" role="img" aria-label="Median sequence pseudoperplexity on the x-axis and mKNN alignment with Qwen3-14B (k=10) on the y-axis. Exact plotted values appear in the table below."></div>
       <figcaption><ul id="model-legend" aria-label="Protein models"></ul></figcaption>
     </figure>

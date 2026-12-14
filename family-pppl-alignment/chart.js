@@ -1,15 +1,15 @@
 "use strict";
 
-const pairedModels = [
-  {key:"ProtT5-XL UniRef50", label:"ProtT5-XL UniRef50 (≈3B total)", color:"#f3ae77", symbol:"circle"},
-  {key:"ESM3 small open", label:"ESM3 small open (1.4B)", color:"#8cbdf5", symbol:"diamond"}
-];
+const protT5Model = {key:"ProtT5-XL UniRef50", label:"ProtT5-XL UniRef50 (≈3B total)", color:"#f3ae77", symbol:"circle"};
+const esm3Model = {key:"ESM3 small open", label:"ESM3 small open (1.4B)", color:"#8cbdf5", symbol:"diamond"};
+const pairedModels = [protT5Model, esm3Model];
+// The family scatter and its legend follow increasing checkpoint size.
 const models = [
   {key:"ESM2-8M", label:"ESM2-8M", color:"#79cbb9"},
   {key:"ESM2-35M", label:"ESM2-35M", color:"#a9cf77"},
   {key:"ESM2-150M", label:"ESM2-150M", color:"#c7a9ee"},
   {key:"ESM2-650M", label:"ESM2-650M", color:"#d3cc86"},
-  ...pairedModels
+  esm3Model, protT5Model
 ];
 
 async function start() {
@@ -117,7 +117,7 @@ async function start() {
     document.getElementById("esm2-trend").textContent = showAll
       ? `From ESM2-8M to ESM2-650M, pseudoperplexity falls in ${trends.filter(t=>t.lower).length} of ${families.length} families and alignment rises in ${trends.filter(t=>t.higher).length}. Both trends hold at every size increase in ${trends.filter(t=>t.falling===3 && t.rising===3).length} families.`
       : `Across the three ESM2 size increases in this family, pseudoperplexity falls at ${trend.falling} of 3 steps and alignment rises at ${trend.rising} of 3.`;
-    chart.setAttribute("aria-label", title + ". Median sequence pseudoperplexity on the x-axis and mKNN alignment with Qwen3-14B (k=10) on the y-axis.");
+    chart.setAttribute("aria-label", title + ". Median sequence pseudoperplexity on the x-axis and mKNN alignment with Qwen3-14B (k=10) on the y-axis. Each line connects one protein family's models in order of parameter count.");
 
     document.getElementById("points").replaceChildren(...tableRows.map(p => {
       const s = models.find(m => m.key === p.model);
@@ -158,6 +158,17 @@ async function start() {
       }
       return li;
     }));
+    const visibleFamilies = showAll ? families : families.filter(f => f.name === selector.value);
+    const linePoints = visibleFamilies.flatMap(f => [
+      ...models.map(model => f.points.find(p => p.model === model.key)),
+      null // Break the path before the next protein family.
+    ]);
+    const familyLines = {
+      type:"scatter", mode:"lines", name:"Within-family connections",
+      x:linePoints.map(p => p?.x ?? null), y:linePoints.map(p => p?.y ?? null),
+      line:{color:"#becbd6",width:showAll ? 1 : 2,simplify:false},
+      opacity:showAll ? 0.32 : 0.85, connectgaps:false, hoverinfo:"skip", showlegend:false
+    };
     const traces = models.map(s => {
       const points = tableRows.filter(p => p.model === s.key);
       return {
@@ -170,7 +181,7 @@ async function start() {
       };
     });
     const axis = {color:"#bdc9d4",gridcolor:"#35414b",zeroline:false,fixedrange:true};
-    const ppplDraw = Plotly.react(chart, traces, {
+    const ppplDraw = Plotly.react(chart, [familyLines, ...traces], {
       autosize:true,paper_bgcolor:"#1c232b",plot_bgcolor:"#1c232b",
       font:{family:"system-ui, sans-serif",color:"#edf3fa",size:small.matches ? 11 : 13},
       margin:{l:small.matches ? 65 : 72,r:small.matches ? 14 : 18,t:12,b:52},showlegend:false,
