@@ -20,7 +20,7 @@
     select{max-width:100%;width:100%;padding:10px 12px;color:var(--text);background:#25303b;border:1px solid #637583;border-radius:6px;font:15px system-ui,sans-serif}
     select:focus-visible,a:focus-visible,.table-wrap:focus-visible{outline:3px solid #8fc9ff;outline-offset:3px}
     h2{font-size:19px;margin:17px 0 4px;line-height:1.35;overflow-wrap:anywhere}
-    #coverage,#six-model-coverage,#esm2-trend{font-size:14px}
+    #coverage,#six-model-coverage,#family-trend,#esm2-trend{font-size:14px}
     #name-diversity-chart{width:100%;height:450px}
     .family-figure{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:16px;align-items:center;margin:12px 0}
     #chart{width:100%;min-width:0;height:420px}
@@ -52,7 +52,7 @@
     @media(max-width:360px){#paired-chart .xtitle,#paired-chart .ytitle,#name-diversity-chart .xtitle{font-size:10px!important}}
   </style>
   <script src="../assets/plotly.min.js" defer></script>
-  <script src="chart.js?v=family-lines-20261214" defer></script>
+  <script src="chart.js?v=family-ranks-20261214" defer></script>
 <link rel="stylesheet" href="../assets/plot-menu.css"></head>
 <body>
 <main>
@@ -68,6 +68,7 @@
     <figure class="family-figure"><div id="chart" role="img" aria-label="Median sequence pseudoperplexity on the x-axis and mKNN alignment with Qwen3-14B (k=10) on the y-axis. Exact plotted values appear in the table below."></div>
       <figcaption><ul id="model-legend" aria-label="Protein models"></ul></figcaption>
     </figure>
+    <p id="family-trend" aria-live="polite"></p>
     <p id="esm2-trend"></p>
     <p id="six-model-coverage"><a href="../pfam-model-summary/family-scores.csv">Download all 348 family scores</a> · <a href="../pfam-model-summary/">See one point per model across all 58 families</a></p>
     <noscript>Enable JavaScript to display the all-family scatter plot and score table.</noscript>

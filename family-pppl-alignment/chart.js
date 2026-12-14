@@ -12,6 +12,35 @@ const models = [
   esm3Model, protT5Model
 ];
 
+function centeredRanks(values) {
+  // Counting smaller and larger values gives twice the centered midrank, including ties.
+  return values.map(value => values.reduce((sum, other) => sum + Math.sign(value - other), 0));
+}
+
+function familyTrend(family, k) {
+  const pppl = family.points.map(point => point.x);
+  const shared = family.points.map(point => {
+    // Raw alignment is an integer number of shared neighbors divided by n × k.
+    const count = point.y * family.n * k;
+    const nearest = Math.round(count);
+    if (Math.abs(count - nearest) > 0.01) throw new Error("Unexpected neighbor count for " + family.name);
+    return nearest;
+  });
+  const x = centeredRanks(pppl), y = centeredRanks(shared);
+  const length = Math.hypot(...x) * Math.hypot(...y);
+  const rho = length ? x.reduce((sum, rank, i) => sum + rank * y[i], 0) / length : null;
+  let inverse = 0, tied = 0, pairs = 0;
+  for (let i = 0; i < pppl.length; i++) {
+    for (let j = 0; j < i; j++) {
+      const direction = Math.sign(pppl[i] - pppl[j]) * Math.sign(shared[i] - shared[j]);
+      if (direction < 0) inverse++;
+      if (direction === 0) tied++;
+      pairs++;
+    }
+  }
+  return {rho, inverse, tied, pairs};
+}
+
 async function start() {
   const res = await fetch("points.json?v=six-family-models-20261208");
   if (!res.ok) throw new Error("Could not load verified family scores.");
@@ -30,6 +59,12 @@ async function start() {
   const nameChart = document.getElementById("name-diversity-chart");
   const small = window.matchMedia("(max-width: 600px)");
   const allPoints = families.flatMap(f => f.points);
+  const familyTrends = new Map(families.map(f => [f.name, familyTrend(f, data.k)]));
+  const coefficients = Array.from(familyTrends.values(), trend => trend.rho);
+  const inverseFamilies = coefficients.filter(rho => rho < 0).length;
+  const oppositeFamilies = coefficients.filter(rho => rho > 0).length;
+  const zeroFamilies = coefficients.filter(rho => rho === 0).length;
+  const undefinedFamilies = coefficients.filter(rho => rho === null).length;
   const esm2SizeOrder = ["ESM2-8M","ESM2-35M","ESM2-150M","ESM2-650M"];
   const trends = families.map(f => {
     const scores = esm2SizeOrder.map(key => f.points.find(p => p.model === key));
@@ -114,6 +149,17 @@ async function start() {
       ? "Values for all " + families.length + " families (" + rows.length + " model points)"
       : "Values for " + selector.value;
     const trend = trends.find(t => t.name === selector.value);
+    const selectedTrend = familyTrends.get(selector.value);
+    const caption = document.getElementById("family-trend");
+    if (showAll) {
+      caption.textContent = `Across all six models, lower median pseudoperplexity tends to go with higher Qwen3-14B alignment in ${inverseFamilies} of ${families.length} families. The within-family Spearman correlation is positive in ${oppositeFamilies} (opposite trend) and zero in ${zeroFamilies}.`
+        + (undefinedFamilies ? ` Rank correlation is undefined in ${undefinedFamilies} families with constant scores.` : "");
+    } else {
+      const {rho, inverse, pairs, tied} = selectedTrend;
+      const coefficient = rho === null ? "undefined" : rho.toFixed(2).replace("-", "−");
+      caption.textContent = `${selector.value} · Spearman ρ = ${coefficient} across the six models. In ${inverse} of ${pairs} model pairs, the model with lower pseudoperplexity has higher alignment with Qwen3-14B.`
+        + (tied ? ` ${tied} model ${tied === 1 ? "pair ties" : "pairs tie"} on at least one score.` : "");
+    }
     document.getElementById("esm2-trend").textContent = showAll
       ? `From ESM2-8M to ESM2-650M, pseudoperplexity falls in ${trends.filter(t=>t.lower).length} of ${families.length} families and alignment rises in ${trends.filter(t=>t.higher).length}. Both trends hold at every size increase in ${trends.filter(t=>t.falling===3 && t.rising===3).length} families.`
       : `Across the three ESM2 size increases in this family, pseudoperplexity falls at ${trend.falling} of 3 steps and alignment rises at ${trend.rising} of 3.`;
