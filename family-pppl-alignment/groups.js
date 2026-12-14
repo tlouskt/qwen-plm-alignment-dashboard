@@ -77,7 +77,7 @@ async function start() {
   const panels = [0, 1, 2].map(i => {
     const article = document.createElement("article");
     article.innerHTML = `<header><h2 id="heading-${i}"></h2><p class="detail"></p><label class="sr" for="family-${i}">Family in panel ${i+1}</label><select id="family-${i}"></select>
-      <div class="plot-tools"><button id="fit-${i}" type="button">Fit these points</button><button id="reset-${i}" type="button" disabled>Reset axes</button></div></header>
+      <div class="plot-tools"><button id="fit-${i}" type="button">Larger axes</button><button id="reset-${i}" type="button" disabled>Reset axes</button></div></header>
       <div class="plot" id="chart-${i}" role="img"></div>
       <details class="roster" open><summary></summary><ul id="roster-${i}"></ul></details>`;
     article.setAttribute("aria-labelledby", "heading-" + i);
