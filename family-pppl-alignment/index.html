@@ -56,7 +56,7 @@
 <link rel="stylesheet" href="../assets/plot-menu.css"></head>
 <body>
 <main>
-  <nav aria-label="Dashboard"><details class="plot-menu"><summary>Plots</summary><div><a href="../family-pppl-alignment/">2,048 unique sequences per family</a><a href="../cohort0-preview/">Cohort0 · original 2,048 proteins</a><a href="../pfam-model-summary/">58-family Pfam model comparison</a></div></details> <a href="../">All reports</a><a href="../cohort0-preview/">Cohort0 comparison</a></nav>
+  <nav aria-label="Dashboard"><details class="plot-menu"><summary>Plots</summary><div><a href="../family-pppl-alignment/">2,048 unique sequences per family</a><a href="groups.html">Group families by alignment level or slope</a><a href="../cohort0-preview/">Cohort0 · original 2,048 proteins</a><a href="../pfam-model-summary/">58-family Pfam model comparison</a></div></details> <a href="../">All reports</a><a href="../cohort0-preview/">Cohort0 comparison</a></nav>
   <h1>2,048 unique sequences per family</h1>
   <p class="lede">Each dot pairs one model’s median pseudoperplexity with its alignment to Qwen3-14B for one family. All six models use the same 2,048 proteins in that family. Pseudoperplexity uses the first 511 residues, or the whole sequence if shorter. Alignment is the mean fraction of ten nearest neighbors the two models share within the family.</p>
   <section class="card" aria-labelledby="view-title">
@@ -64,6 +64,7 @@
     <select id="family" disabled><option>Loading verified family scores…</option></select>
     <h2 id="view-title" aria-live="polite">Matched family scores</h2>
     <p id="coverage" role="status"></p>
+    <p><a href="groups.html">Group families by alignment level or slope →</a></p>
     <p>Each line connects one protein family’s six dots in model-size order, from ESM2-8M through ESM3 small open to ProtT5-XL.</p>
     <figure class="family-figure"><div id="chart" role="img" aria-label="Median sequence pseudoperplexity on the x-axis and mKNN alignment with Qwen3-14B (k=10) on the y-axis. Exact plotted values appear in the table below."></div>
       <figcaption><ul id="model-legend" aria-label="Protein models"></ul></figcaption>
