@@ -44,6 +44,10 @@ a{color:#83bffd;text-underline-offset:3px}
 .roster button[aria-pressed=true]{background:#334b5c;color:#eff8ff}
 summary:focus-visible,a:focus-visible{outline:3px solid #83bffd;outline-offset:2px}
 #panels{align-items:start}
+@media(min-width:911px){
+  #panels{grid-template-rows:auto 325px auto;row-gap:0}
+  #panels article{display:grid;grid-row:span 3;grid-template-rows:subgrid;align-items:start;align-self:stretch}
+}
 </style>
 <script defer src="../assets/plotly.min.js"></script>
 <script defer src="groups.js?v=family-groups-1"></script>
