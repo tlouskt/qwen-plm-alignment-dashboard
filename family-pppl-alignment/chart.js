@@ -2,7 +2,6 @@
 
 const protT5Model = {key:"ProtT5-XL UniRef50", label:"ProtT5-XL UniRef50 (≈3B total)", color:"#f3ae77", symbol:"circle"};
 const esm3Model = {key:"ESM3 small open", label:"ESM3 small open (1.4B)", color:"#8cbdf5", symbol:"diamond"};
-const pairedModels = [protT5Model, esm3Model];
 // The scatter connects each family's points in the same order as the legend.
 const models = [
   protT5Model,
@@ -56,7 +55,6 @@ async function start() {
   const selector = document.getElementById("family");
   const chart = document.getElementById("chart");
   const pairedChart = document.getElementById("paired-chart");
-  const nameChart = document.getElementById("name-diversity-chart");
   const small = window.matchMedia("(max-width: 600px)");
   const allPoints = families.flatMap(f => f.points);
   const familyTrends = new Map(families.map(f => [f.name, familyTrend(f, data.k)]));
@@ -88,26 +86,6 @@ async function start() {
     return {name:f.name, prott5:prott5.y, esm3:esm3.y};
   });
   const pairedMax = Math.ceil(Math.max(...pairs.map(p => Math.max(p.prott5, p.esm3))) * 1.04 / 0.05) * 0.05;
-  const nameYMax = Math.ceil(Math.max(...pairs.map(p => Math.max(p.prott5, p.esm3))) * 1.13 / 0.05) * 0.05;
-  const directResponse = await fetch("direct-neighbors.json?v=direct-neighbors-20261204");
-  if (!directResponse.ok) throw new Error("Could not load verified direct neighbor overlap.");
-  const directData = await directResponse.json();
-  const directFamilies = directData.families;
-  if (!Array.isArray(directFamilies) || directFamilies.length !== 58 || directFamilies.length !== pairs.length ||
-      new Set(directFamilies.map(f => f.family)).size !== directFamilies.length ||
-      new Set(directFamilies.map(f => f.pfam_id)).size !== directFamilies.length) {
-    throw new Error("Unexpected direct neighbor overlap family roster.");
-  }
-  for (const f of directFamilies) {
-    const paired = pairs.find(p => p.name === f.family);
-    if (!paired || !/^PF[0-9]{5}$/.test(f.pfam_id) ||
-        !Number.isInteger(f.unique_names) || f.unique_names < 1 || f.unique_names > 2048 ||
-        ![f.prott5_esm3,f.prott5_qwen,f.esm3_qwen].every(score => Number.isFinite(score) && score >= 0 && score <= 1) ||
-        paired.prott5 !== f.prott5_qwen || paired.esm3 !== f.esm3_qwen) {
-      throw new Error("Direct overlap scores do not match verified family scores for " + f.family);
-    }
-  }
-  const nameMax = Math.ceil(Math.max(...directFamilies.map(f => f.unique_names)) * 1.08 / 200) * 200;
   const options = families.map(f => {
     const option = document.createElement("option");
     option.value = f.name;
@@ -259,40 +237,7 @@ async function start() {
       shapes:[{type:"line",x0:0,y0:0,x1:pairedMax,y1:pairedMax,layer:"below",line:{color:"#a6b4c0",width:1.5,dash:"dash"}}],
       hovermode:"closest"
     }, {displayModeBar:false,responsive:true});
-    document.getElementById("name-diversity-coverage").textContent = showAll
-      ? directFamilies.length + " families · " + (directFamilies.length * 2) + " model points. Hover for the exact name count and raw alignment scores."
-      : selector.value + " is highlighted in both series. Hover for the exact name count and raw alignment scores.";
-    const nameTraces = pairedModels.map((model,i) => {
-      const points = [...directFamilies];
-      const selected = p => p.family === selector.value;
-      if (!showAll) points.sort((a,b) => Number(selected(a)) - Number(selected(b)));
-      return {
-        type:"scatter",mode:"markers",name:model.label + " ↔ Qwen3-14B",
-        x:points.map(p => p.unique_names),y:points.map(p => i === 0 ? p.prott5_qwen : p.esm3_qwen),
-        customdata:points.map(p => [p.family,p.pfam_id,p.unique_names,String(p.prott5_qwen),String(p.esm3_qwen)]),
-        marker:{color:model.color,symbol:model.symbol,
-          size:showAll ? 9 : points.map(p => selected(p) ? 15 : 8),
-          opacity:showAll ? 0.9 : points.map(p => selected(p) ? 1 : 0.35),
-          line:{color:"#12191f",width:1}},
-        hovertemplate:"<b>%{customdata[0]}</b> · %{customdata[1]}<br>" + model.label + " ↔ Qwen3-14B" +
-          "<br>Distinct exact protein names: %{customdata[2]:,}<br>2,048 input sequences · k=10" +
-          "<br>ProtT5–Qwen3-14B: %{customdata[3]}<br>ESM3–Qwen3-14B: %{customdata[4]}<extra></extra>"
-      };
-    });
-    const nameDraw = Plotly.react(nameChart,nameTraces,{
-      autosize:true,paper_bgcolor:"#1c232b",plot_bgcolor:"#1c232b",
-      font:{family:"system-ui, sans-serif",color:"#edf3fa",size:small.matches ? 11 : 13},
-      margin:{l:small.matches ? 62 : 76,r:20,t:small.matches ? 80 : 48,b:70},
-      legend:{orientation:"h",x:0,y:small.matches ? 1.25 : 1.15,font:{size:small.matches ? 10 : 12},itemclick:false,itemdoubleclick:false},
-      xaxis:{...axis,title:{text:"Distinct exact protein names in 2,048 inputs",standoff:12},range:[0,nameMax],dtick:200,tickformat:",d"},
-      yaxis:{...axis,title:{text:"mKNN alignment with Qwen3-14B (k=10)",standoff:12},range:[0,nameYMax],dtick:0.05,tickformat:".2f"},
-      annotations:directFamilies.filter(f => ["LIM domain","Olfactory receptor"].includes(f.family) && (showAll || f.family === selector.value)).map(f => ({
-        x:f.unique_names,y:f.prott5_qwen,text:f.family,showarrow:true,ax:small.matches ? 4 : 18,ay:-22,
-        xanchor:small.matches ? "center" : "left",arrowhead:0,arrowcolor:"#b7c2cc",font:{size:small.matches ? 10 : 12,color:"#edf3fa"}
-      })),
-      hovermode:"closest"
-    },{displayModeBar:false,responsive:true});
-    return Promise.all([ppplDraw,coloredDraw,pairedDraw,nameDraw]);
+    return Promise.all([ppplDraw,coloredDraw,pairedDraw]);
   }
   selector.addEventListener("change", () => draw().catch(showError));
   const drawAll = () => Promise.all([draw(), drawSlopeHistogram(slopes, small.matches)]);
@@ -302,7 +247,6 @@ async function start() {
 
 function showError() {
   document.getElementById("coverage").textContent = "The verified chart could not be loaded. Reload this page to try again.";
-  document.getElementById("name-diversity-coverage").textContent = "The verified name-count chart could not be loaded. Reload this page to try again.";
 }
 
 start().catch(showError);

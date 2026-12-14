@@ -21,7 +21,6 @@
     select:focus-visible,a:focus-visible,.table-wrap:focus-visible{outline:3px solid #8fc9ff;outline-offset:3px}
     h2{font-size:19px;margin:17px 0 4px;line-height:1.35;overflow-wrap:anywhere}
     #coverage,#six-model-coverage,#family-trend,#esm2-trend{font-size:14px}
-    #name-diversity-chart{width:100%;height:450px}
     .family-figure{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:16px;align-items:center;margin:12px 0}
     #chart{width:100%;min-width:0;height:420px}
     #model-legend{list-style:none;padding:0;margin:0;display:grid;gap:10px;font-size:13px}
@@ -29,8 +28,8 @@
     #model-legend .marker{width:9px;height:9px}#model-legend small{grid-column:2;color:var(--muted);font-variant-numeric:tabular-nums}
     @media(max-width:760px){.family-figure{grid-template-columns:minmax(0,1fr);gap:0}#model-legend{grid-template-columns:1fr 1fr;gap:6px 14px;padding:0 8px 12px}}
     #paired-chart{width:100%;max-width:650px;aspect-ratio:1;margin:0 auto}
-    #family-alignment h2,#name-diversity-alignment h2{margin:0 0 4px}
-    #family-alignment p,#name-diversity-alignment p{font-size:14px}
+    #family-alignment h2{margin:0 0 4px}
+    #family-alignment p{font-size:14px}
     .table-wrap{overflow-x:auto}
     table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
     caption{text-align:left;color:var(--muted);font-size:14px;margin:3px 0 8px}
@@ -49,7 +48,7 @@
     #excluded-families tr>:last-child{text-align:right}
     @media(max-width:600px){main{padding:20px 12px 36px}.card{padding:12px 8px}select{font-size:14px}#chart{height:330px}th,td{padding:7px 6px}table{font-size:12px;min-width:530px}}
     @media(max-width:600px){table.single-family{min-width:0}table.single-family tr>:first-child{display:none}table.single-family .model-label{white-space:normal}}
-    @media(max-width:360px){#paired-chart .xtitle,#paired-chart .ytitle,#name-diversity-chart .xtitle{font-size:10px!important}}
+    @media(max-width:360px){#paired-chart .xtitle,#paired-chart .ytitle{font-size:10px!important}}
     .slope-card h2{margin:0 0 5px}
     .slope-card p{font-size:14px}
     #slope-lines{height:490px;width:100%}
@@ -69,7 +68,7 @@
   <script src="../assets/plotly.min.js" defer></script>
   <script src="family-slope.js?v=1" defer></script>
   <script src="slope-plots.js?v=1" defer></script>
-  <script src="chart.js?v=family-slope-distributions-1" defer></script>
+  <script src="chart.js?v=remove-name-alignment-1" defer></script>
 <link rel="stylesheet" href="../assets/plot-menu.css"></head>
 <body>
 <main>
@@ -108,13 +107,6 @@
     <h2 id="paired-title">ProtT5 vs. ESM3 alignment with Qwen3-14B</h2>
     <p>Each dot is one family of 2,048 unique sequences. Above the dashed line, ESM3 has higher alignment with Qwen3-14B. Below it, ProtT5 has higher alignment.</p>
     <div id="paired-chart" role="img" aria-label="Each family has one dot. The x-axis is ProtT5-XL UniRef50 (≈3B total) alignment and the y-axis is ESM3 small open (1.4B) alignment. Both are raw mKNN scores with Qwen3-14B at k=10. Family scores are listed in the table below."></div>
-  </section>
-  <section class="card" id="name-diversity-alignment" aria-labelledby="name-diversity-title">
-    <h2 id="name-diversity-title">Distinct protein names vs. alignment with Qwen3-14B</h2>
-    <p>The horizontal axis counts distinct exact protein names in the 2,048 inputs used by Qwen3-14B for each family. Each family has one point for ProtT5-XL UniRef50 (≈3B total) and one for ESM3 small open (1.4B), using the same raw alignment scores as above.</p>
-    <p id="name-diversity-coverage" role="status">Loading verified name counts…</p>
-    <div id="name-diversity-chart" role="img" aria-label="Count of distinct exact protein names in each family's 2,048 Qwen3-14B inputs on the x-axis, and raw mKNN alignment with Qwen3-14B at k=10 on the y-axis. Orange circles show ProtT5 and blue diamonds show ESM3. Hover for family counts and scores."></div>
-    <p>Across families, Spearman’s ρ is 0.843 for ProtT5 and 0.835 for ESM3. Olfactory receptors and LIM domains have 660 and 651 distinct names, respectively, yet differ sharply in alignment. Name count measures diversity of labels. The association alone cannot establish why alignment differs.</p>
   </section>
   <details id="excluded-families">
     <summary>Excluded families</summary>
