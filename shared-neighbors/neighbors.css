@@ -22,12 +22,18 @@ svg { display:block; width:100%; font-family:inherit; font-variant-numeric:tabul
 .axis { stroke:#8796a3; }
 .tick { fill:var(--muted); font-size:13px; }
 .axis-label { fill:var(--text); font-size:15px; font-weight:600; }
-.curve { fill:none; stroke:#b3c2d1; stroke-width:2; stroke-linejoin:round; }
+.curve,.key { fill:none; stroke:#e5edf7; stroke-width:2.4; stroke-linejoin:round; }
+.full { stroke:#99caff; stroke-dasharray:8 5; }
+.series-label { font-size:15px; font-weight:600; fill:var(--text); }
+.series-label[data-line="full"] { fill:#a9d2ff; }
+.series-label,.point text { stroke:var(--panel); stroke-width:5px; paint-order:stroke; stroke-linejoin:round; }
+.connector { stroke:currentColor; opacity:.5; stroke-width:1.25; stroke-dasharray:3 4; display:none; }
+.selected .connector { display:block; }
 .point { outline:none; cursor:pointer; }
 .mark { stroke:var(--panel); stroke-width:2.5; }
-.point text { font-size:15px; font-weight:650; stroke:var(--panel); stroke-width:5px; paint-order:stroke; stroke-linejoin:round; }
+.point text { font-size:15px; font-weight:650; }
 .point .value { fill:var(--text); font-weight:500; font-size:14px; }
-.point .halo { fill:transparent; stroke-width:1.5; stroke:transparent; }
+.point .halo { fill:transparent; stroke-width:1.5; stroke:transparent; pointer-events:none; }
 .point:is(:hover,:focus-visible,.selected) .halo { stroke:currentColor; }
 .point:focus-visible .halo { stroke:#fff; stroke-width:2.5; }
 #reading { display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:6px 24px; font-size:14px; min-height:46px; border-top:1px solid var(--rule); padding-top:12px; font-variant-numeric:tabular-nums; }
@@ -44,3 +50,5 @@ svg { display:block; width:100%; font-family:inherit; font-variant-numeric:tabul
 .compact .tick { font-size:11px; }
 .compact .axis-label { font-size:13px; }
 .compact .point text,.compact .point .value { font-size:12px; }
+.compact .series-label { font-size:13px; }
+.compact .mark { stroke-width:1.3; }
