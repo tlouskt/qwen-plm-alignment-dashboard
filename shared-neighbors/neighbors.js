@@ -7,81 +7,121 @@ const colors = new Map([
   ["Qwen3-0.6B", "#70d8cc"], ["Qwen3-1.7B", "#a9cf77"], ["Qwen3-4B", "#c7a9ee"],
   ["Qwen3-8B", "#f3ae77"], ["Qwen3-14B", "#ff95b0"]
 ]);
-const short = {"ESM3 small open":"ESM3 small", "ProtT5-XL UniRef50":"ProtT5-XL", "ProteinGLM-1B-MLM":"ProteinGLM-1B"};
-const label = model => short[model] || model;
+const sizeLabels = {
+  "ESM3 small open": ["ESM3 small open", "1.4B"],
+  "ProtT5-XL UniRef50": ["ProtT5-XL", "UniRef50 · ≈3B"],
+  "ProteinGLM-1B-MLM": ["ProteinGLM", "1B-MLM"]
+};
 const axes = {full:"Protein model and size", qwen:"Qwen3 model size", shared:"mKNN alignment with Qwen3-14B"};
 
+// Keep the clustered shared neighbors identifiable at their actual coordinates.
+const sharedCallouts = {
+  "ProteinGLM-1B-MLM": [0,-34,"middle"],
+  "ESM2-8M": [-8,-42,"middle"],
+  "ESM2-650M": [-18,30,"middle"],
+  "ESM2-150M": [0,32,"middle"],
+  "ESM2-35M": [30,8,"start"],
+  "ESM2-3B": [15,-27,"start"],
+  "ESM3 small open": [10,25,"middle"],
+  "ProtT5-XL UniRef50": [-4,-44,"end"]
+};
+
 function draw(chart, points, id, show) {
-  const width = chart.clientWidth;
-  if (!width) return;
-  const shared = id === "shared", small = width < 580;
-  const angled = id === "full" && width < 490;
-  const key = shared && width < 840;
-  chart.classList.toggle("compact", small);
-  const height = 390 + (angled ? 38 : 0);
-  const left = small ? 60 : 76, right = width - (small ? 20 : 29);
-  const top = 20, bottom = height - (shared ? 65 : angled ? 116 : 82);
+  const available = chart.getBoundingClientRect().width;
+  if (!available) return;
+  const width = Math.max(280, available);
+  const shared = id === "shared", compact = width < 580;
+  chart.classList.toggle("compact", compact);
+  const axisLeft = compact ? 48 : 68;
+  const left = axisLeft + (shared ? 18 : 0), right = width - (shared ? 20 : 8);
+  const top = 24, bottom = shared ? 380 : 392;
+  // A short unscaled stub below the first tick carries each omission mark.
+  const baseline = bottom + 18, height = baseline + (shared ? 61 : 41);
   const min = shared ? 480 : 130, max = shared ? 550 : 210;
   const y = v => bottom - (v * 1000 - min) / (max - min) * (bottom - top);
   const x = (p, i) => left + (right - left) * (shared ? (p.x - .15) / .06 : (i + .5) / points.length);
+  const sideways = id === "full" && (right-left)/points.length < 45;
   const out = [];
   for (let i = min; i <= max; i += 10) {
     const py = y(i / 1000);
-    out.push(`<path class="grid" d="M${left} ${py}H${right}"/>
-      <text class="tick y" x="${left - 9}" y="${py + 4}" text-anchor="end">${(i / 1000).toFixed(2)}</text>`);
+    out.push(`<path class="grid y" d="M${axisLeft} ${py}H${right}"/>
+      <text class="tick y" x="${axisLeft - 8}" y="${py + 4}" text-anchor="end">${(i / 1000).toFixed(2)}</text>`);
   }
-  const ticks = shared ? (small ? [.15,.17,.19,.21] : [.15,.16,.17,.18,.19,.20,.21]).map(x=>({x})) : points;
+  const ticks = shared ? (compact ? [.15,.17,.19,.21] : [.15,.16,.17,.18,.19,.20,.21]).map(x=>({x})) : points;
   ticks.forEach((p,i)=>{
     const px = x(p,i);
-    out.push(`<path class="axis" d="M${px} ${bottom}v5"/>`);
+    out.push(`<path class="axis" d="M${px} ${baseline}v5"/>`);
     if (shared) {
-      out.push(`<path class="grid" d="M${px} ${top}V${bottom}"/>
-        <text class="tick x" x="${px}" y="${bottom+22}" text-anchor="middle">${p.x.toFixed(2)}</text>`);
-    } else if (angled) {
-      out.push(`<text class="tick x angled" transform="translate(${px+4} ${bottom+13}) rotate(-58)" text-anchor="end">${label(p.model)}</text>`);
-    } else {
-      const [family, size] = label(p.model).split(/[- ]/);
-      out.push(`<text class="tick x" x="${px}" y="${bottom+21}" text-anchor="middle">${family}<tspan x="${px}" dy="16">${size}</tspan></text>`);
+      out.push(`<path class="grid x" d="M${px} ${top}V${bottom}"/>
+        <text class="tick x" x="${px}" y="${baseline+21}" text-anchor="middle">${p.x.toFixed(2)}</text>`);
     }
   });
-  out.push(`<path class="axis" fill="none" d="M${left} ${top}V${bottom}H${right}"/>
-    <text class="axis-label y" transform="translate(${small ? 14 : 18} ${(top+bottom)/2}) rotate(-90)" text-anchor="middle">Mean biological similarity</text>
-    <text class="axis-label x" x="${(left+right)/2}" y="${height-15}" text-anchor="middle">${axes[id]}</text>`);
+  const xSpine = shared ? `h4M${axisLeft+15} ${baseline}H${right}` : `H${right}`;
+  out.push(`<path class="axis" fill="none" d="M${axisLeft} ${top}V${bottom+5}M${axisLeft} ${bottom+15}V${baseline}${xSpine}"/>
+    <path class="axis-break y" d="M${axisLeft-4} ${bottom+10}l8 -4m-8 9l8 -4"/>
+    <text class="axis-label y" transform="translate(${compact ? 13 : 18} ${(top+bottom)/2}) rotate(-90)" text-anchor="middle">Mean biological similarity</text>
+    <text class="axis-label x" x="${(left+right)/2}" y="${height-12}" text-anchor="middle">${axes[id]}</text>`);
+  if (shared) out.push(`<path class="axis-break x" d="M${axisLeft+5} ${baseline+4}l4 -8m1 8l4 -8"/>`);
 
+  const fontSize = compact ? 12 : 14, leading = fontSize + 2;
+  const measure = document.createElement("canvas").getContext("2d");
+  measure.font = `650 ${fontSize}px ${getComputedStyle(chart).fontFamily}`;
+  const leaders = [], marks = [];
   points.forEach((p,i)=>{
-    const px=x(p,i), py=y(p.mean);
+    const px=x(p,i), py=y(p.mean), value=p.mean.toFixed(4);
     const description = p.model + (shared ? ", mKNN " + p.x.toFixed(5) : "") +
       ", mean biological similarity " + p.mean.toFixed(5) + ", " + p.n + " proteins scored";
-    out.push(`<g class="point" data-model="${p.model}" tabindex="0" role="button" style="color:${colors.get(p.model)}" aria-label="${description}">
-      <circle class="halo" cx="${px}" cy="${py}" r="${small ? 10 : 12}"/>
-      <circle class="mark" cx="${px}" cy="${py}" r="${shared && width<550 ? 4.8 : small || key ? 6.5 : 8}" fill="currentColor"/>`);
-    if (!shared) {
-      const stagger = angled || (id==="qwen" && width<340);
-      const dy = stagger ? (i%2===0 ? 28 : -27) : -17;
-      const tx = Math.max(left+17,Math.min(px,right-9)) + (angled && p.model==="ESM2-3B" ? 6 : 0);
-      out.push(`<text class="value" x="${tx}" y="${py+dy}" text-anchor="middle">${p.mean.toFixed(4)}</text>`);
-    } else if (!key) {
-      // Separate the labels for the six models clustered near mKNN 0.16.
-      const [dx,dy,anchor] = {
-        "ProteinGLM-1B-MLM":[0,-30,"middle"], "ESM2-8M":[-16,-15,"end"],
-        "ESM2-650M":[-12,22,"end"], "ESM2-150M":[0,26,"middle"],
-        "ESM2-35M":[12,22,"start"], "ESM2-3B":[12,-19,"start"],
-        "ESM3 small open":[0,-34,"middle"], "ProtT5-XL UniRef50":[-10,-30,"end"]
-      }[p.model];
-      out.push(`<text x="${px+dx}" y="${py+dy}" text-anchor="${anchor}" fill="currentColor">${label(p.model)}</text>
-        <text class="value" x="${px+dx}" y="${py+dy+19}" text-anchor="${anchor}">${p.mean.toFixed(4)}</text>`);
+    let names = sizeLabels[p.model] || [p.model];
+    let direct;
+    if (sideways) {
+      const name = p.model === "ESM3 small open" ? "ESM3 small open · 1.4B" :
+        p.model === "ProtT5-XL UniRef50" ? "ProtT5-XL UniRef50 · ≈3B" : p.model;
+      const half = measure.measureText(value).width / 2;
+      const tx = Math.max(axisLeft+2+half, Math.min(right-half, i===6 ? px-7 : px));
+      const ty = i === 5 ? py+20 : i === 6 ? py+41 : bottom-(i%2 ? 4 : 23);
+      leaders.push(`<path class="leader" stroke="${colors.get(p.model)}" d="M${px} ${py}L${tx} ${ty-fontSize}"/>`);
+      direct = `<text class="model-label" transform="translate(${px+4} ${py-11}) rotate(-90)">${name}</text>
+        <text class="value" x="${tx}" y="${ty}" text-anchor="middle">${value}</text>`;
+    } else {
+      let tx=px, ty, anchor="middle";
+      if (shared) {
+        const [dx,dy,align] = sharedCallouts[p.model];
+        tx += dx;
+        ty = py + dy;
+        anchor = align;
+        if (p.model === "ESM3 small open" && !compact) names = ["ESM3 small open · 1.4B"];
+        if (p.model === "ProtT5-XL UniRef50") names = ["ProtT5-XL UniRef50 · ≈3B"];
+        if (p.model === "ProteinGLM-1B-MLM") names = [p.model];
+      } else {
+        if (id === "qwen" && (right-left)/points.length < 90) names = p.model.split("-");
+        const above = id === "full" ? [0,2,4,5].includes(i) :
+          (right-left)/points.length < 42 && i%2 === 0;
+        ty = above ? py - 16 - names.length*leading : py + 24;
+      }
+      const boxWidth = Math.max(...names.concat(value).map(s=>measure.measureText(s).width));
+      const offset = anchor === "start" ? 0 : anchor === "end" ? boxWidth : boxWidth/2;
+      tx = Math.max(axisLeft+2+offset, Math.min(right-boxWidth+offset, tx));
+      const boxLeft=tx-offset, boxRight=boxLeft+boxWidth;
+      const boxTop=ty-fontSize, boxBottom=ty+names.length*leading+3;
+      const lx = Math.max(boxLeft,Math.min(boxRight,px));
+      const ly = Math.max(boxTop,Math.min(boxBottom,py));
+      leaders.push(`<path class="leader" stroke="${colors.get(p.model)}" d="M${px} ${py}L${lx} ${ly}"/>`);
+      direct = `<text class="model-label" x="${tx}" y="${ty}" text-anchor="${anchor}">${names.map((name,j)=>
+        `<tspan x="${tx}" dy="${j ? leading : 0}">${name}</tspan>`).join("")}</text>
+        <text class="value" x="${tx}" y="${ty+names.length*leading}" text-anchor="${anchor}">${value}</text>`;
     }
-    out.push("</g>");
+    marks.push(`<g class="point" data-model="${p.model}" tabindex="0" role="button" style="color:${colors.get(p.model)}" aria-label="${description}">
+      <circle class="halo" cx="${px}" cy="${py}" r="${compact ? 8 : 11}"/>
+      <circle class="mark" cx="${px}" cy="${py}" r="${shared && compact ? 4 : compact ? 5 : 7}" fill="currentColor"/>
+      ${direct}</g>`);
   });
-  const legend = key ? '<div class="model-key">' + points.map(p =>
-    `<button data-model="${p.model}" style="--color:${colors.get(p.model)}" aria-label="${p.model} ${p.mean.toFixed(4)}">${label(p.model).replace("ProteinGLM-1B","ProteinGLM")}<span>${p.mean.toFixed(4)}</span></button>`).join("")+'</div>' : "";
-  chart.innerHTML = `<svg viewBox="0 0 ${width} ${height}" role="group" aria-label="Mean biological similarity by ${axes[id]}">${out.join("")}</svg>` + legend;
-  for (const mark of chart.querySelectorAll("[data-model]")) {
+  chart.innerHTML = `<svg viewBox="0 0 ${width} ${height}" role="group" aria-label="Mean biological similarity by ${axes[id]}">${out.join("")}${leaders.join("")}${marks.join("")}</svg>`;
+  for (const mark of chart.querySelectorAll(".point")) {
     const model = mark.dataset.model;
     mark.onpointerenter = mark.onfocus = () => show(model);
     mark.onpointerleave = mark.onblur = () => show();
     mark.onclick = () => show(model, true);
-    if (mark.matches(".point")) mark.onkeydown = e => {
+    mark.onkeydown = e => {
       if (e.key==="Enter" || e.key===" ") { e.preventDefault(); mark.onclick(); }
     };
   }
@@ -119,9 +159,10 @@ async function plot(id, path) {
       <span>${p.n.toLocaleString("en-US")} proteins scored</span>`;
   }
   draw(chart, points, id, show);
-  let width = chart.clientWidth;
+  let width = chart.getBoundingClientRect().width;
   new ResizeObserver(() => {
-    if (chart.clientWidth!==width) { width=chart.clientWidth; draw(chart, points, id, show); }
+    const nextWidth = chart.getBoundingClientRect().width;
+    if (nextWidth!==width) { width=nextWidth; draw(chart, points, id, show); }
   }).observe(chart);
 }
 
