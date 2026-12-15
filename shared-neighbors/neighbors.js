@@ -18,12 +18,12 @@ const sizes = new Map([
   ["ProtT5-XL UniRef50",3000],["Qwen3-0.6B",600],["Qwen3-1.7B",1700],
   ["Qwen3-4B",4000],["Qwen3-8B",8000],["Qwen3-14B",14000]
 ]);
-const axes = {full:"Protein model and size", qwen:"Qwen3 model and size", shared:"mKNN alignment with Qwen3-14B", pppl:"Median sequence PPPL"};
+const axes = {full:"Protein model and size", qwen:"Qwen3 model and size", pppl:"Median sequence PPPL"};
 const dataset = document.body.dataset.dataset;
 const gpcr = dataset === "gpcr";
 // Bounds and tick spacing in thousandths.
-const yLimits = gpcr ? {full:[380,540,20], qwen:[460,510,5], shared:[480,565,5]}
-                     : {full:[135,175,5], qwen:[165,205,5], shared:[330,385,5]};
+const yLimits = gpcr ? {full:[380,540,20], qwen:[460,510,5]}
+                     : {full:[135,175,5], qwen:[165,205,5]};
 const scoreTitle = "Mean biological similarity (weighted GO MF/BP + EC)";
 function scoreLines(spacing) {
   return `<tspan x="0">Mean biological similarity </tspan><tspan x="0" dy="${spacing}">(weighted GO MF/BP + EC)</tspan>`;
@@ -33,11 +33,11 @@ function draw(chart, points, id, show) {
   const available = chart.getBoundingClientRect().width;
   if (!available) return;
   const width = Math.max(280, available);
-  const extra = id==="sequence";
+  const extra = id==="sequence" || id==="name";
   const pppl = id==="pppl";
   const shared = id === "shared" || pppl || extra, compact = width < 580;
-  const yTitle = extra ? "Mean sequence identity" : scoreTitle;
-  const xTitle = extra ? "mKNN alignment with "+points[0].qwen : axes[id];
+  const yTitle = id==="sequence" ? "Mean sequence identity" : id==="name" ? "Mean name similarity" : scoreTitle;
+  const xTitle = shared && !pppl ? "mKNN alignment with "+points[0].qwen : axes[id];
   chart.classList.toggle("compact", compact);
   const axisLeft = extra ? (compact ? 48 : 68) : (compact ? 71 : 88);
   const left = shared ? axisLeft + 18 : axisLeft, right = width - (shared ? 21 : 12);
@@ -46,11 +46,11 @@ function draw(chart, points, id, show) {
   // A short unscaled stub below the first tick carries each omission mark.
   const baseline = bottom + 18, height = baseline + (shared ? 61 : angled ? 126 : 80);
   const xStep = gpcr ? .02 : .01;
-  const xMin = pppl ? 3 : extra ? Math.floor(Math.min(...points.map(p=>p.x))*100)/100 : gpcr ? .18 : .15;
+  const xMin = pppl ? 3 : shared ? Math.floor(Math.min(...points.map(p=>p.x))*100)/100 : 0;
   const xSpan = pppl ? (gpcr ? 7 : 11) : 6*xStep;
   const ys = points.map(p=>p.mean);
   const [min,max,step] = extra ? [10*Math.floor(Math.min(...ys)*100-0.5),
-    10*Math.ceil(Math.max(...ys)*100+0.5),10] : yLimits[pppl?"shared":id];
+    10*Math.ceil(Math.max(...ys)*100+0.5),10] : shared ? yLimits.shared : yLimits[id];
   const y = v => bottom - (v * 1000 - min) / (max - min) * (bottom - top);
   // Full lists have one slot per size-ordered model, even for tied parameter counts.
   const x = (p,i) => left + (right-left) * (shared ? (p.x-xMin)/xSpan : (i+.5)/points.length);
@@ -93,7 +93,7 @@ function draw(chart, points, id, show) {
   const dots = points.map((p,i)=>({p,px:x(p,i),py:y(p.mean)}));
   // Names are already on the categorical axes. Numeric axes need direct labels.
   for (const [i,{p,px,py}] of dots.entries()) {
-    const r = extra ? Math.min(radius,...dots.map((d,j)=>i===j ? Infinity :
+    const r = shared ? Math.min(radius,...dots.map((d,j)=>i===j ? Infinity :
       .45*Math.hypot(d.px-px,d.py-py))) : radius;
     const names = shared ? sizeLabels[p.model] || [p.model] : [];
     const value = p.mean.toFixed(4);
@@ -149,57 +149,74 @@ function draw(chart, points, id, show) {
   show();
 }
 
-function plot(id, data, checkpoint="Qwen3-14B", initial, onSelect) {
+function countsHTML(point) {
+  const parts = [["n_scored_cond","scored for biology"],["n_unscored_overlap","overlap without comparable annotations"],["n_zero_overlap","no overlap"]];
+  return `<span class="counts">${parts.map(([key,label])=>
+    `<span><b data-count="${key}">${point[key].toLocaleString("en-US")}</b> ${label}</span>`).join("")}<span>2,048 total</span></span>`;
+}
+
+function plot(id, data, initial, onSelect) {
   const figure = document.getElementById(id);
   const chart = figure.querySelector(".chart");
   const reading = figure.querySelector("figcaption");
-  const metric = id==="sequence" ? 1 : 0;
-  const pppl = id === "pppl";
-  const shared = id === "shared" || pppl || metric!==0;
-  const points = shared ? data.points
-    .filter(p => p.qwen===checkpoint && !(pppl && gpcr && ["ESM2-3B","ProteinGLM-1B-MLM"].includes(p.plm)))
-    .map(p => ({model:p.plm, qwen:checkpoint, x:pppl?data.pppl[p.plm]:p.x, mean:p.pair[metric].s, n:p.pair[metric].n,
-        q:p.pair[metric].q,p:p.pair[metric].p,empty:p.pair[metric].empty,measuredZero:p.pair[metric].measuredZero}))
-    .sort((a,b)=>a.x-b.x) : (id === "full" ? data.plms : data.qwen).slice().sort((a,b)=>sizes.get(a.model)-sizes.get(b.model));
+  const metric = id==="sequence" ? "seq" : id==="name" ? "name" : "bio";
+  const pppl = id==="pppl";
+  const shared = id==="shared" || pppl || metric!=="bio";
+  const reference = metric!=="bio" && document.getElementById("overlap-mode").value==="all";
+  const key = metric==="bio" ? "shared_bio_cond_mean" : `shared_${metric}_${reference?"all_overlap":"matched"}_mean`;
+  const rows = shared ? data.points.map(p=>({
+    ...p, model:p.plm, x:pppl?data.pppl[p.plm]:p.global_mknn,
+    mean:p[key], n:reference?p.n_all_overlap:p.n_scored_cond
+  })) : (id==="full"?data.plms:data.qwen);
+  const points = shared ? rows.filter(p=>Number.isFinite(p.x)).sort((a,b)=>a.x-b.x) :
+    rows.slice().sort((a,b)=>sizes.get(a.model)-sizes.get(b.model));
   const expected = id==="qwen" ? 5 : pppl && gpcr ? 6 : 8;
   if (points.length!==expected || new Set(points.map(p=>p.model)).size!==expected ||
-      points.some(p=>!colors.has(p.model) || !Number.isFinite(p.mean) || (shared && !Number.isFinite(p.x)))) {
-    throw Error("Incomplete model data for " + id);
+      points.some(p=>!colors.has(p.model) || !Number.isFinite(p.mean) || !p.n)) {
+    throw Error("Incomplete model data for "+id);
   }
-  let selected = initial ||
-    (id==="qwen" ? "Qwen3-0.6B" : "ESM2-8M");
+  let selected = initial || points[0].model;
   function show(model=selected, pin=false) {
     if (pin) selected=model;
-    const p = points.find(row=>row.model===model);
+    const p = rows.find(row=>row.model===model);
     const line=chart.querySelector(".reading-line");
+    const dot=chart.querySelector(`.point[data-model="${model}"] .mark`);
     if (line) {
-      const cy=chart.querySelector(`.point[data-model="${model}"] .mark`).getAttribute("cy");
-      line.setAttribute("y1",cy);
-      line.setAttribute("y2",cy);
-      line.setAttribute("stroke",colors.get(model));
+      line.style.visibility=dot?"visible":"hidden";
+      if (dot) {
+        line.setAttribute("y1",dot.getAttribute("cy"));
+        line.setAttribute("y2",dot.getAttribute("cy"));
+        line.setAttribute("stroke",colors.get(model));
+      }
     }
-    for (const mark of chart.querySelectorAll("[data-model]")) {
+    for (const mark of chart.querySelectorAll(".point")) {
       mark.classList.toggle("selected",mark.dataset.model===model);
       mark.setAttribute("aria-pressed",mark.dataset.model===selected);
     }
-    reading.innerHTML = `<strong style="color:${colors.get(model)}">${model}</strong>
-      ${shared ? `<span>${pppl?"Median PPPL":"mKNN"} <b>${p.x.toFixed(5)}</b></span>` : ""}
-      <span>${metric?"Shared":"Mean"} <b>${p.mean.toFixed(5)}</b></span>
-      ${metric?`<span>Qwen3 full <b>${p.q.toFixed(5)}</b></span><span>PLM full <b>${p.p.toFixed(5)}</b></span>`:""}
-      <span>${p.n.toLocaleString("en-US")} proteins scored</span>
-      ${shared && !metric ? `<span>${p.empty} with no overlap</span><span>${p.measuredZero} with no matching terms</span>
-      <span>${2048-p.n} excluded for annotation gaps</span>` : ""}`;
+    const label = `<strong style="color:${colors.get(model)}">${shared?p.qwen+" × ":""}${model}</strong>`;
+    if (!shared) {
+      reading.innerHTML = label+`<span>Mean <b>${p.mean.toFixed(5)}</b></span><span>${p.n.toLocaleString("en-US")} proteins scored</span>`;
+      return;
+    }
+    const coord = dot ? `<span>${pppl?"Median PPPL":"mKNN"} <b>${p.x.toFixed(5)}</b></span>` :
+      "<span>Complete PPPL unavailable for this model</span>";
+    const details = reference ?
+      `<span>All overlap · ${p.n.toLocaleString("en-US")} proteins · ${p.n_shared_edges.toLocaleString("en-US")} pairs</span>` :
+      `<span>Qwen3 full <b>${p["qwen_"+metric+"_matched_mean"].toFixed(5)}</b></span>
+       <span>PLM full <b>${p["plm_"+metric+"_matched_mean"].toFixed(5)}</b></span>
+       <span>${p.n_pairs_scored_cond.toLocaleString("en-US")} scorable shared pairs</span>`;
+    reading.innerHTML = label+coord+`<span>Shared mean <b>${p.mean.toFixed(5)}</b></span>`+details+countsHTML(p);
   }
-  const update = (model,pin)=>pin && onSelect ? onSelect(model) : show(model,pin);
+  const update=(model,pin)=>pin && onSelect ? onSelect(model) : show(model,pin);
   draw(chart, points, id, update);
-  let width = chart.getBoundingClientRect().width;
+  let width=chart.getBoundingClientRect().width;
   chart.observer?.disconnect();
-  chart.observer = new ResizeObserver(() => {
-    const nextWidth = chart.getBoundingClientRect().width;
-    if (nextWidth!==width) { width=nextWidth; draw(chart, points, id, update); }
+  chart.observer=new ResizeObserver(()=>{
+    const nextWidth=chart.getBoundingClientRect().width;
+    if (nextWidth!==width) { width=nextWidth; draw(chart,points,id,update); }
   });
   chart.observer.observe(chart);
-  return show;
+  return model=>show(model,true);
 }
 
 async function scores(file) {
@@ -207,27 +224,12 @@ async function scores(file) {
   if (!response.ok) throw Error("Failed to load "+file);
   return response.json();
 }
-Promise.all([scores(dataset+".json?v=two-sets-1"), scores("common.json?v=1")]).then(([source,common])=>{
-  // Keep the original study export intact. Only biological scores in the shared views change.
-  const fixed=common[dataset], panels={...common.otherCheckpoints[dataset],"Qwen3-14B":fixed};
-  const points=source.points.map(p=>{
-    const panel=panels[p.qwen], m=panel.models[p.plm];
-    if (panel.n+panel.missing+panel.fullExcluded+panel.sharedExcluded!==2048 ||
-        m.empty+m.measuredZero>panel.n) throw Error("Invalid matched counts");
-    const bio={n:panel.n, q:panel.qwen.mean, p:m.full.mean, s:m.shared.mean,
-      empty:m.empty, measuredZero:m.measuredZero};
-    return {...p,pair:[bio,p.pair[1]]};
-  });
-  const data={...source,points};
-  for (const id of ["full","qwen","shared"]) plot(id,data);
-  commonCharts(fixed);
-  barChart(data);
-  comparisons(data);
-  scores("pppl.json?v=1").then(values=>plot("pppl",{points:data.points,pppl:values[dataset]})).catch(error=>{
-    console.error(error);
-    document.querySelector("#pppl .chart").textContent="Could not load the pseudo-perplexity scores. Refresh to try again.";
-  });
-}).catch(error=>{
+async function loadDashboard() {
+  const [data,pppl] = await Promise.all([scores(dataset+".json?v=conditional-1"),scores("pppl.json?v=1")]);
+  for (const id of ["full","qwen"]) plot(id,data);
+  comparisons({...data, pppl:pppl[dataset]});
+}
+loadDashboard().catch(error=>{
   console.error(error);
   for (const chart of document.querySelectorAll(".chart:empty, .common-chart:empty, #matrix .table-wrap:empty")) {
     chart.textContent="Could not load these results. Refresh to try again.";

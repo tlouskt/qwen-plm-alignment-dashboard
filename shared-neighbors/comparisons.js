@@ -3,109 +3,122 @@
 const modelTicks = {"ESM3 small open":["ESM3","1.4B"], "ProtT5-XL UniRef50":["ProtT5-XL","≈3B"],
   "ProteinGLM-1B-MLM":["ProteinGLM","1B"]};
 
-function commonCharts(panel) {
+function watchComparisonWidth(node,draw) {
+  node.observer?.disconnect();
+  let width=node.clientWidth;
+  draw();
+  node.observer=new ResizeObserver(()=>{
+    if (node.clientWidth!==width) {
+      width=node.clientWidth;
+      draw();
+    }
+  });
+  node.observer.observe(node);
+}
+
+function comparisonTick(model,x,baseline,narrow) {
+  const parts=modelTicks[model] || model.split("-");
+  const ty=baseline+(narrow?14:23);
+  return narrow ?
+    `<text class="tick x" x="${x}" y="${ty}" transform="rotate(-58 ${x} ${ty})" text-anchor="end">${parts.join(" ")}</text>` :
+    `<text class="tick x" x="${x}" y="${ty}" text-anchor="middle">${parts[0]}<tspan x="${x}" dy="16">${parts[1]}</tspan></text>`;
+}
+
+function bindComparison(g,show,pin,onSelect) {
+  const model=g.dataset.model;
+  g.onpointerenter=g.onfocus=()=>show(model);
+  g.onpointerleave=g.onblur=()=>show();
+  g.onclick=()=>{pin(model);onSelect?.(model);};
+  g.onkeydown=e=>{
+    if (e.key==="Enter" || e.key===" ") { e.preventDefault(); g.onclick(); }
+  };
+}
+
+function commonCharts(points,checkpoint,onSelect) {
   const root=document.getElementById("common");
-  const models=Object.keys(panel.models).sort((a,b)=>sizes.get(a)-sizes.get(b));
+  const rows=points.slice().sort((a,b)=>sizes.get(a.plm)-sizes.get(b.plm));
   const metrics=["mean","median"];
-  const count=n=>n.toLocaleString("en-US");
   let active="ESM2-150M";
 
   function show(model=active) {
-    const m=panel.models[model];
+    const p=rows.find(row=>row.plm===model);
     for (const point of root.querySelectorAll(".common-point")) {
       point.setAttribute("aria-pressed",String(point.dataset.model===active));
       point.classList.toggle("lit",point.dataset.model===model);
     }
     for (const metric of metrics) {
       root.querySelector("#common-"+metric+" .common-readout").innerHTML=
-        `<strong>${model}</strong><span class="common-p">PLM full 10 <b>${m.full[metric].toFixed(5)}</b></span>
-         <span class="common-s">Shared <b>${m.shared[metric].toFixed(5)}</b></span>
-         <span class="common-q">Qwen3-14B <b>${panel.qwen[metric].toFixed(5)}</b></span>`;
+        `<strong>${checkpoint} × ${model}</strong>
+         <span class="common-q">Qwen3 full 10 <b>${p["qwen_bio_matched_"+metric].toFixed(5)}</b></span>
+         <span class="common-p">PLM full 10 <b>${p["plm_bio_matched_"+metric].toFixed(5)}</b></span>
+         <span class="common-s">Shared <b>${p["shared_bio_cond_"+metric].toFixed(5)}</b></span>`;
     }
-    document.getElementById("common-detail").innerHTML=
-      `<strong>${model} × Qwen3-14B</strong><span>Shared mean <b>${m.shared.mean.toFixed(5)}</b></span>
-       <span>Median <b>${m.shared.median.toFixed(5)}</b></span>
-       <span>${count(panel.n)} proteins</span><span>${count(m.empty)} with no overlap</span>
-       <span>${count(m.measuredZero)} with comparable annotations but no matching terms</span>`;
+    root.querySelector("#common-detail").innerHTML=`<strong>${checkpoint} × ${model}</strong>${countsHTML(p)}`;
   }
+  function pin(model) { active=model; show(); }
 
   function draw(chart,metric) {
     const label=metric==="mean"?"Mean":"Median";
-    const w=Math.max(280,chart.clientWidth), narrow=w<555;
-    const left=narrow?74:82, right=w-(narrow?18:12), top=18, bottom=narrow?325:355;
-    const baseline=bottom+(gpcr?12:0), height=baseline+(narrow?121:80);
-    const lo=gpcr?30:0, hi=gpcr?65:40;
-    const y=v=>bottom-(100*v-lo)/(hi-lo)*(bottom-top);
-    const step=(right-left)/models.length, x=i=>left+(i+.5)*step;
+    const w=Math.max(280,chart.clientWidth), narrow=w<600;
+    const left=narrow?68:76, right=w-(narrow?12:16), top=18, bottom=narrow?325:355;
+    const height=bottom+(narrow?121:80);
+    const hi=gpcr?1:.8, y=v=>bottom-v/hi*(bottom-top);
+    const step=(right-left)/rows.length;
     const out=[];
-    for (let t=lo;t<=hi;t+=5) {
-      const py=y(t/100);
+    for (let t=0;t<=hi*10;t++) {
+      const py=y(t/10);
       out.push(`<path class="grid y" d="M${left} ${py}H${right}"/>
-        <text class="tick y" x="${left-7}" y="${py}" dominant-baseline="middle" text-anchor="end">${(t/100).toFixed(2)}</text>`);
+        <text class="tick y" x="${left-7}" y="${py}" dominant-baseline="middle" text-anchor="end">${(t/10).toFixed(1)}</text>`);
     }
-    const stem=gpcr?`V${bottom+1}M${left} ${bottom+10}`:"";
-    out.push(`<path class="axis" fill="none" d="M${left} ${top}${stem}V${baseline}H${right}"/>
+    out.push(`<path class="axis" fill="none" d="M${left} ${top}V${bottom}H${right}"/>
       <text class="axis-label y" transform="translate(${narrow?16:17} ${(top+bottom)/2}) rotate(-90)" text-anchor="middle">
         <tspan x="0">${label} biological similarity </tspan><tspan x="0" dy="16">(weighted GO MF/BP + EC)</tspan></text>
       <text class="axis-label x" x="${w/2}" y="${height-9}" text-anchor="middle">Protein model and size</text>`);
-    if (gpcr) out.push(`<path class="axis-break y" d="M${left-4} ${bottom+5}l8 -4m-8 9l8 -4"/>`);
-    const coords=models.map((model,i)=>{
-      const m=panel.models[model];
-      return {model,x:x(i),qwen:y(panel.qwen[metric]),full:y(m.full[metric]),shared:y(m.shared[metric])};
-    });
+    const coords=rows.map((row,i)=>({
+      row,x:left+(i+.5)*step,qwen:row["qwen_bio_matched_"+metric],
+      full:row["plm_bio_matched_"+metric],shared:row["shared_bio_cond_"+metric]
+    }));
     for (const [key,style] of [["qwen","q"],["full","p"],["shared","s"]]) {
-      const d=coords.map((p,i)=>(i?"L":"M")+p.x+" "+p[key]).join("");
+      const d=coords.map((p,i)=>(i?"L":"M")+p.x+" "+y(p[key])).join("");
       out.push(`<path class="common-line common-${style}" data-series="${key}" d="${d}"/>`);
     }
     for (const p of coords) {
-      const m=panel.models[p.model], parts=modelTicks[p.model] || p.model.split("-");
-      const ty=baseline+(narrow?14:23);
-      const tick=narrow ? `<text class="tick x" x="${p.x}" y="${ty}" transform="rotate(-58 ${p.x} ${ty})" text-anchor="end">${parts.join(" ")}</text>`
-        : `<text class="tick x" x="${p.x}" y="${ty}" text-anchor="middle">${parts[0]}<tspan x="${p.x}" dy="16">${parts[1]}</tspan></text>`;
-      const radius=Math.min(narrow?4:5,Math.abs(p.full-p.shared)*.42);
-      const aria=`${p.model}, ${label} biological similarity. PLM full top 10 ${m.full[metric].toFixed(5)}, shared ${m.shared[metric].toFixed(5)}, Qwen3-14B ${panel.qwen[metric].toFixed(5)}. ${m.empty} with no overlap.`;
-      out.push(`<g class="common-point" tabindex="0" role="button" data-model="${p.model}" aria-label="${aria}">
+      const model=p.row.plm, radius=narrow?4:5;
+      const aria=`${checkpoint} × ${model}, ${label.toLowerCase()} biological similarity. Qwen3 full top 10 ${p.qwen.toFixed(5)}, PLM full top 10 ${p.full.toFixed(5)}, shared ${p.shared.toFixed(5)}. ${p.row.n_scored_cond} starting proteins scored.`;
+      out.push(`<g class="common-point" tabindex="0" role="button" data-model="${model}" aria-label="${aria}">
         <path class="common-guide" d="M${p.x} ${top}V${bottom}"/>
-        <circle class="common-full common-p" cx="${p.x}" cy="${p.full}" r="${radius}"/>
-        <circle class="common-shared common-s" cx="${p.x}" cy="${p.shared}" r="${radius}"/>
-        ${tick}<rect class="hit" x="${p.x-step/2}" width="${step}" y="${top-5}" height="${baseline-top+8}"/>
+        <circle class="common-full common-p" cx="${p.x}" cy="${y(p.full)}" r="${radius+1}"/>
+        <circle class="common-qwen common-q" cx="${p.x}" cy="${y(p.qwen)}" r="${radius-1}"/>
+        <circle class="common-shared common-s" cx="${p.x}" cy="${y(p.shared)}" r="${radius}"/>
+        ${comparisonTick(model,p.x,bottom,narrow)}
+        <rect class="hit" x="${p.x-step/2}" width="${step}" y="${top-5}" height="${bottom-top+8}"/>
       </g>`);
     }
     chart.innerHTML=`<svg class="${narrow?"compact":""}" viewBox="0 0 ${w} ${height}" role="group"
-      aria-label="${label} biological similarity by protein model, ${count(panel.n)} starting proteins">${out.join("")}</svg>`;
-    for (const point of chart.querySelectorAll(".common-point")) {
-      point.onpointerenter=point.onfocus=()=>show(point.dataset.model);
-      point.onpointerleave=point.onblur=()=>show();
-      point.onclick=()=>{active=point.dataset.model;show();};
-      point.onkeydown=e=>{
-        if (e.key==="Enter" || e.key===" ") { e.preventDefault(); point.onclick(); }
-      };
-    }
+      aria-label="${label} biological similarity with ${checkpoint} on the scorable starting proteins for each model pair">${out.join("")}</svg>`;
+    for (const g of chart.querySelectorAll(".common-point")) bindComparison(g,show,pin,onSelect);
     show();
   }
   for (const metric of metrics) {
     const chart=root.querySelector("#common-"+metric+" .common-chart");
-    let width=chart.clientWidth;
-    draw(chart,metric);
-    new ResizeObserver(()=>{
-      if (width!==chart.clientWidth) {width=chart.clientWidth;draw(chart,metric);}
-    }).observe(chart);
+    watchComparisonWidth(chart,()=>draw(chart,metric));
   }
+  return pin;
 }
 
-function barChart(data) {
+function barChart(data,checkpoint,onSelect) {
   const panel=document.getElementById("bars");
   const order=(a,b)=>sizes.get(a.model)-sizes.get(b.model);
   const series={
     full:data.plms.slice().sort(order),qwen:data.qwen.slice().sort(order),
-    shared:data.points.filter(p=>p.qwen==="Qwen3-14B")
-      .map(p=>({model:p.plm,n:p.pair[0].n,mean:p.pair[0].s})).sort(order)
+    shared:data.points.map(p=>({model:p.plm,n:p.n_scored_cond,mean:p.shared_bio_cond_mean,point:p})).sort(order)
   };
   const names={"ESM3 small open":["ESM3","1.4B"],"ProtT5-XL UniRef50":["ProtT5","XL · 3B"],
     "ProteinGLM-1B-MLM":["Protein","GLM-1B"]};
-  const headings={full:"PLM full top 10",qwen:"Qwen3 full top 10",shared:"Neighbors shared with Qwen3-14B"};
-  const categories={full:"Protein model",qwen:"Qwen3 model size",shared:"PLM paired with Qwen3-14B"};
+  const headings={full:"PLM full top 10",qwen:"Qwen3 full top 10",shared:"Neighbors shared with "+checkpoint};
+  const categories={full:"Protein model",qwen:"Qwen3 model size",shared:"PLM paired with "+checkpoint};
   let selected=["shared","ESM2-150M"];
+  function pin(model) { selected=["shared",model]; show(); }
   function show(id=selected[0],model=selected[1]) {
     const p=series[id].find(p=>p.model===model);
     for (const g of panel.querySelectorAll(".bar")) {
@@ -115,7 +128,8 @@ function barChart(data) {
     }
     panel.querySelector("figcaption").innerHTML=
       `<span>${headings[id]}</span><strong style="color:${colors.get(model)}">${model}</strong>
-      <span>Mean <b>${p.mean.toFixed(5)}</b></span><span>${p.n.toLocaleString("en-US")} proteins scored</span>`;
+      <span>Mean <b>${p.mean.toFixed(5)}</b></span>`+
+      (id==="shared"?countsHTML(p.point):`<span>${p.n.toLocaleString("en-US")} proteins scored</span>`);
   }
   function drawBars(node) {
     const id=node.dataset.plot, values=series[id], width=Math.max(276,node.clientWidth);
@@ -125,7 +139,7 @@ function barChart(data) {
     const bottom=horizontal?top+values.length*43:346;
     const step=(horizontal?bottom-top:right-left)/values.length;
     const thickness=Math.min(horizontal?24:66,step*.68);
-    const max=gpcr ? .8 : .6, divisions=horizontal && right-left<265 ? Math.round(max*5) : Math.round(max*10);
+    const max=.8, divisions=horizontal && right-left<265 ? Math.round(max*5) : Math.round(max*10);
     const axis=horizontal?"x":"y";
     const grid=Array.from({length:divisions+1},(_,i)=>{
       const at=horizontal ? left+(right-left)*i/divisions : bottom-(bottom-top)*i/divisions;
@@ -158,19 +172,22 @@ function barChart(data) {
     for (const g of node.querySelectorAll(".bar")) {
       g.onfocus=g.onpointerenter=()=>show(id,g.dataset.model);
       g.onblur=g.onpointerleave=()=>show();
-      g.onclick=()=>{selected=[id,g.dataset.model];show();};
+      g.onclick=()=>{
+        selected=[id,g.dataset.model];
+        show();
+        if (id==="shared") onSelect?.(g.dataset.model);
+      };
       g.onkeydown=e=>{if(e.key==="Enter" || e.key===" "){e.preventDefault();g.onclick();}};
     }
     show();
   }
   for (const node of panel.querySelectorAll(".bar-panel")) {
-    let width=node.clientWidth;
-    drawBars(node);
-    new ResizeObserver(()=>{if (width!==node.clientWidth){ width=node.clientWidth; drawBars(node); }}).observe(node);
+    watchComparisonWidth(node,()=>drawBars(node));
   }
+  return pin;
 }
 
-function comparisons({qwen,plms,points}) {
+function comparisons({qwen,plms,points,pppl}) {
   plms=plms.slice().sort((a,b)=>sizes.get(a.model)-sizes.get(b.model));
   const headers={"ProteinGLM-1B-MLM":"ProteinGLM-<wbr>1B-MLM", "ESM3 small open":"ESM3-sm-open-v1<br>1.4B",
     "ProtT5-XL UniRef50":"ProtT5-XL<br>UniRef50 · ≈3B"};
@@ -181,10 +198,12 @@ function comparisons({qwen,plms,points}) {
   const count = n => n.toLocaleString("en-US");
   const key = (q,p) => q+"|"+p;
   const byPair = new Map(points.map(p=>[key(p.qwen,p.plm),p]));
-  if (byPair.size !== 40 || points.some(p=>p.pair.some(m=>!m.n || !Number.isFinite(m.s))))
+  if (byPair.size !== 40 || points.some(p=>!p.n_scored_cond || !Number.isFinite(p.shared_bio_cond_mean) ||
+      p.n_scored_cond+p.n_unscored_overlap+p.n_zero_overlap!==2048 ||
+      Math.abs(p.global_mknn-p.n_shared_edges/20480)>1e-12))
     throw Error("Invalid comparison data");
   let active = "ESM2-150M";
-  const bounds = gpcr ? [.45,.57] : [.31,.39];
+  const bounds = gpcr ? [.69,.75] : [.48,.61];
   // Use one scale for all 40 shared means within a cohort. Full-list margins are gray.
   const ramp = [[53,45,105],[40,89,145],[20,135,151],[72,187,161],[222,234,137]];
   const color = score => {
@@ -202,9 +221,9 @@ function comparisons({qwen,plms,points}) {
   const heads = plms.map(p=>`<th scope="col" title="${p.model}">${headers[p.model] || p.model}</th>`).join("");
   const body = rows.map(q=>{
     const cells = plms.map(p=>{
-      const item=byPair.get(key(q.model,p.model)), m=item.pair[0];
-      const title=`${q.model} × ${p.model} · shared neighbors · ${scoreTitle} ${fmt(m.s)} · mKNN ${item.x.toFixed(5)} · ${count(m.n)} starting proteins`;
-      return `<td><button type="button" data-q="${q.model}" data-p="${p.model}" aria-label="${title}" title="${title}" style="${color(m.s)}">${fmt(m.s)}</button></td>`;
+      const item=byPair.get(key(q.model,p.model)), score=item.shared_bio_cond_mean;
+      const title=`${q.model} × ${p.model} · scorable shared neighbors · ${scoreTitle} ${fmt(score)} · mKNN ${item.global_mknn.toFixed(5)} · ${count(item.n_scored_cond)} starting proteins`;
+      return `<td><button type="button" data-q="${q.model}" data-p="${p.model}" aria-label="${title}" title="${title}" style="${color(score)}">${fmt(score)}</button></td>`;
     }).join("");
     return `<tr><th scope="row">${q.model}</th>${marginal(q)}${cells}</tr>`;
   }).join("");
@@ -215,37 +234,56 @@ function comparisons({qwen,plms,points}) {
     </table>`;
 
   function describe(model) {
-    const q=checkpoint.value, item=byPair.get(key(q,model)), m=item.pair[0];
-    const label = `<strong>${q} × ${model}</strong>`;
-    matrix.querySelector("figcaption").innerHTML = label+
-      `<span>Mean biological similarity <b>${m.s.toFixed(5)}</b></span><span>mKNN <b>${item.x.toFixed(5)}</b></span><span>${count(m.n)} starting proteins</span>
-      <span>${m.empty} with no overlap</span><span>${2048-m.n} excluded for annotation gaps</span>`;
+    const q=checkpoint.value, p=byPair.get(key(q,model));
+    matrix.querySelector("figcaption").innerHTML=
+      `<strong>${q} × ${model}</strong><span>Shared mean <b>${p.shared_bio_cond_mean.toFixed(5)}</b></span>
+       <span>mKNN <b>${p.global_mknn.toFixed(5)}</b></span>${countsHTML(p)}`;
     for (const button of matrix.querySelectorAll("button")) {
-      const here = button.dataset.q === q;
-      button.setAttribute("aria-pressed", String(here && button.dataset.p===active));
-      button.classList.toggle("highlight", here && button.dataset.p===model);
+      const here=button.dataset.q===q && button.dataset.p===model;
+      button.setAttribute("aria-pressed",String(here));
+      button.classList.toggle("highlight",here);
     }
   }
-  let showSequence;
+  const mode=document.getElementById("overlap-mode");
+  let pins, metricPins, series;
   function select(model) {
     active=model;
     describe(model);
-    showSequence(model,true);
+    for (const pin of [...pins,...metricPins]) pin(model);
+  }
+  function renderMetrics() {
+    const reference=mode.value==="all";
+    document.getElementById("mode-note").textContent=reference ?
+      "Reference view. Both charts include every shared neighbor, even when biological annotations cannot be compared. The biological charts stay conditional." :
+      "Each point uses exactly the starting proteins and shared neighbors used for biological similarity. The full lists use the same starting proteins and all ten neighbors.";
+    metricPins=["sequence","name"].map(id=>plot(id,series,active,select));
   }
   function render() {
-    const group = plms.map(p=>byPair.get(key(checkpoint.value,p.model)));
-    showSequence=plot("sequence",{points:group},checkpoint.value,active,select);
-    document.getElementById("metric-checkpoint").textContent=checkpoint.value;
-    describe(active);
+    const q=checkpoint.value;
+    for (const el of document.querySelectorAll("[data-checkpoint]")) el.textContent=q;
+    const group=plms.map(p=>byPair.get(key(q,p.model)));
+    series={points:group,pppl,plms,qwen};
+    const ys=group.map(p=>p.shared_bio_cond_mean);
+    yLimits.shared=[10*Math.floor(Math.min(...ys)*100-.5),10*Math.ceil(Math.max(...ys)*100+.5),5];
+    pins=[plot("shared",series,active,select),plot("pppl",series,active,select),
+          commonCharts(group,q,select),barChart(series,q,select)];
+    renderMetrics();
+    select(active);
   }
   for (const button of matrix.querySelectorAll("button")) {
     button.onclick=()=>{
-      active=button.dataset.p;
-      checkpoint.value=button.dataset.q;
-      render();
+      if (checkpoint.value===button.dataset.q) select(button.dataset.p);
+      else {
+        active=button.dataset.p;
+        checkpoint.value=button.dataset.q;
+        render();
+      }
     };
   }
   checkpoint.onchange=render;
-  document.querySelector('a[href="#point-math"]').onclick=()=>{document.getElementById("point-math").open=true;};
+  mode.onchange=renderMetrics;
+  for (const link of document.querySelectorAll('a[href="#point-math"]')) {
+    link.onclick=()=>{document.getElementById("point-math").open=true;};
+  }
   render();
 }
