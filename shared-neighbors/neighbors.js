@@ -18,12 +18,12 @@ const sizes = new Map([
   ["ProtT5-XL UniRef50",3000],["Qwen3-0.6B",600],["Qwen3-1.7B",1700],
   ["Qwen3-4B",4000],["Qwen3-8B",8000],["Qwen3-14B",14000]
 ]);
-const axes = {full:"PLM size (parameters)", qwen:"Qwen3 size (parameters)", shared:"mKNN alignment with Qwen3-14B"};
+const axes = {full:"PLM size (parameters)", qwen:"Qwen3 size (parameters)", shared:"mKNN alignment with Qwen3-14B", pppl:"Median sequence PPPL"};
 const dataset = document.body.dataset.dataset;
 const gpcr = dataset === "gpcr";
 // Bounds and tick spacing in thousandths.
-const yLimits = gpcr ? {full:[380,540,20], qwen:[460,510,5], shared:[690,725,5]}
-                     : {full:[135,175,5], qwen:[165,205,5], shared:[480,545,5]};
+const yLimits = gpcr ? {full:[380,540,20], qwen:[460,510,5], shared:[480,565,5]}
+                     : {full:[135,175,5], qwen:[165,205,5], shared:[330,385,5]};
 const scoreTitle = "Mean biological similarity (weighted GO MF/BP + EC)";
 function scoreLines(spacing) {
   return `<tspan x="0">Mean biological similarity </tspan><tspan x="0" dy="${spacing}">(weighted GO MF/BP + EC)</tspan>`;
@@ -34,7 +34,8 @@ function draw(chart, points, id, show) {
   if (!available) return;
   const width = Math.max(280, available);
   const extra = id==="sequence" || id==="name";
-  const shared = id === "shared" || extra, compact = width < 580;
+  const pppl = id==="pppl";
+  const shared = id === "shared" || pppl || extra, compact = width < 580;
   const yTitle = id==="sequence" ? "Mean sequence identity" : id==="name" ? "Mean name similarity" : scoreTitle;
   const xTitle = extra ? "mKNN alignment with "+points[0].qwen : axes[id];
   chart.classList.toggle("compact", compact);
@@ -44,14 +45,15 @@ function draw(chart, points, id, show) {
   // A short unscaled stub below the first tick carries each omission mark.
   const baseline = bottom + 18, height = baseline + 61;
   const xStep = gpcr ? .02 : .01;
-  const xMin = extra ? Math.floor(Math.min(...points.map(p=>p.x))*100)/100 : gpcr ? .18 : .15;
+  const xMin = pppl ? 3 : extra ? Math.floor(Math.min(...points.map(p=>p.x))*100)/100 : gpcr ? .18 : .15;
+  const xSpan = pppl ? (gpcr ? 7 : 11) : 6*xStep;
   const ys = points.map(p=>p.mean);
   const [min,max,step] = extra ? [10*Math.floor(Math.min(...ys)*100-0.5),
-    10*Math.ceil(Math.max(...ys)*100+0.5),10] : yLimits[id];
+    10*Math.ceil(Math.max(...ys)*100+0.5),10] : yLimits[pppl?"shared":id];
   const y = v => bottom - (v * 1000 - min) / (max - min) * (bottom - top);
   const sizeMax = id==="full" ? 3000 : 14000;
   const modelTicks = Array.from({length:id==="full"?7:8},(_,i)=>i*(id==="full"?500:2000));
-  const x = p => left + (right-left) * (shared ? (p.x-xMin)/(6*xStep) :
+  const x = p => left + (right-left) * (shared ? (p.x-xMin)/xSpan :
     (p.size ?? sizes.get(p.model))/sizeMax);
   const out = [];
   for (let i = min; i <= max; i += step) {
@@ -60,10 +62,11 @@ function draw(chart, points, id, show) {
     out.push(`<path class="grid y${minor}" d="M${axisLeft} ${py}H${right}"/>
       <text class="tick y" x="${axisLeft - 8}" y="${py + 4}" text-anchor="end">${(i / 1000).toFixed(step===5?3:2)}</text>`);
   }
-  const ticks = shared ? Array.from({length:compact?4:7},(_,i)=>({x:xMin+i*xStep*(compact?2:1)})) :
+  const ticks = pppl ? Array.from({length:xSpan+1},(_,i)=>({x:xMin+i})).filter((p,i)=>!compact || i===0 || p.x%2===0) :
+    shared ? Array.from({length:compact?4:7},(_,i)=>({x:xMin+i*xStep*(compact?2:1)})) :
     modelTicks.map(size=>({size}));
   ticks.forEach((p,i)=>{
-    const px = x(p), label = shared ? p.x.toFixed(2) : p.size===0 ? "0" : (p.size/1000)+"B";
+    const px = x(p), label = shared ? p.x.toFixed(pppl?0:2) : p.size===0 ? "0" : (p.size/1000)+"B";
     out.push(`<path class="axis" d="M${px} ${baseline}v5"/>
       <path class="grid x" d="M${px} ${top}V${bottom}"/>
       <text class="tick x" x="${px}" y="${baseline+21}" text-anchor="middle">${label}</text>`);
@@ -115,7 +118,7 @@ function draw(chart, points, id, show) {
     const {box,cx,cy} = best;
     boxes.push(box);
     const tx=box.x+w/2, ty=box.y+fontSize;
-    const description = p.model + (shared ? ", mKNN " + p.x.toFixed(5) : "") +
+    const description = p.model + (shared ? (pppl ? ", median PPPL " : ", mKNN ") + p.x.toFixed(5) : "") +
       ", " + yTitle + " " + p.mean.toFixed(5) + ", " + p.n + " proteins scored";
     leaders.push(`<path class="leader" stroke="${colors.get(p.model)}" d="M${px} ${py}L${cx} ${cy}"/>`);
     marks.push(`<g class="point" data-model="${p.model}" tabindex="0" role="button" style="color:${colors.get(p.model)}" aria-label="${description}">
@@ -144,15 +147,16 @@ function plot(id, data, checkpoint="Qwen3-14B", initial, onSelect) {
   const chart = figure.querySelector(".chart");
   const reading = figure.querySelector("figcaption");
   const metric = id==="sequence" ? 1 : id==="name" ? 2 : 0;
-  const shared = id === "shared" || metric!==0;
+  const pppl = id === "pppl";
+  const shared = id === "shared" || pppl || metric!==0;
   const points = shared ? data.points
-    .filter(p => p.qwen===checkpoint)
-    .map(p => ({model:p.plm, qwen:checkpoint, x:p.x, mean:p.pair[metric].s, n:p.pair[metric].n,
-        q:p.pair[metric].q,p:p.pair[metric].p}))
+    .filter(p => p.qwen===checkpoint && !(pppl && gpcr && ["ESM2-3B","ProteinGLM-1B-MLM"].includes(p.plm)))
+    .map(p => ({model:p.plm, qwen:checkpoint, x:pppl?data.pppl[p.plm]:p.x, mean:p.pair[metric].s, n:p.pair[metric].n,
+        q:p.pair[metric].q,p:p.pair[metric].p,empty:p.pair[metric].empty,measuredZero:p.pair[metric].measuredZero}))
     .sort((a,b)=>a.x-b.x) : (id === "full" ? data.plms : data.qwen).slice().sort((a,b)=>sizes.get(a.model)-sizes.get(b.model));
-  const expected = id==="qwen" ? 5 : 8;
+  const expected = id==="qwen" ? 5 : pppl && gpcr ? 6 : 8;
   if (points.length!==expected || new Set(points.map(p=>p.model)).size!==expected ||
-      points.some(p=>!colors.has(p.model) || !Number.isFinite(p.mean))) {
+      points.some(p=>!colors.has(p.model) || !Number.isFinite(p.mean) || (shared && !Number.isFinite(p.x)))) {
     throw Error("Incomplete model data for " + id);
   }
   let selected = initial ||
@@ -172,10 +176,12 @@ function plot(id, data, checkpoint="Qwen3-14B", initial, onSelect) {
       mark.setAttribute("aria-pressed",mark.dataset.model===selected);
     }
     reading.innerHTML = `<strong style="color:${colors.get(model)}">${model}</strong>
-      ${shared ? `<span>mKNN <b>${p.x.toFixed(5)}</b></span>` : ""}
+      ${shared ? `<span>${pppl?"Median PPPL":"mKNN"} <b>${p.x.toFixed(5)}</b></span>` : ""}
       <span>${metric?"Shared":"Mean"} <b>${p.mean.toFixed(5)}</b></span>
       ${metric?`<span>Qwen3 full <b>${p.q.toFixed(5)}</b></span><span>PLM full <b>${p.p.toFixed(5)}</b></span>`:""}
-      <span>${p.n.toLocaleString("en-US")} proteins scored</span>`;
+      <span>${p.n.toLocaleString("en-US")} proteins scored</span>
+      ${shared && !metric ? `<span>${p.empty} with no overlap</span><span>${p.measuredZero} with no matching terms</span>
+      <span>${2048-p.n} excluded for annotation gaps</span>` : ""}`;
   }
   const update = (model,pin)=>pin && onSelect ? onSelect(model) : show(model,pin);
   draw(chart, points, id, update);
@@ -189,16 +195,34 @@ function plot(id, data, checkpoint="Qwen3-14B", initial, onSelect) {
   return show;
 }
 
-fetch(dataset+".json?v=two-sets-1").then(response=>{
-  if (!response.ok) throw Error("Failed to load cohort scores");
+async function scores(file) {
+  const response=await fetch(file);
+  if (!response.ok) throw Error("Failed to load "+file);
   return response.json();
-}).then(data=>{
+}
+Promise.all([scores(dataset+".json?v=two-sets-1"), scores("common.json?v=1")]).then(([source,common])=>{
+  // Keep the original study export intact. Only biological scores in the shared views change.
+  const fixed=common[dataset], panels={...common.otherCheckpoints[dataset],"Qwen3-14B":fixed};
+  const points=source.points.map(p=>{
+    const panel=panels[p.qwen], m=panel.models[p.plm];
+    if (panel.n+panel.missing+panel.fullExcluded+panel.sharedExcluded!==2048 ||
+        m.empty+m.measuredZero>panel.n) throw Error("Invalid matched counts");
+    const bio={n:panel.n, q:panel.qwen.mean, p:m.full.mean, s:m.shared.mean,
+      empty:m.empty, measuredZero:m.measuredZero};
+    return {...p,pair:[bio,...p.pair.slice(1)]};
+  });
+  const data={...source,points};
   for (const id of ["full","qwen","shared"]) plot(id,data);
+  commonCharts(fixed);
   barChart(data);
   comparisons(data);
+  scores("pppl.json?v=1").then(values=>plot("pppl",{points:data.points,pppl:values[dataset]})).catch(error=>{
+    console.error(error);
+    document.querySelector("#pppl .chart").textContent="Could not load the pseudo-perplexity scores. Refresh to try again.";
+  });
 }).catch(error=>{
   console.error(error);
-  for (const chart of document.querySelectorAll(".chart:empty, #matrix .table-wrap:empty")) {
+  for (const chart of document.querySelectorAll(".chart:empty, .common-chart:empty, #matrix .table-wrap:empty")) {
     chart.textContent="Could not load these results. Refresh to try again.";
   }
 });

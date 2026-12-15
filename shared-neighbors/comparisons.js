@@ -1,5 +1,49 @@
 "use strict";
 
+function commonCharts(panel) {
+  const root=document.getElementById("common");
+  const models=Object.keys(panel.models).sort((a,b)=>sizes.get(a)-sizes.get(b));
+  const max=gpcr ? .8 : .4;
+  const count=n=>n.toLocaleString("en-US");
+  const names={"ESM3 small open":"ESM3 small open · 1.4B","ProtT5-XL UniRef50":"ProtT5-XL UniRef50 · ≈3B"};
+  let active="ESM2-150M";
+  function show(model=active) {
+    const m=panel.models[model];
+    for (const row of root.querySelectorAll("button")) {
+      row.setAttribute("aria-pressed",String(row.dataset.model===active));
+      row.classList.toggle("lit",row.dataset.model===model);
+    }
+    document.getElementById("common-detail").innerHTML=
+      `<strong>${model} × Qwen3-14B</strong><span>Shared mean <b>${m.shared.mean.toFixed(5)}</b></span>
+       <span>Median <b>${m.shared.median.toFixed(5)}</b></span>
+       <span>${count(panel.n)} proteins</span><span>${count(m.empty)} with no overlap</span>
+       <span>${count(m.measuredZero)} with comparable annotations but no matching terms</span>`;
+  }
+  for (const metric of ["mean","median"]) {
+    const chart=root.querySelector("#common-"+metric+" .common-chart");
+    const label=metric==="mean"?"Mean":"Median";
+    const ticks=Array.from({length:5},(_,i)=>`<span>${(i*max/4).toFixed(1)}</span>`).join("");
+    const bar=(key,value)=>`<span class="common-bar common-${key}"><i style="width:${value/max*100}%"></i><b>${value.toFixed(4)}</b></span>`;
+    const lines=models.map(model=>{
+      const m=panel.models[model];
+      const aria=`${model}, ${metric} of PLM full top 10 ${m.full[metric].toFixed(5)}, shared ${m.shared[metric].toFixed(5)}, ${m.empty} with no overlap`;
+      return `<button type="button" class="common-row" data-model="${model}" aria-label="${aria}">
+        <span class="common-model">${names[model]||model}<small>${count(m.empty)} no overlap</small></span>
+        <span class="common-tracks">${bar("p",m.full[metric])}${bar("s",m.shared[metric])}</span></button>`;
+    }).join("");
+    chart.innerHTML=`<div class="common-row common-scale"><strong>Model</strong><div>${ticks}</div></div>
+      <div class="common-row common-base"><span class="common-model">Qwen3-14B<small>Full top 10</small></span>
+      <span class="common-tracks">${bar("q",panel.qwen[metric])}</span></div>${lines}
+      <div class="common-axis">${label} biological similarity (weighted GO MF/BP + EC)</div>`;
+    for (const row of chart.querySelectorAll("button")) {
+      row.onpointerenter=row.onfocus=()=>show(row.dataset.model);
+      row.onpointerleave=row.onblur=()=>show();
+      row.onclick=()=>{active=row.dataset.model;show();};
+    }
+  }
+  show();
+}
+
 function barChart(data) {
   const panel=document.getElementById("bars");
   const order=(a,b)=>sizes.get(a.model)-sizes.get(b.model);
@@ -116,7 +160,7 @@ function trendChart(data,checkpoint,select) {
     const even=ordered(), compact=plotArea.clientWidth<620;
     const w=Math.max(even?(points.length*83+100):278,plotArea.clientWidth);
     const left=compact?52:71, right=w-(even?48:22), top=18, bottom=compact?362:420;
-    const lo=gpcr?55:25, hi=gpcr?90:70;
+    const lo=gpcr?40:25, hi=gpcr?90:70;
     const y=v=>bottom-(v*100-lo)/(hi-lo)*(bottom-top);
     const lineStart=left+(even?41:12);
     const x=(p,i)=>lineStart+(right-lineStart)*(even?i/(points.length-1):sizes.get(p.plm)/3000);
@@ -193,16 +237,14 @@ function comparisons({qwen,plms,points}) {
   const matrix = document.getElementById("matrix");
   const checkpoint = document.getElementById("checkpoint");
   const rows = qwen.slice().sort((a,b)=>sizes.get(a.model)-sizes.get(b.model));
-  const short = name => ({"ESM3 small open":"ESM3", "ProtT5-XL UniRef50":"ProtT5-XL",
-    "ProteinGLM-1B-MLM":"ProteinGLM"})[name] || name;
   const fmt = value => value.toFixed(4);
   const count = n => n.toLocaleString("en-US");
   const key = (q,p) => q+"|"+p;
   const byPair = new Map(points.map(p=>[key(p.qwen,p.plm),p]));
-  if (byPair.size !== 40 || points.some(p=>!p.lowid.n || !p.pair[0].n ||
-      !Number.isFinite(p.lowid.score) || !(p.lowid.identity < .30))) throw Error("Invalid comparison data");
+  if (byPair.size !== 40 || points.some(p=>p.pair.some(m=>!m.n || !Number.isFinite(m.s))))
+    throw Error("Invalid comparison data");
   let active = "ESM2-150M";
-  const bounds = gpcr ? [.69,.75] : [.48,.61];
+  const bounds = gpcr ? [.45,.57] : [.31,.39];
   // Use one scale for all 40 shared means within a cohort. Full-list margins are gray.
   const ramp = [[53,45,105],[40,89,145],[20,135,151],[72,187,161],[222,234,137]];
   const color = score => {
@@ -232,42 +274,14 @@ function comparisons({qwen,plms,points}) {
     <tbody>${body}</tbody><tfoot><tr><th scope="row" colspan="2">PLM full 10</th>${plms.map(marginal).join("")}</tr></tfoot>
     </table>`;
 
-  function drawRows(id,group) {
-    const low = id==="lowid";
-    const [lo,hi] = low ? (gpcr?[.20,.70]:[.15,.40]) : (gpcr?[.40,.80]:[.15,.65]);
-    const pos = v => ((v-lo)/(hi-lo)*100).toFixed(6)+"%";
-    const steps = gpcr && !low ? 4 : 5;
-    const ticks = Array.from({length:steps+1},(_,i)=>lo+(hi-lo)*i/steps);
-    const tickHTML = ticks.map(v=>`<span style="left:${pos(v)}">${v.toFixed(2)}</span>`).join("");
-    const title = low ? "Mean biological similarity or sequence identity" : scoreTitle;
-    const buttons=group.map(p=>{
-      const vals = low ? {identity:p.lowid.identity,s:p.lowid.score} : p.pair[0];
-      const n = low ? p.lowid.n : vals.n;
-      const desc = low ? `biological similarity ${fmt(vals.s)}, sequence identity ${fmt(vals.identity)}` :
-        `Qwen3 full ${fmt(vals.q)}, PLM full ${fmt(vals.p)}, shared ${fmt(vals.s)}`;
-      const marks = (low?["identity","s"]:["q","p","s"]).map(k=>
-        `<i class="symbol ${k}" style="left:${pos(vals[k])}"></i>`).join("");
-      const start = low ? "" : `<i class="connector" style="left:${pos(Math.min(vals.q,vals.p,vals.s))};right:${100-parseFloat(pos(Math.max(vals.q,vals.p,vals.s)))}%"></i>`;
-      const label=`${p.qwen} × ${p.plm}, ${desc}, ${count(n)} starting proteins`;
-      return `<button type="button" class="compare-row" data-p="${p.plm}" title="${label}" aria-label="${label}">
-        <span class="model-name" style="color:${colors.get(p.plm)}">${short(p.plm)}</span>
-        <span class="track" style="--spacing:${100/steps}%">${start}${marks}</span>
-        <span class="n">${count(n)}</span></button>`;
-    }).join("");
-    document.querySelector("#"+id+" .rows").innerHTML=`<div class="row-axis"><b>PLM</b><div>${tickHTML}</div><b>Proteins</b></div>${buttons}<div class="row-title">${title}</div>`;
-  }
-
   function describe(model) {
-    const q=checkpoint.value, item=byPair.get(key(q,model)), m=item.pair[0], l=item.lowid;
+    const q=checkpoint.value, item=byPair.get(key(q,model)), m=item.pair[0];
     const label = `<strong>${q} × ${model}</strong>`;
     matrix.querySelector("figcaption").innerHTML = label+
-      `<span>Mean biological similarity <b>${m.s.toFixed(5)}</b></span><span>mKNN <b>${item.x.toFixed(5)}</b></span><span>${count(m.n)} starting proteins</span>`;
-    document.querySelector("#matched figcaption").innerHTML = label+
-      `<span class="q">○ Qwen3 ${fmt(m.q)}</span><span class="p">□ PLM ${fmt(m.p)}</span><span class="s">◆ Shared ${fmt(m.s)}</span>`;
-    document.querySelector("#lowid figcaption").innerHTML = label+
-      `<span class="s">◆ Biological similarity ${fmt(l.score)}</span><span class="identity">● Identity ${fmt(l.identity)}</span><span>${count(l.edges)} pairs</span>`;
-    for (const button of document.querySelectorAll("#comparisons button")) {
-      const here = !button.dataset.q || button.dataset.q === q;
+      `<span>Mean biological similarity <b>${m.s.toFixed(5)}</b></span><span>mKNN <b>${item.x.toFixed(5)}</b></span><span>${count(m.n)} starting proteins</span>
+      <span>${m.empty} with no overlap</span><span>${2048-m.n} excluded for annotation gaps</span>`;
+    for (const button of matrix.querySelectorAll("button")) {
+      const here = button.dataset.q === q;
       button.setAttribute("aria-pressed", String(here && button.dataset.p===active));
       button.classList.toggle("highlight", here && button.dataset.p===model);
     }
@@ -283,14 +297,8 @@ function comparisons({qwen,plms,points}) {
   function render() {
     const group = plms.map(p=>byPair.get(key(checkpoint.value,p.model)));
     trends.render(active);
-    for (const id of ["matched","lowid"]) drawRows(id,group);
     readings = ["sequence","name"].map(id=>plot(id,{points:group},checkpoint.value,active,select));
     document.getElementById("metric-checkpoint").textContent=checkpoint.value;
-    for (const btn of document.querySelectorAll(".compare-row")) {
-      btn.onpointerenter = btn.onfocus = ()=>describe(btn.dataset.p);
-      btn.onpointerleave = btn.onblur = ()=>describe(active);
-      btn.onclick = ()=>select(btn.dataset.p);
-    }
     describe(active);
   }
   for (const button of matrix.querySelectorAll("button")) {
