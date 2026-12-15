@@ -17,6 +17,8 @@ const dec = x => x.toFixed(4);
 const dot = model => `<i class="dot" style="--model:` + colors[model] + `"></i>`;
 const nameTag = model => dot(model) + `<span class="full-name">` + model + `</span><span class="short-name">` + short(model) + `</span>`;
 const lines = [["q","Qwen3","8 4"],["p","PLM","2 4"],["s","Shared","none"]];
+const groups = {p:"PLM top 10", q:"Qwen3 top 10", s:"Shared neighbors"};
+let layout = params.get("layout") === "together" ? "together" : "separate";
 let dataset = params.get("dataset") === "PF00001" ? "PF00001" : "cohort0";
 let varying = ["all-plm","one-plm"].includes(params.get("view")) ? "qwen" : "plm";
 let partner = ["all-plm","all-qwen"].includes(params.get("view")) ? "all" : params.get("fixed");
@@ -44,6 +46,7 @@ function updateURL() {
   const state = new URL(location.href);
   state.search = new URLSearchParams({dataset, view:view(), match, metric:keys[metric], plot:tab});
   if (partner !== "all") state.searchParams.set("fixed", partner);
+  if (layout === "together") state.searchParams.set("layout", layout);
   if (tab === "overlap") state.searchParams.set("scale", $("fit").checked ? "fit" : "common");
   state.hash = "";
   history.replaceState(null, "", state);
@@ -69,11 +72,13 @@ function panel(title, text) {
   return card;
 }
 
-function drawChart(host, rows, fixed, active) {
+function drawChart(host, rows, fixed) {
   const w = Math.round(host.getBoundingClientRect().width);
   if (!w) return;
-  const h = w < 460 ? 292 : 342;
-  const left = 36, right = w - (w < 480 ? 65 : 78), top = 16, bottom = h - 52;
+  const group = host.dataset.group;
+  const shown = group ? lines.filter(([k]) => k===group) : lines;
+  const h = group ? 260 : w < 460 ? 292 : 342;
+  const left = w < 360 ? 49 : 59, right = w - (group ? 23 : w < 480 ? 61 : 77), top = 14, bottom = h - 52;
   const xs = rows.map(r => r.x);
   const low = Math.min(...xs), high = Math.max(...xs), pad = Math.max((high-low)*0.055, .0004);
   const x = v => left + (v - low + pad) / (high - low + 2*pad) * (right-left);
@@ -86,21 +91,22 @@ function drawChart(host, rows, fixed, active) {
     const py=y(n/5);
     parts.push('<path class="grid" d="M'+left+' '+py+'H'+right+'"/><text text-anchor="end" x="'+(left-8)+'" y="'+(py+4)+'">'+(n/5).toFixed(1)+'</text>');
   }
-  const goal = (high-low+2*pad)/Math.max(2,Math.floor((right-left)/76));
+  const goal = (high-low+2*pad)/Math.max(2.45,Math.floor((right-left)/62));
   const step = [0.0001,0.0002,0.0005,0.001,0.002,0.0025,0.005,0.01,0.02,0.025,0.05,0.1].find(s => s >= goal) || 0.2;
   for (let k=Math.ceil((low-pad)/step); k*step<=high+pad; k++) {
     const px=x(k*step);
     parts.push('<path class="grid vertical" d="M'+px+' '+top+'V'+bottom+'"/><text x="'+px+'" y="'+(bottom+20)+'" text-anchor="middle">'+(k*step).toFixed(step*1000%1 ? 4 : 3)+'</text>');
   }
-  parts.push('<text class="axis-title" text-anchor="middle" x="'+((left+right)/2)+'" y="'+(bottom+46)+'">Global mKNN (fraction shared)</text>');
-  const ordered = lines.map(([k,label,dash]) => ({k,label,dash,py:y(last.scores[k])})).sort((a,b)=>a.py-b.py);
+  parts.push('<text class="axis-title x" text-anchor="middle" x="'+((left+right)/2)+'" y="'+(bottom+45)+'">Global mKNN</text>');
+  parts.push('<text class="axis-title y" text-anchor="middle" transform="translate(14 '+((top+bottom)/2)+') rotate(-90)">Mean '+labels[metric].toLowerCase()+'</text>');
+  const ordered = shown.map(([k,label,dash]) => ({k,label,dash,py:y(last.scores[k])})).sort((a,b)=>a.py-b.py);
   let prev = top-21;
   for (const line of ordered) {
     const {k,label,dash,py} = line;
     const pos = Math.max(prev+21,py);
     const path = sequence.map(i => x(rows[i].x)+","+y(rows[i].scores[k])).join(" ");
-    parts.push('<polyline points="'+path+'" class="trace '+k+'" stroke-dasharray="'+dash+'"/>' +
-      '<path class="tail" d="M'+x(last.x)+' '+py+'L'+(right+5)+' '+pos+'"/>' +
+    parts.push('<polyline points="'+path+'" class="trace '+k+'" stroke-dasharray="'+(group?"none":dash)+'"/>');
+    if (!group) parts.push('<path class="tail" d="M'+x(last.x)+' '+py+'L'+(right+5)+' '+pos+'"/>' +
       '<text class="line-label" x="'+(right+8)+'" y="'+(pos+4)+'">'+label+'</text>');
     prev=pos;
   }
@@ -108,45 +114,56 @@ function drawChart(host, rows, fixed, active) {
   rows.forEach((r,i) => {
     const model = r[varying];
     parts.push('<g data-point="'+i+'" fill="'+colors[model]+'">');
-    for(const [k,label] of lines) {
+    for(const [k,label] of shown) {
       parts.push('<circle data-key="'+k+'" cx="'+x(r.x)+'" cy="'+y(r.scores[k])+'" r="5.5"><title>'+model+' · '+label+' '+dec(r.scores[k])+' · mKNN '+dec(r.x)+'</title></circle>');
     }
     parts.push('</g>');
   });
-  host.innerHTML = '<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+labels[metric]+' against global mKNN with '+fixed+' fixed. Exact values are in the model table.">'+parts.join("")+'</svg>';
+  host.innerHTML = '<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+(group?groups[group]+'. ':'')+labels[metric]+' against global mKNN with '+fixed+' fixed. Exact values are in the model table.">'+parts.join("")+'</svg>';
   host.querySelector("svg").style.height = h+"px";
   host.insertAdjacentHTML("beforeend",'<div class="tip" aria-hidden="true" hidden></div>');
-  active();
 }
 
 function similarity(fixed) {
   const field = match === "series" ? "fixed_"+axis() : "pair";
   const rows = data[dataset].points.filter(r=>r[axis()]===fixed).map(r=>({...r,scores:r[field][metric]}));
   const ns = rows.map(r=>r.scores.n);
-  const count = Math.min(...ns)===Math.max(...ns) ? fmt(ns[0])+" queries for every model" :
-    fmt(Math.min(...ns))+"–"+fmt(Math.max(...ns))+" eligible queries per pair";
+  const count = Math.min(...ns)===Math.max(...ns) ? fmt(ns[0])+" starting proteins per pair" :
+    fmt(Math.min(...ns))+"–"+fmt(Math.max(...ns))+" starting proteins per pair";
   const card = panel(fixed + " fixed",count);
-  card.querySelector("h2").insertAdjacentHTML("afterend",'<span class="metric-caption">'+labels[metric]+'</span>');
-  card.innerHTML += '<div class="plot-layout"><div class="plot"></div><div class="values">' +
-    '<table><thead><tr><th>'+(varying==="plm"?"Protein model":"Qwen3 size")+'</th><th>mKNN</th><th>Qwen3</th><th>PLM</th><th>Shared</th></tr></thead><tbody>' +
+  const split = layout==="separate";
+  const values = '<div class="values"><table><thead><tr><th>'+(varying==="plm"?"Protein model":"Qwen3 size")+'</th><th>mKNN</th><th>PLM</th><th>Qwen3</th><th>Shared</th></tr></thead><tbody>' +
     rows.map((r,i)=>'<tr data-model="'+i+'"><th scope="row"><button aria-label="Select '+r[varying]+'">'+nameTag(r[varying])+'</button></th>'+
-      [r.x,r.scores.q,r.scores.p,r.scores.s].map(n=>'<td>'+dec(n)+'</td>').join("")+'</tr>').join("")+
-    '</tbody></table></div></div><div class="reading"></div>';
-  const plot = card.querySelector(".plot");
+      [r.x,r.scores.p,r.scores.q,r.scores.s].map(n=>'<td>'+dec(n)+'</td>').join("")+'</tr>').join("")+
+    '</tbody></table></div>';
+  const controls = '<div class="legend" role="group" aria-label="Highlight a model pair">'+rows.map((r,i)=>
+    '<button data-pick="'+i+'" aria-label="Select '+r[varying]+'">'+dot(r[varying])+short(r[varying])+'</button>').join("")+'</div>';
+  const charts = Object.entries(groups).map(([k,label])=>'<div class="mini"><h3>'+label+'<span data-value="'+k+'"></span></h3>'+
+    '<div class="plot" data-group="'+k+'"></div></div>').join("");
+  card.classList.toggle("split",split);
+  card.innerHTML += split ? controls+'<div class="reading"></div><div class="triptych">'+charts+'</div>'+
+    '<details class="numbers"><summary>All model pairs and scores</summary>'+values+'</details>' :
+    '<div class="plot-layout"><div class="plot"></div>'+values+'</div><div class="reading"></div>';
+  const plots = [...card.querySelectorAll(".plot")];
   const readout = card.querySelector(".reading");
   let pinned = selectedModels.get(fixed) ?? (varying==="plm" ? 6 : 4);
   let selected = pinned;
-  const buttons = [...card.querySelectorAll("tr[data-model]")];
-  function active(i=selected,preview=false) {
+  const buttons = [...card.querySelectorAll("[data-model] button, [data-pick]")];
+  function active(i=selected,preview=null) {
     selected=i;
     const r=rows[i];
     const model=r[varying];
-    buttons.forEach((tr,j)=>{
-      tr.classList.toggle("chosen",i===j);
-      tr.querySelector("button").setAttribute("aria-pressed",pinned===j);
+    card.style.setProperty("--selected",colors[model]);
+    buttons.forEach(b=>{
+      const tr=b.closest("tr");
+      const j=Number(tr?tr.dataset.model:b.dataset.pick);
+      (tr||b).classList.toggle("chosen",i===j);
+      b.setAttribute("aria-pressed",pinned===j);
     });
-    const group = plot.querySelector('g[data-point="'+i+'"]');
-    if (group) {
+    card.querySelectorAll("[data-value]").forEach(v=>v.textContent=dec(r.scores[v.dataset.value]));
+    for(const plot of plots) {
+      const group = plot.querySelector('g[data-point="'+i+'"]');
+      if (!group) continue;
       plot.querySelectorAll("g").forEach(g=>g.classList.toggle("chosen",g===group));
       group.parentNode.appendChild(group);
       const guide = plot.querySelector(".guide");
@@ -155,44 +172,55 @@ function similarity(fixed) {
       guide.setAttribute("x2",at);
       guide.style.stroke=colors[model];
       const tip=plot.querySelector(".tip");
-      tip.hidden=!preview;
-      if (preview) {
+      tip.hidden=preview!==plot;
+      if (preview===plot) {
         const left=Number(at)>plot.clientWidth/2;
         tip.style.left=left?"2px":"auto";
         tip.style.right=left?"auto":"2px";
         tip.innerHTML='<strong>'+dot(model)+model+'</strong><p>mKNN <b>'+dec(r.x)+'</b></p>' +
-          lines.map(([k,label])=>'<p>'+label+' <b>'+dec(r.scores[k])+'</b></p>').join("");
+          Object.entries(groups).map(([k,label])=>'<p>'+label+' <b>'+dec(r.scores[k])+'</b></p>').join("");
       }
     }
-    readout.innerHTML='<strong>'+dot(model)+r.qwen+' × '+r.plm+'</strong><span>'+fmt(r.edges)+' shared edges · '+fmt(r.scores.n)+' eligible queries</span>'+
-      '<span class="score-line">Qwen3 '+dec(r.scores.q)+' <span>PLM '+dec(r.scores.p)+'</span> <b>Shared '+dec(r.scores.s)+'</b></span>';
+    readout.innerHTML='<strong>'+dot(model)+r.qwen+' × '+r.plm+'</strong><span>mKNN <b>'+dec(r.x)+'</b> · '+(r.x*10).toFixed(2)+' of 10 shared on average across all 2,048 proteins</span>'+
+      '<span>Scores use '+fmt(r.scores.n)+' starting proteins</span>'+
+      (split?'':'<span class="score-line">PLM '+dec(r.scores.p)+' <span>Qwen3 '+dec(r.scores.q)+'</span> <b>Shared '+dec(r.scores.s)+'</b></span>');
   }
-  buttons.forEach((tr,i)=>{
-    tr.onpointerenter=()=>active(i);
-    tr.onfocusin=()=>active(i);
-    tr.onclick=()=>{pinned=i;selectedModels.set(fixed,i);active(i);};
-  });
-  card.querySelector("tbody").onpointerleave=()=>active(pinned);
-  plot.onpointermove=e=>{
-    const svg=plot.querySelector("svg");
-    const px=e.clientX-svg.getBoundingClientRect().left;
-    const py=e.clientY-svg.getBoundingClientRect().top;
-    let closest=Infinity, idx=pinned;
-    for(const circle of svg.querySelectorAll("circle")) {
-      const distance=Math.hypot(px-circle.cx.baseVal.value, (py-circle.cy.baseVal.value)*.4);
-      if(distance<closest) {closest=distance;idx=+circle.parentNode.dataset.point;}
-    }
-    if(idx!==selected || plot.querySelector(".tip").hidden)active(idx,true);
-  };
-  plot.onpointerleave=()=>active(pinned);
-  plot.onclick=e=>{
-    const g=e.target.closest("[data-point]");
-    pinned=g ? +g.dataset.point : selected;
-    selectedModels.set(fixed,pinned);
-    active(pinned,true);
-  };
+  function pin(i,plot) {
+    pinned=i;
+    selectedModels.set(fixed,i);
+    active(i,plot);
+  }
+  for(const b of buttons) {
+    const el=b.closest("tr")||b;
+    const i=Number(el.dataset.model??el.dataset.pick);
+    el.onpointerenter=()=>active(i);
+    el.onfocusin=()=>active(i);
+    el.onclick=()=>pin(i);
+    el.onpointerleave=()=>active(pinned);
+  }
+  for (const plot of plots) {
+    plot.onpointermove=e=>{
+      const svg=plot.querySelector("svg");
+      const box=svg.getBoundingClientRect();
+      const px=e.clientX-box.left, py=e.clientY-box.top;
+      let closest=Infinity, idx=pinned;
+      for(const circle of svg.querySelectorAll("circle")) {
+        const distance=Math.hypot(px-circle.cx.baseVal.value, (py-circle.cy.baseVal.value)*.4);
+        if(distance<closest) {closest=distance;idx=+circle.parentNode.dataset.point;}
+      }
+      if(idx!==selected || plot.querySelector(".tip").hidden)active(idx,plot);
+    };
+    plot.onpointerleave=()=>active(pinned);
+    plot.onclick=e=>{
+      const g=e.target.closest("[data-point]");
+      pin(g ? +g.dataset.point : selected,plot);
+    };
+  }
   $("results").appendChild(card);
-  card.redraw=()=>drawChart(plot,rows,fixed,active);
+  card.redraw=()=>{
+    for(const plot of plots) drawChart(plot,rows,fixed);
+    active();
+  };
   card.redraw();
 }
 
@@ -268,15 +296,15 @@ function render() {
   const fixed = partner==="all" ? data[axis()] : [partner];
   const across = plm ? "eight protein models" : "five Qwen3 sizes";
   const description = partner==="all" ? "Each chart holds one "+(plm?"Qwen3 size":"protein model")+" fixed." : "Every comparison uses "+partner+".";
-  $("comparison").textContent=description+(tab==="similarity" ? " Each color identifies one of the "+across+". Select a dot or a row to inspect the pair." : " Select a cell to see how many shared edges the two comparisons have in common.");
-  for (const [key,value] of [["tab",tab],["match",match],["metric",String(metric)]]) {
+  $("comparison").textContent=description+(tab==="similarity" ? " Select a color to follow the same model pair across all three scores." : " Select a cell to see how many shared edges the two comparisons have in common.");
+  for (const [key,value] of [["tab",tab],["match",match],["metric",String(metric)],["layout",layout]]) {
     for (const button of document.querySelectorAll("[data-"+key+"]")) button.setAttribute("aria-pressed",button.dataset[key]===value);
   }
   $("overlap").hidden=tab!=="overlap";
   $("similarity").hidden=tab!=="similarity";
   $("match-note").textContent=match==="series"
-    ? "Within each chart, all three lines use the same query proteins across all "+across+"."
-    : "The Qwen3, PLM and shared scores for each pair use the same query proteins. Other pairs may use different queries.";
+    ? "Keep the same starting proteins across all "+across+" for each fixed model. Its top 10 stay the same, so its line is flat."
+    : "Each color uses the same starting proteins for all three scores. Different colors can use different starting proteins.";
   const results=$("results");
   results.replaceChildren();
   if(tab==="overlap")updateScale(fixed);
@@ -296,11 +324,12 @@ async function start() {
   $("fit").onchange=()=>{updateURL();render();};
   $("compare").onchange=()=>{varying=$("compare").value;partner=null;$("fit").checked=varying==="qwen";updatePartners();updateURL();render();};
   $("fixed").onchange=()=>{partner=$("fixed").value;updateURL();render();};
-  for(const b of document.querySelectorAll("button[data-metric],button[data-tab],button[data-match]")) {
+  for(const b of document.querySelectorAll("button[data-metric],button[data-tab],button[data-match],button[data-layout]")) {
     b.onclick=()=>{
       if (b.dataset.metric!==undefined) metric=+b.dataset.metric;
       if (b.dataset.tab) tab=b.dataset.tab;
       if (b.dataset.match) match=b.dataset.match;
+      if (b.dataset.layout) layout=b.dataset.layout;
       updateURL();
       render();
     };

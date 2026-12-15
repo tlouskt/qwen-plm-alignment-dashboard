@@ -33,7 +33,28 @@ select { display:block; border:1px solid #4a5b6b; background:var(--panel); heigh
 .switch button { color:#c2ced9; padding:7px 13px; font-size:14px; font-weight:500; border-radius:5px; }
 .switch button[aria-pressed=true] { background:#294a66; color:#f0f8ff; }
 .switch button:hover:not([aria-pressed=true]) { background:var(--quiet); }
-#match-note { margin-top:10px; }
+.explain { margin-top:10px; display:flex; justify-content:space-between; align-items:baseline; gap:5px 18px; flex-wrap:wrap; }
+.example,.numbers { font-size:14px; }
+.example[open] { width:100%; }
+.example > div { margin-top:8px; border-left:2px solid #557a9a; padding-left:16px; max-width:90ch; }
+.example p + p,.example table { margin-block:9px; }
+.example table { white-space:normal; text-align:left; max-width:610px; }
+.example th,.example td { border-bottom:1px solid var(--border); padding:5px 8px 5px 0; }
+.example td,.example strong { color:var(--ink); }
+.example summary,.numbers summary { color:var(--blue); cursor:pointer; width:fit-content; }
+.legend { display:flex; gap:5px; flex-wrap:wrap; }
+.legend button { padding:4px 8px; border:1px solid transparent; border-radius:5px; font-size:13px; font-weight:500; }
+.legend .chosen { border-color:var(--selected); background:var(--quiet); }
+.split .panel-head { margin-bottom:9px; }
+.split .reading { border:0; margin:12px 0 16px; padding:0; }
+.reading b { color:var(--ink); font-weight:550; }
+.triptych { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+.mini { padding:10px 6px 4px; border:1px solid var(--border); border-radius:7px; background:#171e25; }
+.mini h3 { display:flex; align-items:baseline; justify-content:space-between; margin:0 10px 6px; font-size:16px; font-weight:600; }
+.mini h3 span { color:var(--selected); font-variant-numeric:tabular-nums; font-size:20px; }
+.mini .trace { stroke:#b9c9d7; stroke-width:2; }
+.numbers { margin-top:13px; }
+.numbers .values { max-width:850px; margin-top:8px; }
 .panel { background:var(--panel); border:1px solid var(--border); border-radius:10px; margin-top:16px; padding:20px 22px 14px; }
 .panel-head { margin-bottom:16px; gap:6px 20px; }
 .panel-head span { color:var(--muted); font-size:14px; font-variant-numeric:tabular-nums; }
@@ -103,6 +124,11 @@ dt { font-weight:600; margin:16px 0 4px; }
 dd { max-width:100ch; font-size:15px; }
 footer { padding-top:16px; border-top:1px solid var(--border); }
 @media(max-width:1120px) {
+  .options { gap:10px; }
+  .switch button { font-size:13px; padding:7px 8px; }
+  .triptych { gap:8px; }
+  .mini h3 { margin-inline:6px; font-size:14px; }
+  .mini h3 span { font-size:17px; }
   .plot-layout { gap:18px; grid-template-columns:minmax(0,1fr) 398px; }
   .values table { font-size:13px; }
   .heat-layout { grid-template-columns:minmax(0,1fr) 255px; gap:16px; }
@@ -114,6 +140,9 @@ footer { padding-top:16px; border-top:1px solid var(--border); }
   .reading .score-line { margin-left:0; }
 }
 @media(max-width:960px) {
+  .triptych { grid-template-columns:1fr; }
+  .mini { min-width:0; }
+  .legend button { padding:4px 6px; }
   .plot-layout, .heat-layout { grid-template-columns:minmax(0,1fr); }
   .cell-detail { border:0; border-top:1px solid var(--border); padding:14px 0 0; }
   .heat { max-width:calc(116px + var(--size)*71px); }
@@ -147,6 +176,13 @@ footer { padding-top:16px; border-top:1px solid var(--border); }
   .heat { border-spacing:2px; }
 }
 @media(max-width:520px) {
+  .legend { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:2px; }
+  .legend button { font-size:12px; padding:5px 0; }
+  .legend .dot { width:8px; height:8px; margin-right:4px; }
+  .split .reading { margin-block:10px; gap:3px; }
+  .split .reading > * { flex-basis:100%; }
+  .example table { font-size:12px; }
+  .example > div { padding-left:9px; }
   header { margin:18px 0 14px; }
   header p { font-size:15px; }
   nav { gap:10px 12px; font-size:13px; }
@@ -173,6 +209,7 @@ footer { padding-top:16px; border-top:1px solid var(--border); }
   .switch button { padding:6px 4px; font-size:12px; }
 }
 @media(max-width:365px) {
+  .legend button { font-size:11px; }
   main { padding-inline:8px; }
   .panel { padding-inline:5px; }
   .controls { grid-template-columns:1fr; }

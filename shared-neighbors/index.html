@@ -6,8 +6,8 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Shared protein neighbors · Protein alignment research</title>
   <link rel="stylesheet" href="../assets/plot-menu.css">
-  <link rel="stylesheet" href="neighbors.css?v=interactive1">
-  <script defer src="neighbors.js?v=interactive1"></script>
+  <link rel="stylesheet" href="neighbors.css?v=linked1">
+  <script defer src="neighbors.js?v=linked1"></script>
 </head>
 <body>
 <main>
@@ -24,7 +24,7 @@
   </nav>
   <header>
     <h1>Shared protein neighbors</h1>
-    <p>Shared neighbors are the proteins that both Qwen3 and a protein language model (PLM) rank in their top ten for the same query.</p>
+    <p>Qwen3 and a protein language model (PLM) each pick 10 neighbors. We compare each starting protein with those neighbors and the ones both models picked.</p>
   </header>
   <div class="controls">
     <label>Dataset
@@ -45,7 +45,7 @@
   </div>
   <p id="comparison" aria-live="polite"></p>
   <div class="tabs" aria-label="Plot type" role="group">
-    <button data-tab="similarity" aria-pressed="true">Similarity to the query</button>
+    <button data-tab="similarity" aria-pressed="true">Neighbor similarity</button>
     <button data-tab="overlap" aria-pressed="false">Shared edge overlap</button>
   </div>
   <div id="similarity">
@@ -55,12 +55,33 @@
         <button data-metric="1" aria-pressed="false">Sequence identity</button>
         <button data-metric="2" aria-pressed="false">Name similarity</button>
       </div>
-      <div class="switch" role="group" aria-label="Which query proteins to include">
-        <button data-match="pair" aria-pressed="true">Pair-matched</button>
-        <button data-match="series" aria-pressed="false">Series-matched</button>
+      <div class="switch" role="group" aria-label="Which starting proteins to include">
+        <button data-match="pair" aria-pressed="true">Match within each pair</button>
+        <button data-match="series" aria-pressed="false">Match across all pairs</button>
+      </div>
+      <div class="switch" role="group" aria-label="Chart layout">
+        <button data-layout="separate" aria-pressed="true">Separate plots</button>
+        <button data-layout="together" aria-pressed="false">One plot</button>
       </div>
     </div>
-    <p id="match-note"></p>
+    <div class="explain">
+      <p id="match-note"></p>
+      <details class="example">
+        <summary>See a matching example</summary>
+        <div>
+          <p>Imagine three starting proteins, A, B and C. We can score a shared neighbor for A and B with the first model pair, and for B and C with the second.</p>
+          <table>
+            <thead><tr><th>Model pair</th><th>Within each pair</th><th>Across both pairs</th></tr></thead>
+            <tbody>
+              <tr><th>Qwen3 × ESM2</th><td>A and B</td><td>B only</td></tr>
+              <tr><th>Qwen3 × ProtT5</th><td>B and C</td><td>B only</td></tr>
+            </tbody>
+          </table>
+          <p>For each row, use the listed starting proteins for all three scores. B can have different neighbors in the two rows. If there are no shared neighbors to score, the shared mean is missing. A measured zero still counts.</p>
+          <p><strong>In cohort0, with Qwen3-14B fixed,</strong> 1,165 proteins qualify for biological similarity with ESM2-8M and 1,387 with ProtT5-XL. Requiring scores for all eight PLMs leaves 814 starting proteins at every point.</p>
+        </div>
+      </details>
+    </div>
   </div>
   <div id="overlap" hidden>
     <p>Each cell compares two model pairs. An edge is a specific query and one of its shared neighbors. Higher Jaccard means more of those exact edges persisted.</p>
@@ -75,12 +96,14 @@
   <section id="guide">
     <h2>How to read these plots</h2>
     <dl>
-      <dt>What does one comparison mean?</dt>
-      <dd>One Qwen3 size and one PLM each rank the same 2,047 other proteins for every query. For example, Qwen3-14B paired with ESM2-8M is one comparison. Changing ESM2-8M to ProtT5-XL gives a second comparison with the same Qwen3 size.</dd>
-      <dt>What do the three lines show?</dt>
-      <dd>For each query we average similarity to Qwen3’s ten neighbors, the PLM’s ten neighbors, and the neighbors in both lists. The full lists include the shared proteins. Every included query counts equally. When comparing PLMs, lines follow increasing alignment. When comparing Qwen3 sizes, lines follow checkpoint size from 0.6B to 14B.</dd>
-      <dt>Pair-matched or series-matched?</dt>
-      <dd><strong>Pair-matched</strong> uses the same eligible queries for the three means in one model pair. A different pair may have different eligible queries. <strong>Series-matched</strong> uses only queries eligible for every pair in one chart. Use it to follow a line while keeping the queries fixed. Each metric has its own eligible queries. An empty intersection or no comparable score makes a query ineligible for that metric.</dd>
+      <dt>How do I read one color?</dt>
+      <dd>Each color is one model paired with the fixed model in the heading. For example, when Qwen3-14B is fixed, the orange dots show Qwen3-14B paired with ProtT5-XL. All three orange dots have the same mKNN. Compare their heights to see which neighbors score higher.</dd>
+      <dt>What does the height of a dot mean?</dt>
+      <dd>Compare each starting protein with each of its neighbors. Average the available scores in each list, then average across starting proteins, giving each one equal weight. The PLM and Qwen3 top 10 both include their shared neighbors. For example, if two shared neighbors score 0.8 and 0.4 against the starting protein, that protein contributes 0.6 to the shared mean.</dd>
+      <dt>Which starting proteins count?</dt>
+      <dd><strong>Within each pair (pair-matched)</strong> uses every starting protein with a score for all three lists for that pair. <strong>Across all pairs (series-matched)</strong> keeps only the starting proteins that qualify at every point with the same fixed model. Each metric is checked separately. The neighbors can change in either view.</dd>
+      <dt>Why can a fixed model’s line change?</dt>
+      <dd>Its top 10 for each starting protein stay the same. Matching within each pair can change which starting proteins go into the mean. Matching across pairs keeps those proteins fixed too, so the fixed model’s line is flat. Lines connect PLMs in order of mKNN or Qwen3 checkpoints in order of size from 0.6B to 14B.</dd>
       <dt>What is global mKNN?</dt>
       <dd>The fraction of the ten neighbors picked by both models, averaged over all 2,048 queries. A value of 0.20 means an average of two shared neighbors per query. Farther right means more agreement.</dd>
       <dt>What does the heatmap measure?</dt>
