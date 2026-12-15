@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Shared protein neighbors · Protein alignment research</title>
+  <link rel="stylesheet" href="../assets/plot-menu.css">
+  <link rel="stylesheet" href="neighbors.css">
+  <script defer src="neighbors.js"></script>
+</head>
+<body>
+<main>
+  <nav aria-label="Dashboard">
+    <details class="plot-menu"><summary>Plots</summary><div>
+      <a href="../family-pppl-alignment/">2,048 unique sequences per family</a>
+      <a href="../family-pppl-alignment/groups.html">Group families by alignment level or slope</a>
+      <a href="../cohort0-preview/">Cohort0 · original 2,048 proteins</a>
+      <a href="../pfam-model-summary/">58-family Pfam model comparison</a>
+      <a href="./" aria-current="page">Shared protein neighbors</a>
+    </div></details>
+    <a href="../">All reports</a>
+    <a href="#similarity">Similarity curves</a>
+    <a href="#overlap">Edge overlap</a>
+  </nav>
+
+  <header>
+    <h1>Shared protein neighbors</h1>
+    <p>How similar are shared neighbors to the query, and how often do the same neighbors persist across models?</p>
+  </header>
+
+  <form id="controls" aria-label="Plot settings">
+    <fieldset>
+      <legend>Dataset</legend>
+      <div class="switch">
+        <label><input type="radio" name="dataset" value="cohort0" checked><span>Cohort0</span></label>
+        <label><input type="radio" name="dataset" value="PF00001"><span>PF00001 · GPCRs</span></label>
+      </div>
+    </fieldset>
+    <label class="select-label" for="view">Model comparison
+      <select id="view" name="view">
+        <option value="14b">Vary PLM · Qwen3-14B fixed</option>
+        <option value="all-qwen">Vary PLM · all five Qwen3 sizes</option>
+        <option value="all-plm">Vary Qwen3 · all eight PLMs</option>
+      </select>
+    </label>
+    <fieldset>
+      <legend>Queries for similarity</legend>
+      <div class="switch">
+        <label><input type="radio" name="match" value="pair" checked><span>Pair-matched</span></label>
+        <label><input type="radio" name="match" value="series"><span>Series-matched</span></label>
+      </div>
+    </fieldset>
+  </form>
+
+  <noscript>Enable JavaScript to switch datasets, model comparisons and query matching. The default plots show cohort0 with Qwen3-14B.</noscript>
+  <p id="context" aria-live="polite">Cohort0 · 2,048 mixed proteins · Qwen3-14B and eight PLMs · Pair-matched queries</p>
+
+  <section id="similarity" aria-labelledby="similarity-title">
+    <div class="heading">
+      <h2 id="similarity-title">Similarity to the query</h2>
+      <div class="actions">
+        <button type="button" class="zoom" aria-pressed="false" aria-controls="curves">Zoom in</button>
+        <a class="pdf" href="figures/fig1a_cohort0_vary_plm_qwen14b.pdf" target="_blank" rel="noopener" aria-label="Open similarity PDF in a new tab">PDF ↗</a>
+        <a class="png" href="figures/fig1a_cohort0_vary_plm_qwen14b.png" download aria-label="Download similarity PNG">PNG ↓</a>
+      </div>
+    </div>
+    <div class="frame" id="curves" tabindex="0" role="region" aria-label="Similarity plot">
+      <img src="figures/fig1a_cohort0_vary_plm_qwen14b.png" alt="Cohort0 with Qwen3-14B. Shared neighbors have higher mean biological similarity, sequence identity and name similarity than either full neighborhood.">
+    </div>
+    <p id="matching">Pair matching uses the same eligible queries for all three neighborhoods within each model pair. Eligible queries can differ between pairs.</p>
+  </section>
+
+  <section id="overlap" aria-labelledby="overlap-title">
+    <div class="heading">
+      <h2 id="overlap-title">Shared edge overlap</h2>
+      <div class="actions">
+        <button type="button" class="zoom" aria-pressed="false" aria-controls="matrix">Zoom in</button>
+        <a class="pdf" href="figures/fig2a_cohort0_plm_overlap_qwen14b.pdf" target="_blank" rel="noopener" aria-label="Open edge overlap PDF in a new tab">PDF ↗</a>
+        <a class="png" href="figures/fig2a_cohort0_plm_overlap_qwen14b.png" download aria-label="Download edge overlap PNG">PNG ↓</a>
+      </div>
+    </div>
+    <div class="frame" id="matrix" tabindex="0" role="region" aria-label="Shared edge overlap heatmap">
+      <img src="figures/fig2a_cohort0_plm_overlap_qwen14b.png" alt="Cohort0. Jaccard overlap of shared query-to-neighbor edges across eight PLMs with Qwen3-14B fixed.">
+    </div>
+    <p>Each cell compares the directed query-to-neighbor pairs shared by two model combinations. A Jaccard value of 1 means identical edges, and 0 means no common edges. The heatmaps use all 2,048 queries regardless of the matching setting.</p>
+  </section>
+
+  <details class="notes">
+    <summary>How to read the plots</summary>
+    <p><strong>Alignment.</strong> Each model selects ten other proteins by cosine similarity. Global mKNN is the average fraction of those ten selected by both models, across all queries in the dataset.</p>
+    <p><strong>Similarity.</strong> Each eligible query contributes equally. Biological similarity is a uniqueness-weighted Jaccard score over directly annotated molecular functions, biological processes and complete EC numbers. Only categories recorded for both proteins contribute. Sequence identity uses a full-length global alignment. Name similarity uses character 3–5 gram TF-IDF cosine on the original prompt names.</p>
+    <p><strong>Reading the lines.</strong> With Qwen3 fixed, points connect in order of increasing alignment. With the protein language model (PLM) fixed, they connect in Qwen3 size order from 0.6B to 14B. Empty intersections and missing scores are omitted from similarity means.</p>
+  </details>
+  <footer><a href="#controls">Back to plot settings ↑</a><span>5 Qwen3 checkpoints · 8 PLMs · 2 datasets</span></footer>
+</main>
+</body>
+</html>
