@@ -1,16 +1,18 @@
 "use strict";
 
 const style = {
-  t6_8M:            { label: "ESM2-8M", color: "#79cbb9", dx: -3, dy: 18 },
-  t12_35M:          { label: "ESM2-35M", color: "#a9cf77", dx: 10, dy: -26 },
-  t30_150M:         { label: "ESM2-150M", color: "#c7a9ee", dx: -8, dy: 18 },
-  t33_650M:         { label: "ESM2-650M", color: "#d3cc86", dx: -15, dy: -22 },
-  esm3_prefix511:   { label: "ESM3 small open (1.4B)", color: "#8cbdf5", dx: 24, dy: -18 },
-  prott5_prefix511: { label: "ProtT5-XL UniRef50 (≈3B total)", color: "#f3ae77", dx: 52, dy: 0 }
+  t6_8M:            { label: "ESM2-8M", color: "#79cbb9", dx: -6, dy: 24 },
+  t12_35M:          { label: "ESM2-35M", color: "#a9cf77", dx: 20, dy: -25 },
+  t30_150M:         { label: "ESM2-150M", color: "#c7a9ee", dx: 22, dy: 19 },
+  t33_650M:         { label: "ESM2-650M", color: "#d3cc86", dx: -64, dy: 0, narrowOffset: [-25, -15] },
+  esm3_prefix511:   { label: "ESM3 small open (1.4B)", color: "#8cbdf5", dx: 63, dy: 0 },
+  prott5_prefix511: { label: "ProtT5-XL UniRef50 (≈3B total)", color: "#f3ae77", dx: 63, dy: 0 },
+  t36_3B:           { label: "ESM2-3B", color: "#ff95b0", dx: 0, dy: -27 },
+  proteinglm_1b_mlm: { label: "ProteinGLM-1B-MLM", color: "#67d5f0", dx: -12, dy: 26 }
 };
 
 async function start() {
-  const res = await fetch("points.json?v=cohort0-1c8d7498eb54");
+  const res = await fetch("points.json?v=cohort0-fcf012f29782");
   if (!res.ok) throw new Error("Could not load verified checkpoint scores.");
   const view = (await res.json()).full;
   const chart = document.getElementById("chart");
@@ -88,8 +90,9 @@ async function start() {
       ],
       annotations:points.map(p => {
         const model = style[p.model];
+        const [dx, dy] = small.matches && model.narrowOffset ? model.narrowOffset : [model.dx, model.dy];
         return {
-          x:p.x, y:p.y, xref:"x", yref:"y", ax:model.dx, ay:model.dy,
+          x:p.x, y:p.y, xref:"x", yref:"y", ax:dx, ay:dy,
           text:"(" + p.x.toFixed(2) + ", " + p.y.toFixed(4) + ")",
           font:{size:small.matches ? 10 : 12, color:model.color},
           showarrow:true, arrowhead:0, arrowwidth:1, arrowcolor:model.color,
