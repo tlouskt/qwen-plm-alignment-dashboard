@@ -13,6 +13,8 @@ const sizeLabels = {
   "ProteinGLM-1B-MLM": ["ProteinGLM", "1B-MLM"]
 };
 const axes = {full:"Protein model and size", qwen:"Qwen3 model size", shared:"mKNN alignment with Qwen3-14B"};
+// In thousandths. Both full-neighbor charts span 0.05, with ticks every 0.01.
+const yLimits = {full:[130,180], qwen:[160,210], shared:[480,550]};
 
 // Keep the clustered shared neighbors identifiable at their actual coordinates.
 const sharedCallouts = {
@@ -37,7 +39,7 @@ function draw(chart, points, id, show) {
   const top = 24, bottom = shared ? 380 : 392;
   // A short unscaled stub below the first tick carries each omission mark.
   const baseline = bottom + 18, height = baseline + (shared ? 61 : 41);
-  const min = shared ? 480 : 130, max = shared ? 550 : 210;
+  const [min,max] = yLimits[id];
   const y = v => bottom - (v * 1000 - min) / (max - min) * (bottom - top);
   const x = (p, i) => left + (right - left) * (shared ? (p.x - .15) / .06 : (i + .5) / points.length);
   const sideways = id === "full" && (right-left)/points.length < 45;
@@ -77,10 +79,11 @@ function draw(chart, points, id, show) {
       const name = p.model === "ESM3 small open" ? "ESM3 small open · 1.4B" :
         p.model === "ProtT5-XL UniRef50" ? "ProtT5-XL UniRef50 · ≈3B" : p.model;
       const half = measure.measureText(value).width / 2;
-      const tx = Math.max(axisLeft+2+half, Math.min(right-half, i===6 ? px-7 : px));
-      const ty = i === 5 ? py+20 : i === 6 ? py+41 : bottom-(i%2 ? 4 : 23);
-      leaders.push(`<path class="leader" stroke="${colors.get(p.model)}" d="M${px} ${py}L${tx} ${ty-fontSize}"/>`);
-      direct = `<text class="model-label" transform="translate(${px+4} ${py-11}) rotate(-90)">${name}</text>
+      const tx = Math.max(axisLeft+2+half, Math.min(right-half, px));
+      const labelBelow = py-top < measure.measureText(name).width + 12;
+      const ty = labelBelow ? py-(i%2 ? 33 : 12) : bottom-(i%2 ? 4 : 23);
+      leaders.push(`<path class="leader" stroke="${colors.get(p.model)}" d="M${px} ${py}L${tx} ${labelBelow ? ty+3 : ty-fontSize}"/>`);
+      direct = `<text class="model-label" transform="translate(${px+4} ${py+(labelBelow ? 11 : -11)}) rotate(-90)" text-anchor="${labelBelow ? "end" : "start"}">${name}</text>
         <text class="value" x="${tx}" y="${ty}" text-anchor="middle">${value}</text>`;
     } else {
       let tx=px, ty, anchor="middle";
