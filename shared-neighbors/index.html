@@ -8,8 +8,8 @@
   <title>Protein neighbor similarity · Cohort0 · Protein alignment research</title>
   <link rel="stylesheet" href="../assets/plot-menu.css">
   <link rel="stylesheet" href="neighbors.css?v=bio-mknn-1">
-  <link rel="stylesheet" href="comparisons.css?v=bio-toggle-1">
-  <script defer src="comparisons.js?v=bio-toggle-1"></script>
+  <link rel="stylesheet" href="comparisons.css?v=bio-arrow-1">
+  <script defer src="comparisons.js?v=bio-arrow-1"></script>
   <script defer src="neighbors.js?v=bio-toggle-1"></script>
 </head>
 <body data-dataset="cohort0">
@@ -56,12 +56,12 @@
   <div class="pair-tools">
     <label for="checkpoint">Qwen3 checkpoint</label>
     <select id="checkpoint" aria-label="Qwen3 checkpoint for shared neighbors"></select>
-    <label class="weight-option" for="show-weighted">
-      <input type="checkbox" role="switch" id="show-weighted" aria-controls="weighted weighted-pppl weighted-math" autocomplete="off">
-      Show bio-weighted mKNN
-    </label>
+    <details id="show-weighted">
+      <summary aria-controls="weighted weighted-pppl weighted-math">Bio-weighted mKNN</summary>
+      <div><a href="#breakdown">Stacked bars</a> · <a href="#weighted-pppl">PPPL scatter</a></div>
+    </details>
     <nav aria-label="Shared neighbor plots">
-      <a href="#shared">mKNN</a><a href="#pppl">PPPL</a><a href="#breakdown" data-weighted>mKNN breakdown</a><a href="#common">Mean &amp; median</a>
+      <a href="#shared">mKNN</a><a href="#pppl">PPPL</a><a href="#common">Mean &amp; median</a>
       <a href="#bar-view">Bars</a><a href="#comparisons">Heatmap</a><a href="#other-metrics">Sequence &amp; name</a>
     </nav>
   </div>
@@ -81,17 +81,17 @@
       </div>
       <div class="chart"></div><figcaption aria-live="polite"></figcaption>
     </figure>
+    <figure id="weighted-pppl" data-weighted aria-labelledby="weighted-pppl-title">
+      <h2 id="weighted-pppl-title">Bio-weighted mKNN vs. median sequence PPPL</h2>
+      <div>
+        <p>Each dot pairs a protein model’s median sequence PPPL with its bio-weighted mKNN for <span data-checkpoint>Qwen3-14B</span>. PPPL measures how well the model predicts masked amino acids. Lower values indicate better predictions.</p>
+      </div>
+      <div class="chart"></div><figcaption aria-live="polite"></figcaption>
+    </figure>
     <figure id="pppl" aria-labelledby="pppl-title">
       <h2 id="pppl-title">Conditional biological similarity vs. PPPL</h2>
       <div>
         <p>Each dot keeps its conditional score with <span data-checkpoint>Qwen3-14B</span>. The x-axis shows the protein model’s median sequence pseudo-perplexity (PPPL) across all 2,048 proteins.</p>
-      </div>
-      <div class="chart"></div><figcaption aria-live="polite"></figcaption>
-    </figure>
-    <figure id="weighted-pppl" data-weighted aria-labelledby="weighted-pppl-title">
-      <h2 id="weighted-pppl-title">Bio-weighted mKNN vs. PPPL</h2>
-      <div>
-        <p>Each dot pairs a protein model’s median sequence PPPL with its bio-weighted mKNN for <span data-checkpoint>Qwen3-14B</span>. PPPL measures how well the model predicts masked amino acids. Lower values indicate better predictions.</p>
       </div>
       <div class="chart"></div><figcaption aria-live="polite"></figcaption>
     </figure>

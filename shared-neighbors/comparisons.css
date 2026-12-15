@@ -143,13 +143,11 @@ select { background:#26323e; border-radius:7px; border:1px solid #536679; font-w
 
 .pair-tools { margin:26px 0 16px; display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; padding:12px 16px; background:#202b36; border:1px solid var(--rule); border-radius:10px; z-index:4; }
 .pair-tools label, .compare-controls label { font-weight:650; }
-.weight-option { display:inline-flex; align-items:center; gap:8px; font-size:14px; cursor:pointer; min-height:34px; }
-#show-weighted { appearance:none; cursor:pointer; margin:0; padding:3px; width:36px; height:21px; border:1px solid #718392; border-radius:20px; background:#344251; }
-#show-weighted::before { content:""; display:block; width:13px; height:13px; border-radius:50%; background:var(--text); }
-#show-weighted:checked { background:var(--mint); border-color:var(--mint); }
-#show-weighted:checked::before { transform:translateX(15px); background:var(--bg); }
-#show-weighted:focus-visible { outline:2px solid var(--sky); outline-offset:3px; }
-@media(forced-colors:active) { #show-weighted { appearance:auto; } }
+#show-weighted { font-size:14px; }
+#show-weighted summary { padding:4px 0; }
+#show-weighted summary:focus-visible { outline:2px solid var(--sky); outline-offset:3px; }
+#show-weighted div { color:var(--muted); font-size:13px; }
+#weighted-pppl .availability { color:#f4ca92; margin-top:0; }
 body:not(.show-weighted) [data-weighted] { display:none; }
 body:not(.show-weighted) .paired-scores { grid-template-columns:minmax(0,1fr); }
 .pair-tools nav { flex-wrap:wrap; gap:6px 18px; margin-left:auto; }
@@ -173,6 +171,8 @@ body:not(.show-weighted) .paired-scores { grid-template-columns:minmax(0,1fr); }
 .paired-scores h2 { font-size:clamp(19px,1.55vw,23px); }
 .paired-scores figcaption { align-content:center; }
 .paired-scores .counts { column-gap:12px; }
+/* Keep each PPPL scatter below its own mKNN panel in the two-column view. */
+@media(min-width:1041px) { #weighted-pppl { order:1; } }
 @media(max-width:1040px) {
   .paired-scores { grid-template-columns:minmax(0,1fr); }
   .paired-scores figure { display:flex; grid-row:auto; }
