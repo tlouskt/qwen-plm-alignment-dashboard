@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="robots" content="noindex">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>ESM2 neighbor similarity · Cohort0 · Protein alignment research</title>
+  <title>Protein neighbor similarity · Cohort0 · Protein alignment research</title>
   <link rel="stylesheet" href="../assets/plot-menu.css">
-  <link rel="stylesheet" href="neighbors.css?v=esm2-size-1">
-  <script defer src="neighbors.js?v=esm2-size-1"></script>
+  <link rel="stylesheet" href="neighbors.css?v=plm-top10-1">
+  <script defer src="neighbors.js?v=plm-top10-1"></script>
 </head>
 <body>
 <main>
@@ -23,24 +23,30 @@
   </nav>
   <header>
     <p>Cohort0 · 2,048 proteins</p>
-    <h1>Biological similarity of ESM2 neighbors</h1>
+    <h1>Biological similarity of protein neighbors</h1>
   </header>
-  <noscript>Enable JavaScript to view the five ESM2 checkpoints.</noscript>
+  <noscript>Enable JavaScript to view the protein models.</noscript>
   <div class="plots">
-    <figure id="esm2" aria-labelledby="esm2-title">
-      <h2 id="esm2-title">ESM2’s full top 10</h2>
-      <p>We average each protein’s similarity to its 10 ESM2 neighbors, then average across all proteins with a score.</p>
+    <figure id="full" aria-labelledby="full-title">
+      <h2 id="full-title">Full top 10 by protein model</h2>
+      <p>Each model picks 10 neighbors by protein sequence. The mean includes every starting protein with a score.</p>
+      <div class="chart"></div>
+      <figcaption aria-live="polite"></figcaption>
+    </figure>
+    <figure id="qwen" aria-labelledby="qwen-title">
+      <h2 id="qwen-title">Full top 10 by Qwen3 size</h2>
+      <p>Each Qwen3 size picks 10 neighbors using protein names. The mean includes every starting protein with a score.</p>
       <div class="chart"></div>
       <figcaption aria-live="polite"></figcaption>
     </figure>
     <figure id="shared" aria-labelledby="shared-title">
       <h2 id="shared-title">Neighbors shared with <span>Qwen3-14B</span></h2>
-      <p>Only neighbors in both top-10 lists contribute to similarity. mKNN measures overlap across all 2,048 proteins.</p>
+      <p>Each dot pairs one protein model with Qwen3-14B. Similarity uses only neighbors in both top 10 lists. mKNN measures overlap across all 2,048 proteins.</p>
       <div class="chart"></div>
       <figcaption aria-live="polite"></figcaption>
     </figure>
   </div>
-  <p class="note">Each starting protein counts equally. The plots use different scales and can include different starting proteins. Select a dot to see the count.</p>
+  <p class="note">Each starting protein counts equally. The shared plot uses a different scale and includes only proteins with a scorable shared neighbor. Select a dot to see the exact mean and protein count.</p>
 </main>
 </body>
 </html>
