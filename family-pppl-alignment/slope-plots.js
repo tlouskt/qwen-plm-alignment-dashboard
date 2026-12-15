@@ -75,5 +75,9 @@ function drawSlopeLines(families, models, k, markerTraces, layout) {
   const markers = markerTraces.map(trace => ({
     ...trace, marker:{...trace.marker, size:families.length === 1 ? 11 : 6}
   }));
+  if (families.length > 1) {
+    layout.yaxis.range = [0, 0.30];
+    layout.yaxis.nticks = 7;
+  }
   return renderZoomableSlopeLines([...segments, ...markers], layout);
 }
