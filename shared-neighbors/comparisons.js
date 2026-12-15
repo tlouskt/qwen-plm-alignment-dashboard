@@ -187,6 +187,66 @@ function barChart(data,checkpoint,onSelect) {
   return pin;
 }
 
+function breakdownChart(rows,checkpoint,onSelect) {
+  const panel=document.getElementById("breakdown"), chart=panel.querySelector(".chart");
+  const keys=["mknn_bio","mknn_dissim","mknn_unscored"];
+  let active;
+  function show(model=active) {
+    if (!model) return;
+    const p=rows.find(row=>row.plm===model);
+    for (const mark of chart.querySelectorAll(".stack")) {
+      mark.setAttribute("aria-pressed",String(mark.dataset.model===active));
+      mark.classList.toggle("lit",mark.dataset.model===model);
+    }
+    panel.querySelector("figcaption").innerHTML=`<strong>${checkpoint} × ${model}</strong>
+      <span>Bio-weighted <b>${p.mknn_bio.toFixed(5)}</b></span>
+      <span>Dissimilarity <b>${p.mknn_dissim.toFixed(5)}</b></span>
+      <span>Unscored <b>${p.mknn_unscored.toFixed(5)}</b></span>
+      <span>Total mKNN <b>${p.global_mknn.toFixed(5)}</b></span>${countsHTML(p)}`;
+  }
+  function pin(model) { active=model; show(); }
+  watchComparisonWidth(chart,()=>{
+    const w=Math.max(280,chart.clientWidth), compact=w<580;
+    const left=compact?91:196, right=w-(compact?49:62), top=8, step=compact?47:44;
+    const bottom=top+step*rows.length, max=gpcr ? .30 : .25, scale=(right-left)/max;
+    const nticks=right-left<235 ? (gpcr?3:2) : Math.round(max*20);
+    const out=[];
+    for (let j=0;j<=nticks;j++) {
+      const x=left+(right-left)*j/nticks;
+      out.push(`<path class="grid x" d="M${x} ${top}V${bottom}"/>
+        <text class="tick x" x="${x}" y="${bottom+19}" text-anchor="middle">${(max*j/nticks).toFixed(nticks===2?3:2)}</text>`);
+    }
+    out.push(`<path class="axis" fill="none" d="M${left} ${top}V${bottom}H${right}"/>
+      <text class="axis-label x" x="${(left+right)/2}" y="${bottom+45}" text-anchor="middle">mKNN alignment</text>
+      <text class="axis-label y" transform="translate(13 ${(top+bottom)/2}) rotate(-90)" text-anchor="middle">Protein model</text>`);
+    rows.forEach((p,i)=>{
+      const cy=top+(i+.5)*step;
+      const parts=compact ? modelTicks[p.plm] || p.plm.split("-") : [p.plm];
+      const description=`${checkpoint} × ${p.plm}, bio-weighted ${p.mknn_bio.toFixed(5)}, dissimilarity ${p.mknn_dissim.toFixed(5)}, unscored ${p.mknn_unscored.toFixed(5)}, total mKNN ${p.global_mknn.toFixed(5)}`;
+      let x=left;
+      const bars=keys.map(key=>{
+        const width=p[key]*scale;
+        const bar=`<rect data-key="${key}" x="${x}" y="${cy-13}" width="${width}" height="26"/>`;
+        x+=width;
+        return bar;
+      }).join("");
+      const textX=left-9, bioWidth=p.mknn_bio*scale;
+      out.push(`<g class="stack" data-model="${p.plm}" role="button" tabindex="0" aria-label="${description}">
+        <text class="bar-name" style="color:${colors.get(p.plm)}" x="${textX}" y="${cy+4-(parts.length-1)*7}" text-anchor="end">${parts.map((s,j)=>
+          `<tspan x="${textX}" dy="${j?15:0}">${s}</tspan>`).join("")}</text>
+        ${bars}
+        <rect class="stack-outline" x="${left}" y="${cy-13}" width="${p.global_mknn*scale}" height="26"/>
+        <text class="stack-score" x="${left+bioWidth/2}" y="${cy+4}" text-anchor="middle">${p.mknn_bio.toFixed(bioWidth<51?3:4)}</text>
+        <text class="bar-value" x="${x+6}" y="${cy+4}">${p.global_mknn.toFixed(4)}</text></g>`);
+    });
+    chart.innerHTML=`<svg class="${compact?"compact":""}" viewBox="0 0 ${w} ${bottom+58}" role="group"
+      aria-label="Contributions to mKNN alignment with ${checkpoint} by protein model">${out.join("")}</svg>`;
+    for (const mark of chart.querySelectorAll(".stack")) bindComparison(mark,show,pin,onSelect);
+    show();
+  });
+  return pin;
+}
+
 function comparisons({qwen,plms,points,pppl}) {
   plms=plms.slice().sort((a,b)=>sizes.get(a.model)-sizes.get(b.model));
   const headers={"ProteinGLM-1B-MLM":"ProteinGLM-<wbr>1B-MLM", "ESM3 small open":"ESM3-sm-open-v1<br>1.4B",
@@ -200,6 +260,8 @@ function comparisons({qwen,plms,points,pppl}) {
   const byPair = new Map(points.map(p=>[key(p.qwen,p.plm),p]));
   if (byPair.size !== 40 || points.some(p=>!p.n_scored_cond || !Number.isFinite(p.shared_bio_cond_mean) ||
       p.n_scored_cond+p.n_unscored_overlap+p.n_zero_overlap!==2048 ||
+      ![p.mknn_bio,p.mknn_dissim,p.mknn_unscored,p.global_mknn].every(v=>Number.isFinite(v) && v>=0 && v<=1) ||
+      Math.abs(p.mknn_bio+p.mknn_dissim+p.mknn_unscored-p.global_mknn)>=1e-12 ||
       Math.abs(p.global_mknn-p.n_shared_edges/20480)>1e-12))
     throw Error("Invalid comparison data");
   let active = "ESM2-150M";
@@ -254,7 +316,7 @@ function comparisons({qwen,plms,points,pppl}) {
   function renderMetrics() {
     const reference=mode.value==="all";
     document.getElementById("mode-note").textContent=reference ?
-      "Reference view. Both charts include every shared neighbor, even when biological annotations cannot be compared. The biological charts stay conditional." :
+      "Reference view. Both charts include every shared neighbor, even when biological annotations cannot be compared. The biological scores stay the same." :
       "Each point uses exactly the starting proteins and shared neighbors used for biological similarity. The full lists use the same starting proteins and all ten neighbors.";
     metricPins=["sequence","name"].map(id=>plot(id,series,active,select));
   }
@@ -265,8 +327,8 @@ function comparisons({qwen,plms,points,pppl}) {
     series={points:group,pppl,plms,qwen};
     const ys=group.map(p=>p.shared_bio_cond_mean);
     yLimits.shared=[10*Math.floor(Math.min(...ys)*100-.5),10*Math.ceil(Math.max(...ys)*100+.5),5];
-    pins=[plot("shared",series,active,select),plot("pppl",series,active,select),
-          commonCharts(group,q,select),barChart(series,q,select)];
+    pins=["shared","weighted","pppl","weighted-pppl"].map(id=>plot(id,series,active,select));
+    pins.push(breakdownChart(group,q,select),commonCharts(group,q,select),barChart(series,q,select));
     renderMetrics();
     select(active);
   }

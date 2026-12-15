@@ -22,8 +22,8 @@ const axes = {full:"Protein model and size", qwen:"Qwen3 model and size", pppl:"
 const dataset = document.body.dataset.dataset;
 const gpcr = dataset === "gpcr";
 // Bounds and tick spacing in thousandths.
-const yLimits = gpcr ? {full:[380,540,20], qwen:[460,510,5]}
-                     : {full:[135,175,5], qwen:[165,205,5]};
+const yLimits = gpcr ? {full:[380,540,20], qwen:[460,510,5], weighted:[110,210,10]}
+                     : {full:[135,175,5], qwen:[165,205,5], weighted:[75,105,5]};
 const scoreTitle = "Mean biological similarity (weighted GO MF/BP + EC)";
 function scoreLines(spacing) {
   return `<tspan x="0">Mean biological similarity </tspan><tspan x="0" dy="${spacing}">(weighted GO MF/BP + EC)</tspan>`;
@@ -34,10 +34,12 @@ function draw(chart, points, id, show) {
   if (!available) return;
   const width = Math.max(280, available);
   const extra = id==="sequence" || id==="name";
-  const pppl = id==="pppl";
-  const shared = id === "shared" || pppl || extra, compact = width < 580;
-  const yTitle = id==="sequence" ? "Mean sequence identity" : id==="name" ? "Mean name similarity" : scoreTitle;
-  const xTitle = shared && !pppl ? "mKNN alignment with "+points[0].qwen : axes[id];
+  const pppl = id==="pppl" || id==="weighted-pppl";
+  const weighted = id==="weighted" || id==="weighted-pppl";
+  const shared = id==="shared" || pppl || weighted || extra, compact = width < 580;
+  const yTitle = weighted ? "Bio-weighted mKNN" :
+    id==="sequence" ? "Mean sequence identity" : id==="name" ? "Mean name similarity" : scoreTitle;
+  const xTitle = pppl ? axes.pppl : shared ? "mKNN alignment with "+points[0].qwen : axes[id];
   chart.classList.toggle("compact", compact);
   const axisLeft = extra ? (compact ? 48 : 68) : (compact ? 71 : 88);
   const left = shared ? axisLeft + 18 : axisLeft, right = width - (shared ? 21 : 12);
@@ -50,7 +52,7 @@ function draw(chart, points, id, show) {
   const xSpan = pppl ? (gpcr ? 7 : 11) : 6*xStep;
   const ys = points.map(p=>p.mean);
   const [min,max,step] = extra ? [10*Math.floor(Math.min(...ys)*100-0.5),
-    10*Math.ceil(Math.max(...ys)*100+0.5),10] : shared ? yLimits.shared : yLimits[id];
+    10*Math.ceil(Math.max(...ys)*100+0.5),10] : weighted ? yLimits.weighted : shared ? yLimits.shared : yLimits[id];
   const y = v => bottom - (v * 1000 - min) / (max - min) * (bottom - top);
   // Full lists have one slot per size-ordered model, even for tied parameter counts.
   const x = (p,i) => left + (right-left) * (shared ? (p.x-xMin)/xSpan : (i+.5)/points.length);
@@ -81,7 +83,7 @@ function draw(chart, points, id, show) {
   const xSpine = shared ? `h4M${axisLeft+15} ${baseline}H${right}` : `H${right}`;
   out.push(`<path class="axis" fill="none" d="M${axisLeft} ${top}V${bottom+5}M${axisLeft} ${bottom+15}V${baseline}${xSpine}"/>
     <path class="axis-break y" d="M${axisLeft-4} ${bottom+10}l8 -4m-8 9l8 -4"/>
-    <text class="axis-label y" transform="translate(${compact ? 13 : 18} ${(top+bottom)/2}) rotate(-90)" text-anchor="middle">${extra?yTitle:scoreLines(compact?15:18)}</text>
+    <text class="axis-label y" transform="translate(${compact ? 13 : 18} ${(top+bottom)/2}) rotate(-90)" text-anchor="middle">${extra||weighted?yTitle:scoreLines(compact?15:18)}</text>
     <text class="axis-label x" x="${width<340?width/2:(left+right)/2}" y="${height-12}" text-anchor="middle">${xTitle}</text>`);
   if (shared) out.push(`<path class="axis-break x" d="M${axisLeft+5} ${baseline+4}l4 -8m1 8l4 -8"/>`);
 
@@ -126,7 +128,7 @@ function draw(chart, points, id, show) {
     boxes.push(box);
     const tx=box.x+w/2, ty=box.y+fontSize;
     const description = p.model + (shared ? (pppl ? ", median PPPL " : ", mKNN ") + p.x.toFixed(5) : "") +
-      ", " + yTitle + " " + p.mean.toFixed(5) + ", " + p.n + " proteins scored";
+      ", " + yTitle + " " + p.mean.toFixed(5) + ", " + p.n + (weighted ? " starting proteins" : " proteins scored");
     leaders.push(`<path class="leader" stroke="${colors.get(p.model)}" d="M${px} ${py}L${cx} ${cy}"/>`);
     marks.push(`<g class="point" data-model="${p.model}" tabindex="0" role="button" style="color:${colors.get(p.model)}" aria-label="${description}">
       <circle class="halo" cx="${px}" cy="${py}" r="${compact ? 8 : 11}"/>
@@ -160,13 +162,14 @@ function plot(id, data, initial, onSelect) {
   const chart = figure.querySelector(".chart");
   const reading = figure.querySelector("figcaption");
   const metric = id==="sequence" ? "seq" : id==="name" ? "name" : "bio";
-  const pppl = id==="pppl";
-  const shared = id==="shared" || pppl || metric!=="bio";
+  const pppl = id==="pppl" || id==="weighted-pppl";
+  const weighted = id==="weighted" || id==="weighted-pppl";
+  const shared = id==="shared" || pppl || weighted || metric!=="bio";
   const reference = metric!=="bio" && document.getElementById("overlap-mode").value==="all";
-  const key = metric==="bio" ? "shared_bio_cond_mean" : `shared_${metric}_${reference?"all_overlap":"matched"}_mean`;
+  const key = weighted ? "mknn_bio" : metric==="bio" ? "shared_bio_cond_mean" : `shared_${metric}_${reference?"all_overlap":"matched"}_mean`;
   const rows = shared ? data.points.map(p=>({
     ...p, model:p.plm, x:pppl?data.pppl[p.plm]:p.global_mknn,
-    mean:p[key], n:reference?p.n_all_overlap:p.n_scored_cond
+    mean:p[key], n:weighted?2048:reference?p.n_all_overlap:p.n_scored_cond
   })) : (id==="full"?data.plms:data.qwen);
   const points = shared ? rows.filter(p=>Number.isFinite(p.x)).sort((a,b)=>a.x-b.x) :
     rows.slice().sort((a,b)=>sizes.get(a.model)-sizes.get(b.model));
@@ -200,6 +203,12 @@ function plot(id, data, initial, onSelect) {
     }
     const coord = dot ? `<span>${pppl?"Median PPPL":"mKNN"} <b>${p.x.toFixed(5)}</b></span>` :
       "<span>Complete PPPL unavailable for this model</span>";
+    if (weighted) {
+      reading.innerHTML = label+coord+`<span>Bio-weighted mKNN <b>${p.mknn_bio.toFixed(5)}</b></span>
+        <span>Dissimilarity <b>${p.mknn_dissim.toFixed(5)}</b></span>
+        <span>Unscored <b>${p.mknn_unscored.toFixed(5)}</b></span>`+countsHTML(p);
+      return;
+    }
     const details = reference ?
       `<span>All overlap · ${p.n.toLocaleString("en-US")} proteins · ${p.n_shared_edges.toLocaleString("en-US")} pairs</span>` :
       `<span>Qwen3 full <b>${p["qwen_"+metric+"_matched_mean"].toFixed(5)}</b></span>
@@ -225,7 +234,7 @@ async function scores(file) {
   return response.json();
 }
 async function loadDashboard() {
-  const [data,pppl] = await Promise.all([scores(dataset+".json?v=conditional-1"),scores("pppl.json?v=1")]);
+  const [data,pppl] = await Promise.all([scores(dataset+".json?v=bio-mknn-1"),scores("pppl.json?v=1")]);
   for (const id of ["full","qwen"]) plot(id,data);
   comparisons({...data, pppl:pppl[dataset]});
 }
