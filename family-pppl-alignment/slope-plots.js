@@ -2,15 +2,15 @@
 
 // Equal distances on the color key represent these labeled slopes.
 const slopeColors = [
-  {value:-0.012,  color:"#3779ed"},
-  {value:-0.003,  color:"#4b96eb"},
+  {value:-0.4,    color:"#3779ed"},
+  {value:-0.01,   color:"#4b96eb"},
   {value:-0.001,  color:"#66a8e2"},
   {value:-0.0002, color:"#849fb9"},
   {value:0,       color:"#95999e"},
   {value:0.0002,  color:"#bc979c"},
   {value:0.001,   color:"#e28c90"},
-  {value:0.003,   color:"#ef666b"},
-  {value:0.012,   color:"#ed454e"}
+  {value:0.01,    color:"#ef666b"},
+  {value:0.4,     color:"#ed454e"}
 ];
 
 function colorForSlope(slope) {
@@ -51,24 +51,29 @@ function makeSlopeKeys(models) {
 }
 
 function drawSlopeLines(families, models, k, markerTraces, layout) {
-  const lines = families.map(family => {
+  const segments = [];
+  for (const family of families) {
     const points = models.map(model => family.points.find(p => p.model === model.key));
-    const first = points[0], last = points[points.length-1];
-    const dx = last.x - first.x;
-    if (dx === 0) throw new Error("Undefined endpoint slope for " + family.name);
-    // Stored raw alignment represents an integer overlap count out of n × k.
+    // Raw alignment is stored as a float for an integer overlap count out of n × k.
     const denominator = family.n * k;
-    const dy = (Math.round(last.y * denominator) - Math.round(first.y * denominator)) / denominator;
-    const slope = dy / dx;
-    return {
-      type:"scatter", mode:"lines", name:family.name,
-      x:points.map(p => p.x), y:points.map(p => p.y), meta:[family.name, slope],
-      line:{color:colorForSlope(slope), width:families.length === 1 ? 3.5 : 2, simplify:false},
-      hovertemplate:"<b>%{meta[0]}</b><br>First-to-last slope: " + slope.toPrecision(4) + "<extra></extra>"
-    };
-  });
+    for (let i = 1; i < points.length; i++) {
+      const from = points[i-1], to = points[i];
+      const dx = to.x - from.x;
+      if (dx === 0) throw new Error("Vertical segment for " + family.name);
+      const dy = (Math.round(to.y * denominator) - Math.round(from.y * denominator)) / denominator;
+      const slope = dy / dx;
+      segments.push({
+        type:"scatter", mode:"lines", name:family.name,
+        x:[from.x, to.x], y:[from.y, to.y],
+        meta:[family.name, models[i-1].key, models[i].key, slope],
+        line:{color:colorForSlope(slope), width:families.length === 1 ? 3.5 : 2, simplify:false},
+        hovertemplate:"<b>%{meta[0]}</b><br>%{meta[1]} → %{meta[2]}<br>Segment slope " +
+          (slope === 0 ? "0" : slope.toPrecision(4)) + "<extra></extra>"
+      });
+    }
+  }
   const markers = markerTraces.map(trace => ({
     ...trace, marker:{...trace.marker, size:families.length === 1 ? 11 : 6}
   }));
-  return renderZoomableSlopeLines([...lines, ...markers], layout);
+  return renderZoomableSlopeLines([...segments, ...markers], layout);
 }
