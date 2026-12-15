@@ -64,6 +64,7 @@ async function start() {
   const zeroFamilies = coefficients.filter(rho => rho === 0).length;
   const undefinedFamilies = coefficients.filter(rho => rho === null).length;
   makeSlopeKeys(models);
+  const showFamilyVectors = prepareFamilyVectors(families, data.k);
   const esm2SizeOrder = ["ESM2-8M","ESM2-35M","ESM2-150M","ESM2-650M"];
   const trends = families.map(f => {
     const scores = esm2SizeOrder.map(key => f.points.find(p => p.model === key));
@@ -182,6 +183,7 @@ async function start() {
       return li;
     }));
     const visibleFamilies = showAll ? families : families.filter(f => f.name === selector.value);
+    showFamilyVectors(showAll ? null : selector.value);
     const linePoints = visibleFamilies.flatMap(f => [
       ...models.map(model => f.points.find(p => p.model === model.key)),
       null // Break the path before the next protein family.
