@@ -1,9 +1,9 @@
 "use strict";
 
-async function renderZoomableSlopeLines(traces, layout) {
-  const plot = document.getElementById("slope-lines");
-  const expand = document.getElementById("slope-expand");
-  const reset = document.getElementById("slope-reset");
+async function renderZoomableLines(plot, traces, layout) {
+  const card = plot.closest(".card");
+  const expand = card.querySelector(".zoom-expand");
+  const reset = card.querySelector(".zoom-reset");
   layout.dragmode = "zoom";
   for (const axis of [layout.xaxis, layout.yaxis]) {
     axis.fixedrange = false;
@@ -22,7 +22,7 @@ async function renderZoomableSlopeLines(traces, layout) {
   const homeY = plot._fullLayout.yaxis.range.slice();
   reset.onclick = () => Plotly.relayout(plot, {"xaxis.range":homeX.slice(), "yaxis.range":homeY.slice()});
   expand.onclick = () => {
-    const expanded = document.getElementById("family-slope-lines").classList.toggle("expanded");
+    const expanded = card.classList.toggle("expanded");
     expand.setAttribute("aria-pressed", String(expanded));
     expand.textContent = expanded ? "Standard size" : "Larger axes";
     Plotly.Plots.resize(plot);

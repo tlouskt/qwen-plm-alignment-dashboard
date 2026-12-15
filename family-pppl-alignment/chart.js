@@ -215,7 +215,7 @@ async function start() {
       hovermode:"closest"
     };
     const coloredDraw = drawSlopeLines(visibleFamilies, models, data.k, traces, structuredClone(scatterLayout));
-    const ppplDraw = Plotly.react(chart, [familyLines, ...traces], scatterLayout, {displayModeBar:false,responsive:true});
+    const ppplDraw = renderZoomableLines(chart, [familyLines, ...traces], scatterLayout);
     const highlighted = p => p.name === selector.value;
     const displayed = showAll ? pairs : [...pairs].sort((a,b) => Number(highlighted(a)) - Number(highlighted(b)));
     const tickAxis = {...axis,range:[0,pairedMax],dtick:0.05,tickformat:".2f",constrain:"domain"};

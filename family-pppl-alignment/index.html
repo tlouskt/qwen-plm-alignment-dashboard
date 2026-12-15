@@ -53,11 +53,11 @@
     .slope-card p{font-size:14px}
     .slope-figure{display:grid;grid-template-columns:minmax(0,1fr) max-content;align-items:center;gap:12px}
     #slope-lines{height:490px;width:100%;min-width:0}
-    .slope-card.expanded{position:relative;left:50%;transform:translateX(-50%);width:min(1480px,calc(100vw - 12px))}
-    .slope-card.expanded #slope-lines{height:max(660px,74vh)}
-    .slope-tools{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 12px;color:var(--muted);font-size:13px}
-    .slope-tools button{border:1px solid #637583;border-radius:5px;padding:6px 12px;background:#25303b;color:var(--text);font:inherit;cursor:pointer}
-    .slope-tools button:focus-visible{outline:3px solid #8fc9ff;outline-offset:2px}
+    .card.expanded{position:relative;left:50%;transform:translateX(-50%);width:min(1480px,calc(100vw - 12px))}
+    .card.expanded :is(#chart,#slope-lines){height:max(660px,74vh)}
+    .zoom-tools{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 12px;color:var(--muted);font-size:13px}
+    .zoom-tools button{border:1px solid #637583;border-radius:5px;padding:6px 12px;background:#25303b;color:var(--text);font:inherit;cursor:pointer}
+    .zoom-tools button:focus-visible{outline:3px solid #8fc9ff;outline-offset:2px}
     #family-vectors h2{margin:0 0 5px}
     #family-vectors p{font-size:14px}
     #vector-summary{color:var(--text);font-weight:600;margin:10px 0}
@@ -79,17 +79,17 @@
     .slope-ticks span{position:absolute;left:0;transform:translateY(50%);white-space:nowrap}
     #slope-model-key{display:flex;flex-wrap:wrap;gap:5px 15px;padding:0;list-style:none;font-size:13px}
     #slope-model-key li{display:inline-flex;align-items:center}
-    @media(max-width:600px){.slope-figure{gap:2px}#slope-scale{grid-template-columns:8px 7ch;column-gap:3px;font-size:11px}.slope-gradient{height:200px}#slope-lines{height:385px}.slope-ticks{font-size:11px}.slope-card.expanded #slope-lines{height:max(480px,70vh)}}
+    @media(max-width:600px){.slope-figure{gap:2px}#slope-scale{grid-template-columns:8px 7ch;column-gap:3px;font-size:11px}.slope-gradient{height:200px}#slope-lines{height:385px}.slope-ticks{font-size:11px}.card.expanded :is(#chart,#slope-lines){height:max(480px,70vh)}}
   </style>
   <script src="../assets/plotly.min.js" defer></script>
-  <script src="zoom.js?v=1" defer></script>
-  <script src="slope-plots.js?v=segment-axis-3" defer></script>
+  <script src="zoom.js?v=main-zoom-1" defer></script>
+  <script src="slope-plots.js?v=main-zoom-1" defer></script>
   <script src="vectors.js?v=common-origin-1" defer></script>
-  <script src="chart.js?v=common-origin-1" defer></script>
+  <script src="chart.js?v=main-zoom-1" defer></script>
 <link rel="stylesheet" href="../assets/plot-menu.css"></head>
 <body>
 <main>
-  <nav aria-label="Dashboard"><details class="plot-menu"><summary>Plots</summary><div><a href="../family-pppl-alignment/">2,048 unique sequences per family</a><a href="groups.html">Group families by alignment level or slope</a><a href="../cohort0-preview/">Cohort0 · original 2,048 proteins</a><a href="../pfam-model-summary/">58-family Pfam model comparison</a><a href="../shared-neighbors/">Shared protein neighbors</a></div></details> <a href="../">All reports</a><a href="../cohort0-preview/">Cohort0 comparison</a></nav>
+  <nav aria-label="Dashboard"><details class="plot-menu"><summary>Plots</summary><div><a href="../family-pppl-alignment/">2,048 unique sequences per family</a><a href="../cohort0-preview/">Cohort0 · original 2,048 proteins</a><a href="../pfam-model-summary/">58-family Pfam model comparison</a><a href="../shared-neighbors/">Shared protein neighbors</a></div></details> <a href="../">All reports</a><a href="../cohort0-preview/">Cohort0 comparison</a></nav>
   <h1>2,048 unique sequences per family</h1>
   <p class="lede">Each dot pairs one model’s median pseudoperplexity with its alignment to Qwen3-14B for one family. All six models use the same 2,048 proteins in that family. Pseudoperplexity uses the first 511 residues, or the whole sequence if shorter. Alignment is the mean fraction of ten nearest neighbors the two models share within the family.</p>
   <section class="card" aria-labelledby="view-title">
@@ -97,8 +97,12 @@
     <select id="family" disabled><option>Loading verified family scores…</option></select>
     <h2 id="view-title" aria-live="polite">Matched family scores</h2>
     <p id="coverage" role="status"></p>
-    <p><a href="groups.html">Group families by alignment level or slope →</a></p>
     <p id="family-path-order">From largest to smallest, each family’s line connects ProtT5-XL UniRef50 (≈3B total) → ESM3 small open (1.4B) → ESM2-650M → ESM2-150M → ESM2-35M → ESM2-8M.</p>
+    <div class="zoom-tools">
+      <button id="chart-expand" class="zoom-expand" type="button" aria-controls="chart" aria-pressed="false">Larger axes</button>
+      <button id="chart-reset" class="zoom-reset" type="button" aria-controls="chart">Reset zoom</button>
+      <span>Drag a box to zoom both axes.</span>
+    </div>
     <figure class="family-figure"><div id="chart" role="img" aria-label="Median sequence pseudoperplexity on the x-axis and mKNN alignment with Qwen3-14B (k=10) on the y-axis. Exact plotted values appear in the table below." aria-describedby="family-path-order"></div>
       <figcaption><ul id="model-legend" aria-label="Protein models in line order"></ul></figcaption>
     </figure>
@@ -110,9 +114,9 @@
   <section class="card slope-card" id="family-slope-lines" aria-labelledby="slope-lines-title">
     <h2 id="slope-lines-title">Family lines colored by segment slope</h2>
     <p>Each segment connects two adjacent models in size order. Its slope is the change in raw alignment divided by the change in median pseudoperplexity. From left to right, blue slopes down, red slopes up, and gray is flat. The color scale is expanded near zero.</p>
-    <div class="slope-tools">
-      <button id="slope-expand" type="button" aria-controls="slope-lines" aria-pressed="false">Larger axes</button>
-      <button id="slope-reset" type="button" aria-controls="slope-lines">Reset zoom</button>
+    <div class="zoom-tools">
+      <button id="slope-expand" class="zoom-expand" type="button" aria-controls="slope-lines" aria-pressed="false">Larger axes</button>
+      <button id="slope-reset" class="zoom-reset" type="button" aria-controls="slope-lines">Reset zoom</button>
       <span>Drag a box to zoom both axes.</span>
     </div>
     <div class="slope-figure">

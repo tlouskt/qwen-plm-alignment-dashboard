@@ -79,5 +79,5 @@ function drawSlopeLines(families, models, k, markerTraces, layout) {
     layout.yaxis.range = [0, 0.30];
     layout.yaxis.nticks = 7;
   }
-  return renderZoomableSlopeLines([...segments, ...markers], layout);
+  return renderZoomableLines(document.getElementById("slope-lines"), [...segments, ...markers], layout);
 }
