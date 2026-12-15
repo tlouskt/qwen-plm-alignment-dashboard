@@ -204,14 +204,13 @@ function barChart(data,checkpoint,onSelect) {
   return pin;
 }
 
-function breakdownChart(rows,checkpoint,onSelect) {
+function modelLines(rows,checkpoint,onSelect) {
   const panel=document.getElementById("weighted"), chart=panel.querySelector(".chart");
-  const keys=["mknn_bio","mknn_dissim","mknn_unscored"];
   let active;
   function show(model=active) {
     if (!model) return;
     const p=rows.find(row=>row.plm===model);
-    for (const mark of chart.querySelectorAll(".stack")) {
+    for (const mark of chart.querySelectorAll(".model-point")) {
       mark.setAttribute("aria-pressed",String(mark.dataset.model===active));
       mark.classList.toggle("lit",mark.dataset.model===model);
     }
@@ -226,8 +225,8 @@ function breakdownChart(rows,checkpoint,onSelect) {
     if (!chart.clientWidth) return;
     const w=Math.max(280,chart.clientWidth), compact=w<580;
     const left=compact?55:68, right=w-8, step=(right-left)/rows.length;
-    const angled=step<66, thickness=Math.min(74,step*.76);
-    const top=step<42?49:24, bottom=angled?401:444;
+    const angled=step<66, vertical=step<37;
+    const top=vertical?52:24, bottom=angled?401:444;
     const y=value=>bottom-(bottom-top)*value/.30;
     const out=[];
     for (let j=0;j<=6;j++) {
@@ -237,29 +236,34 @@ function breakdownChart(rows,checkpoint,onSelect) {
     }
     out.push(`<path class="axis" fill="none" d="M${left} ${top}V${bottom}H${right}"/>
       <text class="axis-label x" x="${(left+right)/2}" y="511" text-anchor="middle">Protein model and size</text>
-      <text class="axis-label y" transform="translate(${compact?12:18} ${(top+bottom)/2}) rotate(-90)" text-anchor="middle">Raw mKNN with ${checkpoint}</text>`);
+      <text class="axis-label y" transform="translate(${compact?12:18} ${(top+bottom)/2}) rotate(-90)" text-anchor="middle">mKNN with ${checkpoint}</text>`);
+    const series=[["global_mknn","raw",-1],["mknn_bio","bio",1]];
+    const x=i=>left+(i+.5)*step;
+    for (const [key,style] of series) {
+      const path=rows.map((p,i)=>(i?"L":"M")+x(i)+" "+y(p[key])).join("");
+      out.push(`<path class="model-line ${style}" data-key="${key}" d="${path}"/>`);
+    }
     rows.forEach((p,i)=>{
-      const cx=left+(i+.5)*step, x=cx-thickness/2;
-      const description=`${checkpoint} × ${p.plm}, bio-weighted mKNN ${p.mknn_bio.toFixed(5)}, biological mismatch ${p.mknn_dissim.toFixed(5)}, unscored overlap ${p.mknn_unscored.toFixed(5)}, raw mKNN ${p.global_mknn.toFixed(5)}`;
-      let sum=0;
-      const bars=keys.map(key=>{
-        const base=y(sum);
-        sum+=p[key];
-        return `<rect data-key="${key}" x="${x}" y="${y(sum)}" width="${thickness}" height="${base-y(sum)}"/>`;
+      const cx=x(i);
+      const description=`${checkpoint} × ${p.plm}, raw mKNN ${p.global_mknn.toFixed(5)}, bio-weighted mKNN ${p.mknn_bio.toFixed(5)}, biological mismatch ${p.mknn_dissim.toFixed(5)}, unscored overlap ${p.mknn_unscored.toFixed(5)}`;
+      const marks=series.map(([key,style,side])=>{
+        const cy=y(p[key]), halfWidth=vertical?7:compact?18:23;
+        // Keep each label outside the line, including beside a steep segment.
+        const rise=Math.max(0,...[rows[i-1],rows[i+1]].filter(Boolean).map(n=>side*(y(n[key])-cy)));
+        const extra=rise*halfWidth/step;
+        const ty=cy+side*((vertical?30:18)+extra);
+        const guide=extra>9 ? `<path class="guide ${style}" d="M${cx} ${cy}V${ty-side*(vertical?21:9)}"/>` : "";
+        return `${guide}<circle class="${style}" data-key="${key}" cx="${cx}" cy="${cy}" r="${compact?4.5:5.5}"/>
+          <text class="score-label ${style}" data-key="${key}" transform="translate(${cx} ${ty}) rotate(${vertical?-90:0})"
+            y="4" text-anchor="middle">${p[key].toFixed(4)}</text>`;
       }).join("");
-      const barTop=y(p.global_mknn), mid=y(p.mknn_bio/2);
-      const totalLabel=step<42 ? `transform="translate(${cx+4} ${barTop-6}) rotate(-90)"` :
-        `x="${cx}" y="${barTop-8}" text-anchor="middle"`;
-      out.push(`<g class="stack" data-model="${p.plm}" role="button" tabindex="0" aria-label="${description}" style="color:${colors.get(p.plm)}">
-        ${bars}
-        <rect class="stack-outline" x="${x}" y="${barTop}" width="${thickness}" height="${bottom-barTop}"/>
-        <text class="stack-score" transform="translate(${cx} ${mid}) rotate(${thickness<49?-90:0})" y="4" text-anchor="middle">${p.mknn_bio.toFixed(4)}</text>
-        <text class="bar-value" ${totalLabel}>${p.global_mknn.toFixed(4)}</text>
-        ${comparisonTick(p.plm,cx,bottom,angled)}</g>`);
+      out.push(`<g class="model-point" data-model="${p.plm}" role="button" tabindex="0" aria-label="${description}" style="color:${colors.get(p.plm)}">
+        <rect class="hit" x="${cx-step/2}" y="${top}" width="${step}" height="${bottom-top}"/>
+        ${marks}${comparisonTick(p.plm,cx,bottom,angled)}</g>`);
     });
     chart.innerHTML=`<svg class="${compact?"compact":""}" viewBox="0 0 ${w} 523" role="group"
-      aria-label="Contributions to mKNN alignment with ${checkpoint} by protein model">${out.join("")}</svg>`;
-    for (const mark of chart.querySelectorAll(".stack")) bindComparison(mark,show,pin,onSelect);
+      aria-label="Raw and bio-weighted mKNN with ${checkpoint} by protein model">${out.join("")}</svg>`;
+    for (const mark of chart.querySelectorAll(".model-point")) bindComparison(mark,show,pin,onSelect);
     show();
   });
   return pin;
@@ -346,7 +350,7 @@ function comparisons({qwen,plms,points,pppl}) {
     const ys=group.map(p=>p.shared_bio_cond_mean);
     yLimits.shared=[10*Math.floor(Math.min(...ys)*100-.5),10*Math.ceil(Math.max(...ys)*100+.5),5];
     pins=["shared","pppl","weighted-pppl"].map(id=>plot(id,series,active,select));
-    pins.push(breakdownChart(group,q,select),commonCharts(group,q,select),barChart(series,q,select));
+    pins.push(modelLines(group,q,select),commonCharts(group,q,select),barChart(series,q,select));
     renderMetrics();
     select(active);
   }

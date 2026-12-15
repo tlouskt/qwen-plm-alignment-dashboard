@@ -8,8 +8,8 @@
   <title>Protein neighbor similarity · Rhodopsin-family GPCRs · PF00001 · Protein alignment research</title>
   <link rel="stylesheet" href="../assets/plot-menu.css">
   <link rel="stylesheet" href="neighbors.css?v=bio-mknn-1">
-  <link rel="stylesheet" href="comparisons.css?v=bio-switch-2">
-  <script defer src="comparisons.js?v=bio-switch-2"></script>
+  <link rel="stylesheet" href="comparisons.css?v=bio-lines-1">
+  <script defer src="comparisons.js?v=bio-lines-1"></script>
   <script defer src="neighbors.js?v=bio-toggle-1"></script>
 </head>
 <body data-dataset="gpcr">
@@ -61,7 +61,7 @@
     </label>
     <nav aria-label="Shared neighbor plots">
       <a href="#shared">mKNN</a><a href="#pppl">PPPL</a>
-      <a href="#breakdown" data-weighted>Stacked bars</a><a href="#weighted-pppl" data-weighted>PPPL scatter</a>
+      <a href="#breakdown" data-weighted>mKNN lines</a><a href="#weighted-pppl" data-weighted>PPPL scatter</a>
       <a href="#common">Mean &amp; median</a>
       <a href="#bar-view">Bars</a><a href="#comparisons">Heatmap</a><a href="#other-metrics">Sequence &amp; name</a>
     </nav>
@@ -75,10 +75,10 @@
       <div class="chart"></div><figcaption aria-live="polite"></figcaption>
     </figure>
     <figure id="weighted" data-weighted aria-labelledby="breakdown">
-      <h2 id="breakdown">Bio-weighted mKNN by protein model</h2>
+      <h2 id="breakdown">Raw and bio-weighted mKNN by protein model</h2>
       <div>
-        <p>The number above each bar is raw mKNN. Green sums the shared scores and blue sums 1 minus each score. Both totals are divided by 20,480 (2,048 proteins × 10 neighbors). All shared GPCR pairs are scorable, so the gray segment is zero.</p>
-        <div class="stack-key"><span>Bio-weighted mKNN</span><span>Biological mismatch</span><span>Unscored overlap</span></div>
+        <p>Raw mKNN counts each shared neighbor equally. Bio-weighted mKNN weights each by its biological similarity to the starting protein. Both use all 2,048 proteins. Select a point to see the breakdown.</p>
+        <div class="model-key"><span class="raw">Raw mKNN</span><span class="bio">Bio-weighted mKNN</span></div>
       </div>
       <div class="chart"></div><figcaption aria-live="polite"></figcaption>
     </figure>

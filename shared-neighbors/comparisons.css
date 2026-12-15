@@ -181,21 +181,27 @@ body:not(.show-weighted) .paired-scores { grid-template-columns:minmax(0,1fr); }
   .paired-scores figure { display:flex; grid-row:auto; }
 }
 #breakdown { scroll-margin-top:36px; }
-#weighted { --dissim:#627da1; --unscored:#c5c7cb; }
-.stack-key { display:flex; flex-wrap:wrap; gap:5px 16px; margin:0 4px 10px; font-size:13px; }
-.stack-key span::before { content:""; display:inline-block; width:14px; height:10px; margin-right:6px; border-radius:2px; background:var(--mint); }
-.stack-key span:nth-child(2)::before { background:var(--dissim); }
-.stack-key span:nth-child(3)::before { background:var(--unscored); }
-.stack { cursor:pointer; outline:none; }
-.stack [data-key="mknn_bio"] { fill:var(--mint); }
-.stack [data-key="mknn_dissim"] { fill:var(--dissim); }
-.stack [data-key="mknn_unscored"] { fill:var(--unscored); }
-.stack-outline { fill:none; pointer-events:none; }
-.stack:is(.lit,:focus-visible) .stack-outline { stroke:white; stroke-width:2; }
-.stack-score { fill:#102621; font-size:13px; font-weight:700; pointer-events:none; }
-.stack .tick { fill:currentColor; font-size:12px; font-weight:600; }
-.compact .stack :is(.tick,.bar-value,.stack-score) { font-size:11px; }
-@media(max-width:650px) { .stack-key { margin-inline:8px; } }
+#weighted .raw { color:var(--sky); }
+#weighted .bio { color:var(--mint); }
+.model-key { display:flex; flex-wrap:wrap; gap:6px 20px; margin:0 5px 10px; font-size:14px; }
+.model-key span { display:inline-flex; align-items:center; gap:7px; }
+.model-key span::before { content:""; width:24px; border-top:3px solid currentColor; }
+.model-key .raw::before { border-top:2px dashed currentColor; }
+.model-line { fill:none; stroke:currentColor; stroke-linejoin:round; stroke-width:2.7; }
+.model-line.raw { stroke-width:2; stroke-dasharray:6 4; }
+.model-point { cursor:pointer; outline:none; }
+.model-point .hit { fill:transparent; }
+.model-point .tick { fill:currentColor; font-size:12px; font-weight:600; }
+.model-point circle { fill:currentColor; stroke:var(--panel); stroke-width:1.6; }
+.model-point circle.raw { fill:var(--panel); stroke:currentColor; stroke-width:2.4; }
+.model-point .score-label { fill:currentColor; font-size:13px; font-weight:650; stroke:var(--panel); stroke-width:3; paint-order:stroke; }
+.model-point .guide { stroke:currentColor; opacity:.65; }
+.model-point.lit .tick { font-weight:750; fill:white; }
+.model-point.lit circle { stroke:white; fill:currentColor; stroke-width:2; }
+.model-point.lit .hit { fill:#b4d9fa0a; }
+.model-point:focus-visible .hit { stroke:white; }
+.compact .model-point :is(.tick,.score-label) { font-size:11px; }
+@media(max-width:650px) { .model-key { margin-inline:8px; font-size:13px; } }
 #common-detail { gap:6px; }
 #mode-note { font-size:14px; }
 #other-metrics select { max-width:100%; }
