@@ -183,7 +183,7 @@ async function start() {
       return li;
     }));
     const visibleFamilies = showAll ? families : families.filter(f => f.name === selector.value);
-    showFamilyVectors(showAll ? null : selector.value);
+    const vectorsDraw = showFamilyVectors(showAll ? null : selector.value);
     const linePoints = visibleFamilies.flatMap(f => [
       ...models.map(model => f.points.find(p => p.model === model.key)),
       null // Break the path before the next protein family.
@@ -235,7 +235,7 @@ async function start() {
       shapes:[{type:"line",x0:0,y0:0,x1:pairedMax,y1:pairedMax,layer:"below",line:{color:"#a6b4c0",width:1.5,dash:"dash"}}],
       hovermode:"closest"
     }, {displayModeBar:false,responsive:true});
-    return Promise.all([ppplDraw,coloredDraw,pairedDraw]);
+    return Promise.all([ppplDraw,coloredDraw,pairedDraw,vectorsDraw]);
   }
   selector.addEventListener("change", () => draw().catch(showError));
   small.addEventListener("change", () => draw().catch(showError));
