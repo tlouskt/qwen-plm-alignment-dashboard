@@ -3,15 +3,23 @@
 function commonCharts(panel) {
   const root=document.getElementById("common");
   const models=Object.keys(panel.models).sort((a,b)=>sizes.get(a)-sizes.get(b));
-  const max=gpcr ? .8 : .4;
+  const names={"ESM3 small open":["ESM3","1.4B"], "ProtT5-XL UniRef50":["ProtT5-XL","≈3B"],
+    "ProteinGLM-1B-MLM":["ProteinGLM","1B"]};
+  const metrics=["mean","median"];
   const count=n=>n.toLocaleString("en-US");
-  const names={"ESM3 small open":"ESM3 small open · 1.4B","ProtT5-XL UniRef50":"ProtT5-XL UniRef50 · ≈3B"};
   let active="ESM2-150M";
+
   function show(model=active) {
     const m=panel.models[model];
-    for (const row of root.querySelectorAll("button")) {
-      row.setAttribute("aria-pressed",String(row.dataset.model===active));
-      row.classList.toggle("lit",row.dataset.model===model);
+    for (const point of root.querySelectorAll(".common-point")) {
+      point.setAttribute("aria-pressed",String(point.dataset.model===active));
+      point.classList.toggle("lit",point.dataset.model===model);
+    }
+    for (const metric of metrics) {
+      root.querySelector("#common-"+metric+" .common-readout").innerHTML=
+        `<strong>${model}</strong><span class="common-p">PLM full 10 <b>${m.full[metric].toFixed(5)}</b></span>
+         <span class="common-s">Shared <b>${m.shared[metric].toFixed(5)}</b></span>
+         <span class="common-q">Qwen3-14B <b>${panel.qwen[metric].toFixed(5)}</b></span>`;
     }
     document.getElementById("common-detail").innerHTML=
       `<strong>${model} × Qwen3-14B</strong><span>Shared mean <b>${m.shared.mean.toFixed(5)}</b></span>
@@ -19,29 +27,69 @@ function commonCharts(panel) {
        <span>${count(panel.n)} proteins</span><span>${count(m.empty)} with no overlap</span>
        <span>${count(m.measuredZero)} with comparable annotations but no matching terms</span>`;
   }
-  for (const metric of ["mean","median"]) {
-    const chart=root.querySelector("#common-"+metric+" .common-chart");
+
+  function draw(chart,metric) {
     const label=metric==="mean"?"Mean":"Median";
-    const ticks=Array.from({length:5},(_,i)=>`<span>${(i*max/4).toFixed(1)}</span>`).join("");
-    const bar=(key,value)=>`<span class="common-bar common-${key}"><i style="width:${value/max*100}%"></i><b>${value.toFixed(4)}</b></span>`;
-    const lines=models.map(model=>{
-      const m=panel.models[model];
-      const aria=`${model}, ${metric} of PLM full top 10 ${m.full[metric].toFixed(5)}, shared ${m.shared[metric].toFixed(5)}, ${m.empty} with no overlap`;
-      return `<button type="button" class="common-row" data-model="${model}" aria-label="${aria}">
-        <span class="common-model">${names[model]||model}<small>${count(m.empty)} no overlap</small></span>
-        <span class="common-tracks">${bar("p",m.full[metric])}${bar("s",m.shared[metric])}</span></button>`;
-    }).join("");
-    chart.innerHTML=`<div class="common-row common-scale"><strong>Model</strong><div>${ticks}</div></div>
-      <div class="common-row common-base"><span class="common-model">Qwen3-14B<small>Full top 10</small></span>
-      <span class="common-tracks">${bar("q",panel.qwen[metric])}</span></div>${lines}
-      <div class="common-axis">${label} biological similarity (weighted GO MF/BP + EC)</div>`;
-    for (const row of chart.querySelectorAll("button")) {
-      row.onpointerenter=row.onfocus=()=>show(row.dataset.model);
-      row.onpointerleave=row.onblur=()=>show();
-      row.onclick=()=>{active=row.dataset.model;show();};
+    const w=Math.max(280,chart.clientWidth), narrow=w<555;
+    const left=narrow?74:82, right=w-(narrow?18:12), top=18, bottom=narrow?325:355;
+    const baseline=bottom+(gpcr?12:0), height=baseline+(narrow?121:80);
+    const lo=gpcr?30:0, hi=gpcr?65:40;
+    const y=v=>bottom-(100*v-lo)/(hi-lo)*(bottom-top);
+    const step=(right-left)/models.length, x=i=>left+(i+.5)*step;
+    const out=[];
+    for (let t=lo;t<=hi;t+=5) {
+      const py=y(t/100);
+      out.push(`<path class="grid y" d="M${left} ${py}H${right}"/>
+        <text class="tick y" x="${left-7}" y="${py}" dominant-baseline="middle" text-anchor="end">${(t/100).toFixed(2)}</text>`);
     }
+    const stem=gpcr?`V${bottom+1}M${left} ${bottom+10}`:"";
+    out.push(`<path class="axis" fill="none" d="M${left} ${top}${stem}V${baseline}H${right}"/>
+      <text class="axis-label y" transform="translate(${narrow?16:17} ${(top+bottom)/2}) rotate(-90)" text-anchor="middle">
+        <tspan x="0">${label} biological similarity </tspan><tspan x="0" dy="16">(weighted GO MF/BP + EC)</tspan></text>
+      <text class="axis-label x" x="${w/2}" y="${height-9}" text-anchor="middle">Protein model and size</text>`);
+    if (gpcr) out.push(`<path class="axis-break y" d="M${left-4} ${bottom+5}l8 -4m-8 9l8 -4"/>`);
+    const coords=models.map((model,i)=>{
+      const m=panel.models[model];
+      return {model,x:x(i),qwen:y(panel.qwen[metric]),full:y(m.full[metric]),shared:y(m.shared[metric])};
+    });
+    for (const [key,style] of [["qwen","q"],["full","p"],["shared","s"]]) {
+      const d=coords.map((p,i)=>(i?"L":"M")+p.x+" "+p[key]).join("");
+      out.push(`<path class="common-line common-${style}" data-series="${key}" d="${d}"/>`);
+    }
+    for (const p of coords) {
+      const m=panel.models[p.model], parts=names[p.model] || p.model.split("-");
+      const ty=baseline+(narrow?14:23);
+      const tick=narrow ? `<text class="tick x" x="${p.x}" y="${ty}" transform="rotate(-58 ${p.x} ${ty})" text-anchor="end">${parts.join(" ")}</text>`
+        : `<text class="tick x" x="${p.x}" y="${ty}" text-anchor="middle">${parts[0]}<tspan x="${p.x}" dy="16">${parts[1]}</tspan></text>`;
+      const radius=Math.min(narrow?4:5,Math.abs(p.full-p.shared)*.42);
+      const aria=`${p.model}, ${label} biological similarity. PLM full top 10 ${m.full[metric].toFixed(5)}, shared ${m.shared[metric].toFixed(5)}, Qwen3-14B ${panel.qwen[metric].toFixed(5)}. ${m.empty} with no overlap.`;
+      out.push(`<g class="common-point" tabindex="0" role="button" data-model="${p.model}" aria-label="${aria}">
+        <path class="common-guide" d="M${p.x} ${top}V${bottom}"/>
+        <circle class="common-full common-p" cx="${p.x}" cy="${p.full}" r="${radius}"/>
+        <circle class="common-shared common-s" cx="${p.x}" cy="${p.shared}" r="${radius}"/>
+        ${tick}<rect class="hit" x="${p.x-step/2}" width="${step}" y="${top-5}" height="${baseline-top+8}"/>
+      </g>`);
+    }
+    chart.innerHTML=`<svg class="${narrow?"compact":""}" viewBox="0 0 ${w} ${height}" role="group"
+      aria-label="${label} biological similarity by protein model, ${count(panel.n)} starting proteins">${out.join("")}</svg>`;
+    for (const point of chart.querySelectorAll(".common-point")) {
+      point.onpointerenter=point.onfocus=()=>show(point.dataset.model);
+      point.onpointerleave=point.onblur=()=>show();
+      point.onclick=()=>{active=point.dataset.model;show();};
+      point.onkeydown=e=>{
+        if (e.key==="Enter" || e.key===" ") { e.preventDefault(); point.onclick(); }
+      };
+    }
+    show();
   }
-  show();
+  for (const metric of metrics) {
+    const chart=root.querySelector("#common-"+metric+" .common-chart");
+    let width=chart.clientWidth;
+    draw(chart,metric);
+    new ResizeObserver(()=>{
+      if (width!==chart.clientWidth) {width=chart.clientWidth;draw(chart,metric);}
+    }).observe(chart);
+  }
 }
 
 function barChart(data) {

@@ -9,31 +9,34 @@
 .common-q { color:var(--gold); }
 .common-p { color:var(--sky); }
 .common-s { color:var(--mint); }
-.common-key span::before { content:""; display:inline-block; width:15px; height:10px; margin-right:7px; background:currentColor; border-radius:2px; }
-.common-chart { font-variant-numeric:tabular-nums; font-size:14px; margin-top:12px; }
-.common-row { width:100%; display:grid; grid-template-columns:clamp(131px,12vw,168px) minmax(0,1fr); gap:10px; padding:0 66px 0 6px; align-items:center; background:transparent; border:0; border-bottom:1px solid var(--rule); text-align:left; }
-.common-model { padding:6px 0; font-weight:550; overflow-wrap:anywhere; line-height:1.25; }
-.common-model small { display:block; font-weight:400; font-size:12px; margin-top:3px; color:var(--muted); }
-.common-tracks { display:flex; flex-direction:column; justify-content:center; gap:10px; min-height:57px; align-self:stretch; background:linear-gradient(to right,#41505d 1px,transparent 1px) repeat-x; background-size:25% 100%; box-shadow:1px 0 #41505d; }
-.common-bar { display:flex; align-items:center; height:12px; }
-.common-bar i { background:currentColor; border-radius:0 3px 3px 0; flex:none; height:100%; }
-.common-bar b { font-weight:570; margin-left:7px; line-height:1; }
-.common-row.lit { background:#293945; border-radius:5px; }
-.common-row:focus-visible { outline:2px solid var(--sky); outline-offset:2px; }
-.common-scale { height:30px; color:var(--muted); font-size:13px; }
-.common-scale div { display:flex; justify-content:space-between; margin-inline:-.8em; }
-.common-base .common-model { color:var(--gold); }
-.common-axis { text-align:center; margin:14px 0 3px; line-height:1.4; font-weight:550; }
+.common-key span::before { content:""; display:inline-block; width:24px; border-top:3px solid currentColor; margin-right:7px; vertical-align:middle; }
+.common-key .common-q::before { border-top:2px dashed currentColor; }
+.common-chart { margin-top:12px; font-variant-numeric:tabular-nums; }
+.common-chart .tick.x { font-size:12px; font-weight:550; fill:#d5dee8; }
+.common-chart .compact .tick.x { font-size:11px; }
+.common-chart .axis-label { font-size:14px; }
+.common-chart .compact .axis-label {font-size:13px;}
+.common-line { stroke:currentColor; stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round; fill:none; }
+.common-line.common-q { stroke-width:2; stroke-dasharray:7 6; }
+.common-point { cursor:pointer; outline:none; }
+.common-point .hit { fill:transparent; }
+.common-point circle { fill:currentColor; stroke:var(--panel); stroke-width:1.5; }
+.common-point .common-full { fill:var(--panel); stroke:currentColor; stroke-width:2.2; }
+.common-guide { stroke:var(--rule); stroke-width:1; stroke-dasharray:3 5; pointer-events:none; }
+.common-point.lit .common-guide { stroke:#afbece; stroke-dasharray:4 4; }
+.common-point.lit .tick.x { fill:white; font-weight:750; }
+.common-point.lit .common-shared { stroke:white; stroke-width:1.8; }
+.common-point.lit .common-full { fill:var(--sky); stroke:white; stroke-width:1.8; }
+.common-point:focus-visible .hit { stroke:white; stroke-width:1.5; }
+.common-readout { font-size:13px; gap:4px 13px; }
+.common-readout strong { text-align:center; width:100%; }
+.common-readout b { color:inherit; font-weight:650; }
 #common-detail { margin:12px 2px 0; color:var(--muted); font-variant-numeric:tabular-nums; }
 #common-detail b, #common-detail strong { color:var(--text); }
 @media(max-width:1090px) { .common-panels { grid-template-columns:minmax(0,1fr); } }
 @media(max-width:550px) {
-  .common-chart,.common-key,#common-detail { font-size:13px; }
-  .common-row { grid-template-columns:minmax(89px,28%) minmax(0,1fr); gap:6px; padding-inline:3px 52px; }
-  .common-model,.common-bar b { font-size:12px; }
-  .common-model small { font-size:11px; }
-  .common-scale { font-size:11px; }
-  .common-bar b { margin-left:4px; }
+  .common-key,#common-detail { font-size:13px; }
+  .common-readout { font-size:12px; gap:4px 10px; }
 }
 .bar-groups { display:grid; grid-template-columns:minmax(0,8fr) minmax(0,5.5fr) minmax(0,8fr); gap:12px; }
 .bar-panel { min-width:0; overflow-x:auto; }

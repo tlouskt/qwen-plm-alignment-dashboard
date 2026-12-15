@@ -8,8 +8,8 @@
   <title>Protein neighbor similarity · Rhodopsin-family GPCRs · PF00001 · Protein alignment research</title>
   <link rel="stylesheet" href="../assets/plot-menu.css">
   <link rel="stylesheet" href="neighbors.css?v=matched-bio-1">
-  <link rel="stylesheet" href="comparisons.css?v=matched-bio-1">
-  <script defer src="comparisons.js?v=matched-bio-1"></script>
+  <link rel="stylesheet" href="comparisons.css?v=matched-lines-1">
+  <script defer src="comparisons.js?v=matched-lines-1"></script>
   <script defer src="neighbors.js?v=matched-bio-1"></script>
 </head>
 <body data-dataset="gpcr">
@@ -83,13 +83,14 @@
   </details>
   <section id="common" aria-labelledby="common-title">
     <h2 id="common-title">Mean and median for the same 2,048 starting proteins</h2>
-    <p>Qwen3-14B stays fixed. Each starting protein gets one score per list. The mean averages those scores. The median is the middle score after sorting, or the average of the middle two for an even count.</p>
+    <p>Each point summarizes one score per starting protein. The dashed line shows Qwen3-14B’s full top 10. Select a protein model to compare its full list and shared neighbors in both plots.</p>
     <div class="common-key"><span class="common-q">Qwen3-14B full 10</span><span class="common-p">PLM full 10</span><span class="common-s">Shared with Qwen3-14B · no overlap = 0</span></div>
     <div class="common-panels">
-      <figure id="common-mean" aria-labelledby="common-mean-title"><h3 id="common-mean-title">Mean biological similarity</h3><div class="common-chart"></div></figure>
-      <figure id="common-median" aria-labelledby="common-median-title"><h3 id="common-median-title">Median biological similarity</h3><div class="common-chart"></div></figure>
+      <figure id="common-mean" aria-labelledby="common-mean-title"><h3 id="common-mean-title">Mean biological similarity</h3><div class="common-chart"></div><figcaption class="common-readout"></figcaption></figure>
+      <figure id="common-median" aria-labelledby="common-median-title"><h3 id="common-median-title">Median biological similarity</h3><div class="common-chart"></div><figcaption class="common-readout"></figcaption></figure>
     </div>
     <div id="common-detail" aria-live="polite"></div>
+    <p class="note">Models are evenly spaced in order of size. ESM2-3B and ProtT5-XL are both approximately 3B parameters. The mean averages the per-protein scores. The median takes the middle score after sorting, or the average of the middle two for an even count.</p>
     <p class="note"><strong>Annotation coverage · 2,048 of 2,048 included.</strong> All 2,048 GPCRs have a comparable molecular function annotation. No starting proteins were excluded.</p>
     <details class="coverage"><summary>What makes a protein eligible?</summary>
       <p>Its full top 10 for Qwen3-14B and each PLM must contain at least one neighbor with annotations in a category the starting protein also has (GO MF, GO BP or complete EC). For every nonempty overlap, at least one shared neighbor must also meet this test.</p>
