@@ -7,10 +7,10 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Protein neighbor similarity · Rhodopsin-family GPCRs · PF00001 · Protein alignment research</title>
   <link rel="stylesheet" href="../assets/plot-menu.css">
-  <link rel="stylesheet" href="neighbors.css?v=two-sets-1">
-  <link rel="stylesheet" href="comparisons.css?v=two-sets-1">
-  <script defer src="comparisons.js?v=two-sets-1"></script>
-  <script defer src="neighbors.js?v=two-sets-1"></script>
+  <link rel="stylesheet" href="neighbors.css?v=similarity-axes-1">
+  <link rel="stylesheet" href="comparisons.css?v=similarity-axes-1">
+  <script defer src="comparisons.js?v=similarity-axes-1"></script>
+  <script defer src="neighbors.js?v=similarity-axes-1"></script>
 </head>
 <body data-dataset="gpcr">
 <main>
@@ -59,7 +59,7 @@
     </figure>
   </div>
   <p class="note example"><strong>Example · Qwen3-14B × ESM2-150M</strong> &nbsp; x = 4,699 shared neighbor slots / (2,048 × 10) = <b>0.22944</b>. &nbsp; y = mean of 1,529 starting proteins’ shared scores = <b>0.70366</b>.</p>
-  <p class="note">Select a dot for its value and protein count. Double slashes mark axes that start above zero. Each tick represents 0.04 for PLMs, 0.02 for Qwen3 and 0.01 for shared neighbors.</p>
+  <p class="note">Select a dot to trace its score across the chart and see the protein count. Double slashes mark axes that start above zero. Each vertical step is 0.02 for PLMs and 0.005 for Qwen3 and shared neighbors.</p>
   <details class="coverage point-math" id="point-math">
     <summary>How is each x and y value calculated?</summary>
     <p>For starting protein <i>i</i>, let <i>Qᵢ</i> be its ten Qwen3 neighbors, <i>Pᵢ</i> its ten PLM neighbors, and <i>Sᵢ = Qᵢ ∩ Pᵢ</i> the neighbors on both lists.</p>
@@ -73,23 +73,31 @@
     <p>The below-0.30 comparison uses only shared pairs with a weighted score and sequence identity &lt; 0.30 for both displayed means. A starting protein with no qualifying pairs drops out of those means.</p>
   </details>
   <section id="bar-view" aria-labelledby="bar-title">
-    <h2 id="bar-title">The same scores on one scale</h2>
-    <p>Bar height shows mean weighted GO MF/BP + EC. All three groups start at zero. A model’s color matches its dot above.</p>
+    <h2 id="bar-title">Shared neighbors (mean bio similarity)</h2>
+    <p>The bars show the same means as the dots above. All three groups share a scale that starts at zero. Select a bar for the exact value and protein count.</p>
     <figure id="bars">
       <div class="bar-groups">
         <div class="bar-panel" data-plot="full"><h3>PLM full top 10</h3></div>
         <div class="bar-panel" data-plot="qwen"><h3>Qwen3 full top 10</h3></div>
-        <div class="bar-panel" data-plot="shared"><h3>Shared with Qwen3-14B</h3></div>
+        <div class="bar-panel" data-plot="shared"><h3>Shared neighbors</h3></div>
       </div>
       <figcaption aria-live="polite"></figcaption>
     </figure>
     <p class="note">The full lists use all scorable starting proteins. A shared bar includes only proteins with a scorable neighbor on both lists. <a href="#matched">Compare all three on the same proteins</a>.</p>
   </section>
   <section id="comparisons" aria-labelledby="compare-title">
-    <h2 id="compare-title">All 40 model pairs</h2>
-    <p>Each colored cell gives the mean weighted GO MF/BP + EC score for shared neighbors. The gray margins use every scorable starting protein for each model.</p>
+    <h2 id="compare-title">Shared neighbors across all 40 model pairs</h2>
+    <p>Each colored cell shows how closely the neighbors in both top-10 lists match the starting protein’s annotations. A value of 1 means an exact match in every comparable category.</p>
     <figure id="matrix">
-      <div class="matrix-heading"><h3>Shared neighbors</h3><div class="scale"></div></div>
+      <div class="matrix-heading">
+        <h3>Mean biological similarity <span>(weighted GO MF/BP + EC)</span></h3>
+        <div class="scale-key"><span>Lower</span><div class="scale"></div><span>Higher</span></div>
+      </div>
+      <div class="matrix-key">
+        <span><i class="shared-key"></i>Colored cells · shared neighbors</span>
+        <span><i class="full-key"></i>Gray cells · each model’s full top 10, using all scorable proteins</span>
+      </div>
+      <p class="scroll-hint">Scroll across the columns to see all eight PLMs, ordered by size.</p>
       <div class="table-wrap" tabindex="0" role="region" aria-label="Shared scores across five Qwen3 sizes and eight protein models"></div>
       <figcaption aria-live="polite"></figcaption>
     </figure>
@@ -97,7 +105,7 @@
     <div class="compare-controls">
       <label for="checkpoint">Qwen3 checkpoint</label>
       <select id="checkpoint"></select>
-      <span>Select a cell to highlight that pair in all four plots below.</span>
+      <span>Select a cell to highlight that pair in the plots below.</span>
     </div>
     <div class="compare-grid">
       <figure id="matched">
@@ -110,11 +118,32 @@
       <figure id="lowid">
         <h3>Shared pairs below 0.30 sequence identity</h3>
         <p>Only shared pairs with sequence identity below 0.30 in a full-length alignment contribute here. Each starting protein with a score counts once.</p>
-        <div class="key"><span class="s">◆ Weighted GO MF/BP + EC</span><span class="identity">● Sequence identity</span></div>
+        <div class="key"><span class="s">◆ Biological similarity (weighted GO MF/BP + EC)</span><span class="identity">● Sequence identity</span></div>
         <div class="rows"></div>
         <figcaption aria-live="polite"></figcaption>
       </figure>
     </div>
+  </section>
+  <section id="trends" aria-labelledby="trends-title">
+    <h2 id="trends-title">Do the three similarities move together?</h2>
+    <p>Each line follows the same protein models from smallest to largest. Each dot is the mean for neighbors shared with the selected Qwen3 checkpoint. All three lines use the same vertical scale.</p>
+    <figure>
+      <div class="trend-controls">
+        <label>Qwen3 checkpoint <select id="trend-qwen"></select></label>
+        <label>Protein models <select id="trend-models"><option value="all">All 8 PLMs</option><option value="esm2">ESM2 only</option></select></label>
+        <label>Horizontal axis <select id="trend-spacing"><option value="size">Linear size</option><option value="order">Evenly spaced models</option></select></label>
+      </div>
+      <div class="trend-key">
+        <span class="bio">Biological similarity (weighted GO MF/BP + EC)</span>
+        <span class="seq">Sequence identity</span>
+        <span class="names">Name similarity</span>
+      </div>
+      <div class="trend-plot"></div>
+      <p id="trend-explain"></p>
+      <div class="trend-table table-wrap" tabindex="0" role="region" aria-label="Three shared-neighbor means by protein model"></div>
+      <figcaption aria-live="polite"></figcaption>
+    </figure>
+    <p class="note">Biological similarity needs a comparable annotation. Sequence identity and name similarity use every starting protein with a shared neighbor. Each starting protein counts equally within each metric.</p>
   </section>
   <section id="other-metrics" aria-labelledby="other-title">
     <h2 id="other-title">Sequence and name similarity</h2>

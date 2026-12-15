@@ -22,8 +22,12 @@ const axes = {full:"PLM size (parameters)", qwen:"Qwen3 size (parameters)", shar
 const dataset = document.body.dataset.dataset;
 const gpcr = dataset === "gpcr";
 // Bounds and tick spacing in thousandths.
-const yLimits = gpcr ? {full:[360,560,40], qwen:[440,540,20], shared:[680,740,10]}
-                     : {full:[130,180,10], qwen:[160,210,10], shared:[480,550,10]};
+const yLimits = gpcr ? {full:[380,540,20], qwen:[460,510,5], shared:[690,725,5]}
+                     : {full:[135,175,5], qwen:[165,205,5], shared:[480,545,5]};
+const scoreTitle = "Mean biological similarity (weighted GO MF/BP + EC)";
+function scoreLines(spacing) {
+  return `<tspan x="0">Mean biological similarity </tspan><tspan x="0" dy="${spacing}">(weighted GO MF/BP + EC)</tspan>`;
+}
 
 function draw(chart, points, id, show) {
   const available = chart.getBoundingClientRect().width;
@@ -31,12 +35,12 @@ function draw(chart, points, id, show) {
   const width = Math.max(280, available);
   const extra = id==="sequence" || id==="name";
   const shared = id === "shared" || extra, compact = width < 580;
-  const yTitle = id==="sequence" ? "Mean sequence identity" : id==="name" ? "Mean name similarity" : "Mean weighted GO MF/BP + EC";
+  const yTitle = id==="sequence" ? "Mean sequence identity" : id==="name" ? "Mean name similarity" : scoreTitle;
   const xTitle = extra ? "mKNN alignment with "+points[0].qwen : axes[id];
   chart.classList.toggle("compact", compact);
-  const axisLeft = compact ? 48 : 68;
+  const axisLeft = extra ? (compact ? 48 : 68) : (compact ? 71 : 88);
   const left = axisLeft + 18, right = width - 21;
-  const top = 24, bottom = shared ? 380 : 392;
+  const top = 24, bottom = extra ? 380 : 444;
   // A short unscaled stub below the first tick carries each omission mark.
   const baseline = bottom + 18, height = baseline + 61;
   const xStep = gpcr ? .02 : .01;
@@ -52,8 +56,9 @@ function draw(chart, points, id, show) {
   const out = [];
   for (let i = min; i <= max; i += step) {
     const py = y(i / 1000);
-    out.push(`<path class="grid y" d="M${axisLeft} ${py}H${right}"/>
-      <text class="tick y" x="${axisLeft - 8}" y="${py + 4}" text-anchor="end">${(i / 1000).toFixed(2)}</text>`);
+    const minor = step===5 && i%10!==0 ? " minor" : "";
+    out.push(`<path class="grid y${minor}" d="M${axisLeft} ${py}H${right}"/>
+      <text class="tick y" x="${axisLeft - 8}" y="${py + 4}" text-anchor="end">${(i / 1000).toFixed(step===5?3:2)}</text>`);
   }
   const ticks = shared ? Array.from({length:compact?4:7},(_,i)=>({x:xMin+i*xStep*(compact?2:1)})) :
     modelTicks.map(size=>({size}));
@@ -66,8 +71,8 @@ function draw(chart, points, id, show) {
   const xSpine = shared ? `h4M${axisLeft+15} ${baseline}H${right}` : `H${right}`;
   out.push(`<path class="axis" fill="none" d="M${axisLeft} ${top}V${bottom+5}M${axisLeft} ${bottom+15}V${baseline}${xSpine}"/>
     <path class="axis-break y" d="M${axisLeft-4} ${bottom+10}l8 -4m-8 9l8 -4"/>
-    <text class="axis-label y" transform="translate(${compact ? 13 : 18} ${(top+bottom)/2}) rotate(-90)" text-anchor="middle">${yTitle}</text>
-    <text class="axis-label x" x="${(left+right)/2}" y="${height-12}" text-anchor="middle">${xTitle}</text>`);
+    <text class="axis-label y" transform="translate(${compact ? 13 : 18} ${(top+bottom)/2}) rotate(-90)" text-anchor="middle">${extra?yTitle:scoreLines(compact?15:18)}</text>
+    <text class="axis-label x" x="${width<340?width/2:(left+right)/2}" y="${height-12}" text-anchor="middle">${xTitle}</text>`);
   if (shared) out.push(`<path class="axis-break x" d="M${axisLeft+5} ${baseline+4}l4 -8m1 8l4 -8"/>`);
 
   const fontSize = compact ? 12 : 14, leading = fontSize + 2;
@@ -120,7 +125,8 @@ function draw(chart, points, id, show) {
         `<tspan x="${tx}" dy="${j ? leading : 0}">${name}</tspan>`).join("")}</text>
       <text class="value" x="${tx}" y="${ty+names.length*leading}" text-anchor="middle">${value}</text></g>`);
   }
-  chart.innerHTML = `<svg viewBox="0 0 ${width} ${height}" role="group" aria-label="${yTitle} by ${xTitle}">${out.join("")}${leaders.join("")}${marks.join("")}</svg>`;
+  const guide = extra ? "" : `<line class="reading-line" x1="${axisLeft}" x2="${right}"/>`;
+  chart.innerHTML = `<svg viewBox="0 0 ${width} ${height}" role="group" aria-label="${yTitle} by ${xTitle}">${out.join("")}${guide}${leaders.join("")}${marks.join("")}</svg>`;
   for (const mark of chart.querySelectorAll(".point")) {
     const model = mark.dataset.model;
     mark.onpointerenter = mark.onfocus = () => show(model);
@@ -154,6 +160,13 @@ function plot(id, data, checkpoint="Qwen3-14B", initial, onSelect) {
   function show(model=selected, pin=false) {
     if (pin) selected=model;
     const p = points.find(row=>row.model===model);
+    const line=chart.querySelector(".reading-line");
+    if (line) {
+      const cy=chart.querySelector(`.point[data-model="${model}"] .mark`).getAttribute("cy");
+      line.setAttribute("y1",cy);
+      line.setAttribute("y2",cy);
+      line.setAttribute("stroke",colors.get(model));
+    }
     for (const mark of chart.querySelectorAll("[data-model]")) {
       mark.classList.toggle("selected",mark.dataset.model===model);
       mark.setAttribute("aria-pressed",mark.dataset.model===selected);

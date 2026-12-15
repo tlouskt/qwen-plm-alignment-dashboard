@@ -24,6 +24,9 @@ figure p { margin:6px 4px 14px; color:var(--muted); font-size:14px; }
 .chart { width:100%; margin-top:auto; overflow-x:auto; }
 svg { display:block; width:100%; min-width:280px; font-family:inherit; font-variant-numeric:tabular-nums; }
 .grid { stroke:#36424d; stroke-width:1; }
+.grid.minor { stroke:#2d3944; stroke-dasharray:3 4; }
+.reading-line { stroke-dasharray:6 5; stroke-width:1.2; opacity:.6; pointer-events:none; }
+.axis-label tspan+tspan { fill:#c1ced9; font-size:.93em; font-weight:500; }
 .axis { stroke:#8796a3; }
 .tick { fill:var(--muted); font-size:13px; }
 .axis-label { fill:var(--text); font-size:15px; font-weight:600; }
