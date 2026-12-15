@@ -6,10 +6,12 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Protein neighbor similarity · Cohort0 · Protein alignment research</title>
   <link rel="stylesheet" href="../assets/plot-menu.css">
-  <link rel="stylesheet" href="neighbors.css?v=direct-labels-1">
-  <script defer src="neighbors.js?v=top10-axis-ranges-1"></script>
+  <link rel="stylesheet" href="neighbors.css?v=two-sets-1">
+  <link rel="stylesheet" href="comparisons.css?v=two-sets-1">
+  <script defer src="comparisons.js?v=two-sets-1"></script>
+  <script defer src="neighbors.js?v=two-sets-1"></script>
 </head>
-<body>
+<body data-dataset="cohort0">
 <main>
   <nav aria-label="Dashboard">
     <details class="plot-menu"><summary>Plots</summary><div>
@@ -22,31 +24,166 @@
     <a href="../">All reports</a>
   </nav>
   <header>
-    <p>Cohort0 · 2,048 proteins</p>
-    <h1>Biological similarity of protein neighbors</h1>
+    <nav class="tabs" aria-label="Protein cohort">
+      <a href="./" aria-current="page">Cohort0</a>
+      <a href="gpcr.html">GPCR · PF00001</a>
+    </nav>
+    <h1>How similar are the neighbors?</h1>
+    <p>2,048 proteins · human, bacterial, archaeal and viral · cosine similarity · top 10</p>
+    <p class="intro">Each dot shows how closely the neighbors match the starting protein’s annotations. A pair score of 1 means an exact match across the categories both proteins have. <a href="#score">How the score works</a></p>
+    <details class="coverage">
+      <summary>Why do only 1,928 or 1,929 proteins have a full top-10 score?</summary>
+      <p>Of 2,048 proteins, 121 lack both molecular function and biological process annotations. Two of those have a complete four-part EC number. That leaves 119 without any usable annotation and 1,929 with at least one.</p>
+      <p>Some models score 1,928. For example, one protein has only an EC number, and none of its ten ESM2-150M neighbors has a complete EC number. We leave that comparison unscored. If two proteins have annotations in a common category but no matching terms, their score is zero.</p>
+      <p>Every protein stays in the neighbor search and mKNN calculation. A shared score also requires a scorable neighbor present in both lists.</p>
+    </details>
   </header>
   <noscript>Enable JavaScript to view the protein models.</noscript>
   <div class="plots">
     <figure id="full" aria-labelledby="full-title">
       <h2 id="full-title">Full top 10 by protein model</h2>
-      <p>Each model picks 10 neighbors by protein sequence. The mean includes every starting protein with a score.</p>
+      <p>Each protein language model (PLM) picks ten neighbors from sequence embeddings. Size uses the nominal parameter count of the full checkpoint.</p>
       <div class="chart"></div>
       <figcaption aria-live="polite"></figcaption>
     </figure>
     <figure id="qwen" aria-labelledby="qwen-title">
       <h2 id="qwen-title">Full top 10 by Qwen3 size</h2>
-      <p>Each Qwen3 size picks 10 neighbors using protein names. The mean includes every starting protein with a score.</p>
+      <p>Each Qwen3 checkpoint picks ten neighbors from protein names. Both full top-10 charts include every starting protein with a score.</p>
       <div class="chart"></div>
       <figcaption aria-live="polite"></figcaption>
     </figure>
     <figure id="shared" aria-labelledby="shared-title">
       <h2 id="shared-title">Neighbors shared with <span>Qwen3-14B</span></h2>
-      <p>Each dot pairs one protein model with Qwen3-14B. Similarity uses only neighbors in both top 10 lists. mKNN measures overlap across all 2,048 proteins.</p>
+      <p>Each dot is one PLM paired with Qwen3-14B. The vertical axis scores neighbors in both lists. The horizontal axis shows the mean fraction shared across all 2,048 proteins. An mKNN of 0.20 means two shared neighbors out of ten on average.</p>
       <div class="chart"></div>
       <figcaption aria-live="polite"></figcaption>
     </figure>
   </div>
-  <p class="note">Each starting protein counts equally. The full top-10 y-axes run from 0.13 to 0.18 for protein models and 0.16 to 0.21 for Qwen3. Each grid step is 0.01 in both plots. The shared plot includes only proteins with a scorable shared neighbor. A double slash marks an axis that skips the range from zero to its first tick. Select a dot for the mean and protein count.</p>
+  <p class="note example"><strong>Example · Qwen3-14B × ESM2-150M</strong> &nbsp; x = 3,404 shared neighbor slots / (2,048 × 10) = <b>0.16621</b>. &nbsp; y = mean of 1,227 starting proteins’ shared scores = <b>0.50802</b>.</p>
+  <p class="note">Select a dot for its value and protein count. Double slashes mark axes that start above zero. Each vertical step is 0.01. The three plots start at different values.</p>
+  <details class="coverage audit">
+    <summary>Why does ESM2-150M dip?</summary>
+    <p>The saved embeddings reproduce all 2,048 ESM2-150M neighbor lists exactly. The full top-10 dip persists when all five ESM2 sizes use the same starting proteins. Most of the larger dip for shared neighbors reflects which proteins have a score at each size.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Starting proteins</th><th>35M</th><th>150M</th><th>650M</th></tr></thead>
+      <tbody>
+        <tr><th>Full top 10 · same 1,927 across five sizes</th><td>0.14410</td><td>0.14053</td><td>0.14243</td></tr>
+        <tr><th>Shared with 14B · each size’s own proteins</th><td>0.52298</td><td>0.50802</td><td>0.52087</td></tr>
+        <tr><th>Shared with 14B · same 982 across these three sizes</th><td>0.59236</td><td>0.58960</td><td>0.58952</td></tr>
+        <tr><th>Shared with 14B · same 855 across five sizes</th><td>0.63755</td><td>0.63712</td><td>0.63776</td></tr>
+      </tbody>
+    </table></div>
+    <p>For example, 35M and 150M score 1,218 and 1,227 starting proteins with Qwen3-14B. Only 1,081 occur in both groups. Requiring overlap at all five sizes selects proteins that consistently have a scorable match. Compare sizes within a row.</p>
+  </details>
+  <details class="coverage point-math" id="point-math">
+    <summary>How is each x and y value calculated?</summary>
+    <p>For starting protein <i>i</i>, let <i>Qᵢ</i> be its ten Qwen3 neighbors, <i>Pᵢ</i> its ten PLM neighbors, and <i>Sᵢ = Qᵢ ∩ Pᵢ</i> the neighbors on both lists.</p>
+    <div class="math">x<sub>full</sub> = model size &nbsp;·&nbsp; x<sub>shared</sub> = mKNN = (1 / 2,048) ∑<sub>i=1</sub><sup>2,048</sup> |Sᵢ| / 10</div>
+    <p>The two size axes are linear and start at zero. M means million parameters and B means billion. ESM2-3B and <a href="https://huggingface.co/Rostlab/prot_t5_xl_uniref50">ProtT5-XL</a> share the 3B tick. ProtT5 neighbors use the encoder representation.</p>
+    <p>For any pair score <i>f(i, j)</i> defined below and list <i>Gᵢ</i> equal to <i>Qᵢ</i>, <i>Pᵢ</i> or <i>Sᵢ</i>, count only neighbors with a valid score.</p>
+    <div class="math">nᵢ = ∑<sub>j ∈ Gᵢ</sub> 1[f(i, j) is defined] &nbsp; · &nbsp;
+      aᵢ = (1 / nᵢ) ∑<sub>j ∈ Gᵢ, f defined</sub> f(i, j)</div>
+    <div class="math">I = {i ∣ nᵢ &gt; 0} &nbsp; · &nbsp; y = (1 / |I|) ∑<sub>i ∈ I</sub> aᵢ</div>
+    <p>Each protein contributes one mean. For a shared dot, a heatmap cell and its three-way comparison, use the starting proteins with a valid shared mean. That also guarantees both full lists have a score. For a full top-10 dot, use that model’s own scorable starting proteins.</p>
+    <p>The below-0.30 comparison uses only shared pairs with a weighted score and sequence identity &lt; 0.30 for both displayed means. A starting protein with no qualifying pairs drops out of those means.</p>
+  </details>
+  <section id="bar-view" aria-labelledby="bar-title">
+    <h2 id="bar-title">The same scores on one scale</h2>
+    <p>Bar height shows mean weighted GO MF/BP + EC. All three groups start at zero. A model’s color matches its dot above.</p>
+    <figure id="bars">
+      <div class="bar-groups">
+        <div class="bar-panel" data-plot="full"><h3>PLM full top 10</h3></div>
+        <div class="bar-panel" data-plot="qwen"><h3>Qwen3 full top 10</h3></div>
+        <div class="bar-panel" data-plot="shared"><h3>Shared with Qwen3-14B</h3></div>
+      </div>
+      <figcaption aria-live="polite"></figcaption>
+    </figure>
+    <p class="note">The full lists use all scorable starting proteins. A shared bar includes only proteins with a scorable neighbor on both lists. <a href="#matched">Compare all three on the same proteins</a>.</p>
+  </section>
+  <section id="comparisons" aria-labelledby="compare-title">
+    <h2 id="compare-title">All 40 model pairs</h2>
+    <p>Each colored cell gives the mean weighted GO MF/BP + EC score for shared neighbors. The gray margins use every scorable starting protein for each model.</p>
+    <figure id="matrix">
+      <div class="matrix-heading"><h3>Shared neighbors</h3><div class="scale"></div></div>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Shared scores across five Qwen3 sizes and eight protein models"></div>
+      <figcaption aria-live="polite"></figcaption>
+    </figure>
+    <p class="note">Across all 40 pairs, shared neighbors scored higher than either full list when all three means used the same starting proteins. The chart below shows that comparison for one Qwen3 size at a time.</p>
+    <div class="compare-controls">
+      <label for="checkpoint">Qwen3 checkpoint</label>
+      <select id="checkpoint"></select>
+      <span>Select a cell to highlight that pair in all four plots below.</span>
+    </div>
+    <div class="compare-grid">
+      <figure id="matched">
+        <h3>Full top 10 and shared neighbors</h3>
+        <p>Within each row, all three means use the same starting proteins. Both full lists include the shared neighbors. Counts can change between rows.</p>
+        <div class="key"><span class="q">○ Qwen3 full 10</span><span class="p">□ PLM full 10</span><span class="s">◆ Shared</span></div>
+        <div class="rows"></div>
+        <figcaption aria-live="polite"></figcaption>
+      </figure>
+      <figure id="lowid">
+        <h3>Shared pairs below 0.30 sequence identity</h3>
+        <p>Only shared pairs with sequence identity below 0.30 in a full-length alignment contribute here. Each starting protein with a score counts once.</p>
+        <div class="key"><span class="s">◆ Weighted GO MF/BP + EC</span><span class="identity">● Sequence identity</span></div>
+        <div class="rows"></div>
+        <figcaption aria-live="polite"></figcaption>
+      </figure>
+    </div>
+  </section>
+  <section id="other-metrics" aria-labelledby="other-title">
+    <h2 id="other-title">Sequence and name similarity</h2>
+    <p>Neighbors shared with <strong id="metric-checkpoint">Qwen3-14B</strong> · <a href="#checkpoint">Change checkpoint</a>. These plots include every shared pair, regardless of annotation or sequence identity. Select a dot to compare both full lists on the same starting proteins.</p>
+    <div class="compare-grid">
+      <figure id="sequence">
+        <h3>Sequence identity</h3>
+        <p>How often do the aligned amino acids match? Gaps count in the alignment length.</p>
+        <div class="chart"></div><figcaption aria-live="polite"></figcaption>
+        <div class="math">f<sub>seq</sub>(i, j) = (1 / L) ∑<sub>ℓ=1</sub><sup>L</sup> 1[a<sub>iℓ</sub> = a<sub>jℓ</sub> ∈ A₂₀]</div>
+        <p><i>L</i> counts every column of the global alignment, including end gaps. The indicator is 1 for identical standard amino acids and 0 otherwise. We use BLOSUM62, a −10 gap opening score and a −0.5 extension score.</p>
+      </figure>
+      <figure id="name">
+        <h3>Name similarity</h3>
+        <p>How similar are the protein names supplied to Qwen3? Matching character strings contribute more when they are rare.</p>
+        <div class="chart"></div><figcaption aria-live="polite"></figcaption>
+        <div class="math">f<sub>name</sub>(i, j) = (vᵢ · vⱼ) / (‖vᵢ‖₂ ‖vⱼ‖₂)</div>
+        <p>For each 3–5 character string <i>g</i> in a lowercased name, <i>vᵢ(g) = countᵢ(g) [1 + ln(2,049 / (1 + df(g)))]</i>. Here <i>df(g)</i> counts names containing <i>g</i> among all 2,048 names in this cohort.</p>
+      </figure>
+    </div>
+    <p class="note">Both plots use x = mKNN and y = the mean of the per-protein shared scores. <a href="#point-math">See the averaging equations</a>.</p>
+  </section>
+  <section id="score" aria-labelledby="score-title">
+    <h2 id="score-title">How the score works</h2>
+    <div class="explanation">
+      <figure class="diagram">
+        <svg viewBox="0 0 360 162" role="img" aria-label="Example with two shared neighbors in two lists of ten. The shared neighbors belong to both full lists.">
+          <defs><clipPath id="left-set"><circle cx="136" cy="80" r="72"/></clipPath></defs>
+          <circle cx="136" cy="80" r="72" fill="#65d9aa" fill-opacity=".12" stroke="#65d9aa" stroke-width="2"/>
+          <circle cx="224" cy="80" r="72" fill="#77baff" fill-opacity=".12" stroke="#77baff" stroke-width="2"/>
+          <circle cx="224" cy="80" r="72" clip-path="url(#left-set)" fill="#ef8f87" fill-opacity=".48"/>
+          <g text-anchor="middle" font-size="13" font-weight="650"><text x="111" y="77" fill="#88dfbd">Qwen3</text><text x="111" y="96" fill="#88dfbd">10</text>
+          <text x="249" y="77" fill="#99caff">PLM</text><text x="249" y="96" fill="#99caff">10</text>
+          <text x="180" y="77" fill="#fff" font-size="11">Shared</text><text x="180" y="96" fill="#fff">2</text></g>
+        </svg>
+        <figcaption>Example for one protein · 2 shared out of 10 gives a local mKNN of 0.20.</figcaption>
+      </figure>
+      <div class="formula">
+        <h3>Compare one starting protein with one neighbor</h3>
+        <p>Use only categories both have. GO MF describes molecular function, GO BP describes biological process, and EC identifies enzyme activity. A rarer term earns more weight within this cohort.</p>
+        <div class="equation"><strong>Pair score =</strong><span><span>Weight of terms on both proteins</span><span>Weight of all distinct terms on either protein</span></span></div>
+        <div class="math">f<sub>GO+EC</sub>(i, j) =
+          <span class="fraction"><span>∑<sub>t ∈ Tᵢ ∩ Tⱼ</sub> w(t)</span><span>∑<sub>t ∈ Tᵢ ∪ Tⱼ</sub> w(t)</span></span>
+        </div>
+        <p><i>Tᵢ</i> and <i>Tⱼ</i> contain distinct terms from categories present in both proteins. If there is no comparable category, the score is undefined. Each term retains its category.</p>
+        <p><b>Term weight</b> <i>w(t)</i> = log₂((1,929 + 1) / proteins with that term). The first number counts proteins with any eligible annotation in this cohort.</p>
+        <p>Average scorable neighbors for each starting protein, then average those protein means equally. Missing comparisons stay out of the mean. A measured zero stays in.</p>
+        <details><summary>Annotation and alignment rules</summary>
+          <p>We use exact direct GO annotations, including electronic evidence (IEA), and complete four-part EC numbers. We exclude NOT qualifiers, ND evidence and ontology roots. We add no ancestor terms. Weights are computed separately for each cohort.</p>
+          <p>Neighbors use cosine similarity and exclude the starting protein. Qwen3 uses the original name prompt and S/512 protocol. Sequence identity counts identical canonical amino acids divided by all alignment columns, including gaps, in a global BLOSUM62 alignment.</p>
+        </details>
+      </div>
+    </div>
+  </section>
 </main>
 </body>
 </html>
