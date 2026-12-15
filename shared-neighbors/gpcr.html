@@ -8,9 +8,9 @@
   <title>Protein neighbor similarity · Rhodopsin-family GPCRs · PF00001 · Protein alignment research</title>
   <link rel="stylesheet" href="../assets/plot-menu.css">
   <link rel="stylesheet" href="neighbors.css?v=bio-mknn-1">
-  <link rel="stylesheet" href="comparisons.css?v=bio-mknn-1">
-  <script defer src="comparisons.js?v=bio-mknn-1"></script>
-  <script defer src="neighbors.js?v=bio-mknn-1"></script>
+  <link rel="stylesheet" href="comparisons.css?v=bio-toggle-1">
+  <script defer src="comparisons.js?v=bio-toggle-1"></script>
+  <script defer src="neighbors.js?v=bio-toggle-1"></script>
 </head>
 <body data-dataset="gpcr">
 <main>
@@ -30,10 +30,10 @@
     </nav>
     <h1>How similar are the neighbors?</h1>
     <p>2,048 rhodopsin-family GPCRs · cosine similarity · top 10</p>
-    <p class="intro">mKNN measures how often the models choose the same neighbors. Conditional similarity tells you how similar those neighbors are to the starting protein. Bio-weighted mKNN combines both measurements. <a href="#point-math">How the scores work</a></p>
+    <p class="intro">mKNN measures how often the models choose the same neighbors. Conditional similarity tells you how similar those neighbors are to the starting protein.<span data-weighted> Bio-weighted mKNN combines both measurements.</span> <a href="#point-math">How the scores work</a></p>
     <details class="coverage">
       <summary>Which GPCRs have a score?</summary>
-      <p>All 2,048 GPCRs have a molecular function annotation. Every shared GPCR pair can be scored, so the matched and all-overlap views agree. With no shared neighbors, conditional similarity is undefined and bio-weighted mKNN is zero.</p>
+      <p>All 2,048 GPCRs have a molecular function annotation. Every shared GPCR pair can be scored, so the matched and all-overlap views agree. With no shared neighbors, conditional similarity is undefined<span data-weighted> and bio-weighted mKNN is zero</span>.</p>
     </details>
     <a class="download" href="model_pair_summary_PF00001.csv?v=bio-mknn-1" download>Download all 40 model comparisons (CSV)</a>
   </header>
@@ -55,8 +55,12 @@
   <div class="pair-tools">
     <label for="checkpoint">Qwen3 checkpoint</label>
     <select id="checkpoint" aria-label="Qwen3 checkpoint for shared neighbors"></select>
+    <label class="weight-option" for="show-weighted">
+      <input type="checkbox" role="switch" id="show-weighted" aria-controls="weighted weighted-pppl weighted-math" autocomplete="off">
+      Show bio-weighted mKNN
+    </label>
     <nav aria-label="Shared neighbor plots">
-      <a href="#shared">mKNN</a><a href="#pppl">PPPL</a><a href="#breakdown">mKNN breakdown</a><a href="#common">Mean &amp; median</a>
+      <a href="#shared">mKNN</a><a href="#pppl">PPPL</a><a href="#breakdown" data-weighted>mKNN breakdown</a><a href="#common">Mean &amp; median</a>
       <a href="#bar-view">Bars</a><a href="#comparisons">Heatmap</a><a href="#other-metrics">Sequence &amp; name</a>
     </nav>
   </div>
@@ -68,10 +72,11 @@
       </div>
       <div class="chart"></div><figcaption aria-live="polite"></figcaption>
     </figure>
-    <figure id="weighted" aria-labelledby="weighted-title">
-      <h2 id="weighted-title">Bio-weighted mKNN vs. mKNN</h2>
+    <figure id="weighted" data-weighted aria-labelledby="breakdown">
+      <h2 id="breakdown">Bio-weighted mKNN by protein model</h2>
       <div>
-        <p>Sum each protein’s shared biological scores, divide by 10, then average all 2,048 proteins. No overlap contributes zero. Both axes count overlap, so sharing more neighbors can raise both scores.</p>
+        <p>The number above each bar is raw mKNN. Green sums the shared scores and blue sums 1 minus each score. Both totals are divided by 20,480 (2,048 proteins × 10 neighbors). All shared GPCR pairs are scorable, so the gray segment is zero.</p>
+        <div class="stack-key"><span>Bio-weighted mKNN</span><span>Biological mismatch</span><span>Unscored overlap</span></div>
       </div>
       <div class="chart"></div><figcaption aria-live="polite"></figcaption>
     </figure>
@@ -79,25 +84,19 @@
       <h2 id="pppl-title">Conditional biological similarity vs. PPPL</h2>
       <div>
         <p>Each dot keeps its conditional score with <span data-checkpoint>Qwen3-14B</span>. The x-axis shows the protein model’s median sequence pseudo-perplexity (PPPL) across all 2,048 proteins.</p>
-        <p class="availability">Both PPPL charts show six models. ESM2-3B and ProteinGLM-1B-MLM lack complete GPCR PPPL.</p>
+        <p class="availability">Six models have complete PPPL scores. ESM2-3B and ProteinGLM-1B-MLM lack complete GPCR PPPL.</p>
       </div>
       <div class="chart"></div><figcaption aria-live="polite"></figcaption>
     </figure>
-    <figure id="weighted-pppl" aria-labelledby="weighted-pppl-title">
+    <figure id="weighted-pppl" data-weighted aria-labelledby="weighted-pppl-title">
       <h2 id="weighted-pppl-title">Bio-weighted mKNN vs. PPPL</h2>
       <div>
-        <p>The same median PPPL values are paired with bio-weighted mKNN for <span data-checkpoint>Qwen3-14B</span>. The score can rise when the models share more neighbors, even if their average similarity falls.</p>
+        <p>Each dot pairs a protein model’s median sequence PPPL with its bio-weighted mKNN for <span data-checkpoint>Qwen3-14B</span>. PPPL measures how well the model predicts masked amino acids. Lower values indicate better predictions.</p>
       </div>
       <div class="chart"></div><figcaption aria-live="polite"></figcaption>
     </figure>
   </div>
   <p class="note">Choose a dot or bar to follow the same model pair across charts. Double slashes mark axes that start above zero. Each score has its own vertical scale.</p>
-  <figure id="breakdown" aria-labelledby="breakdown-title">
-    <h2 id="breakdown-title">What makes up mKNN with <span data-checkpoint>Qwen3-14B</span>?</h2>
-    <p>The full bar is ordinary mKNN. A shared neighbor with a score of 0.8 contributes 0.08 to the starting protein’s bio-weighted mKNN and 0.02 to dissimilarity. Missing annotations stay separate. All shared GPCR pairs have a score, so the unscored part is zero.</p>
-    <div class="stack-key"><span>Bio-weighted mKNN</span><span>Dissimilarity</span><span>Unscored</span></div>
-    <div class="chart"></div><figcaption aria-live="polite"></figcaption>
-  </figure>
   <details class="coverage point-math" id="point-math">
     <summary>How are the points and protein counts calculated?</summary>
     <p>For starting protein <i>i</i>, Qᵢ and Pᵢ are the Qwen3 and protein model top 10. Sᵢ contains the neighbors in both. Vᵢ contains the shared neighbors with a comparable GO or EC category. Each model pair has its own group of scored proteins, I.</p>
@@ -108,12 +107,14 @@
     <div class="math">2,048 = |I| + #{i : |Sᵢ| &gt; 0, |Vᵢ| = 0} + #{i : |Sᵢ| = 0}</div>
     <p>mKNN uses the original top 10 for every starting protein, including proteins with no shared neighbors. An mKNN of 0.20 means two shared neighbors on average.</p>
     <div class="math">mKNN = (1 / 2,048) ∑<sub>i=1</sub><sup>2,048</sup> |Sᵢ| / 10</div>
-    <p>Bio-weighted mKNN uses the same 20,480 slots as ordinary mKNN. For each scorable shared pair, let <i>bᵢⱼ</i> be its weighted GO MF/BP + EC similarity. Unscored pairs contribute only to the unscored component.</p>
-    <div class="math">Bio-weighted mKNN = ∑ᵢ ∑<sub>j ∈ Vᵢ</sub> bᵢⱼ / 20,480<br>
-      Dissimilarity = ∑ᵢ ∑<sub>j ∈ Vᵢ</sub> (1 − bᵢⱼ) / 20,480<br>
-      Unscored = ∑ᵢ (|Sᵢ| − |Vᵢ|) / 20,480<br>
-      mKNN = Bio-weighted mKNN + Dissimilarity + Unscored</div>
-    <p>For example, two shared neighbors scoring 1.0 and 0.4 give conditional similarity (1.0 + 0.4) / 2 = 0.70 and bio-weighted mKNN (1.0 + 0.4) / 10 = 0.14 for that protein. Its ordinary mKNN is 0.20.</p>
+    <div id="weighted-math" data-weighted>
+      <p>Bio-weighted mKNN uses the same 20,480 slots as ordinary mKNN. For each scorable shared pair, let <i>bᵢⱼ</i> be its weighted GO MF/BP + EC similarity. Unscored pairs contribute only to the unscored component.</p>
+      <div class="math">Bio-weighted mKNN = ∑ᵢ ∑<sub>j ∈ Vᵢ</sub> bᵢⱼ / 20,480<br>
+        Biological mismatch = ∑ᵢ ∑<sub>j ∈ Vᵢ</sub> (1 − bᵢⱼ) / 20,480<br>
+        Unscored overlap = ∑ᵢ (|Sᵢ| − |Vᵢ|) / 20,480<br>
+        Raw mKNN = Bio-weighted mKNN + Biological mismatch + Unscored overlap</div>
+      <p>For example, two shared neighbors scoring 1.0 and 0.4 give conditional similarity (1.0 + 0.4) / 2 = 0.70 and bio-weighted mKNN (1.0 + 0.4) / 10 = 0.14 for that protein. Its ordinary mKNN is 0.20.</p>
+    </div>
     <div class="math">PPPLᵢ = exp(− ∑<sub>t ∈ Rᵢ</sub> ln p<sub>M</sub>(aᵢₜ | contextᵢₜ) / |Rᵢ|) &nbsp; · &nbsp; x<sub>PPPL</sub> = median<sub>i = 1,…,2048</sub> PPPLᵢ</div>
     <p>Rᵢ contains the standard amino acid positions in the first 511 residues, or the whole sequence if shorter. We mask one target at a time. Each accession contributes once. Models use their own vocabularies and scoring methods, so PPPL may differ in calibration across model families.</p>
     <p>Each full top-10 plot gives every model one evenly spaced position, ordered by nominal parameter count. M means million parameters and B means billion. ESM2-3B and <a href="https://huggingface.co/Rostlab/prot_t5_xl_uniref50">ProtT5-XL</a> each have about 3B parameters and appear at separate ticks. ProtT5 neighbors use the encoder representation.</p>

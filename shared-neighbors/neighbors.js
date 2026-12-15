@@ -35,8 +35,8 @@ function draw(chart, points, id, show) {
   const width = Math.max(280, available);
   const extra = id==="sequence" || id==="name";
   const pppl = id==="pppl" || id==="weighted-pppl";
-  const weighted = id==="weighted" || id==="weighted-pppl";
-  const shared = id==="shared" || pppl || weighted || extra, compact = width < 580;
+  const weighted = id==="weighted-pppl";
+  const shared = id==="shared" || pppl || extra, compact = width < 580;
   const yTitle = weighted ? "Bio-weighted mKNN" :
     id==="sequence" ? "Mean sequence identity" : id==="name" ? "Mean name similarity" : scoreTitle;
   const xTitle = pppl ? axes.pppl : shared ? "mKNN alignment with "+points[0].qwen : axes[id];
@@ -163,8 +163,8 @@ function plot(id, data, initial, onSelect) {
   const reading = figure.querySelector("figcaption");
   const metric = id==="sequence" ? "seq" : id==="name" ? "name" : "bio";
   const pppl = id==="pppl" || id==="weighted-pppl";
-  const weighted = id==="weighted" || id==="weighted-pppl";
-  const shared = id==="shared" || pppl || weighted || metric!=="bio";
+  const weighted = id==="weighted-pppl";
+  const shared = id==="shared" || pppl || metric!=="bio";
   const reference = metric!=="bio" && document.getElementById("overlap-mode").value==="all";
   const key = weighted ? "mknn_bio" : metric==="bio" ? "shared_bio_cond_mean" : `shared_${metric}_${reference?"all_overlap":"matched"}_mean`;
   const rows = shared ? data.points.map(p=>({
@@ -205,8 +205,8 @@ function plot(id, data, initial, onSelect) {
       "<span>Complete PPPL unavailable for this model</span>";
     if (weighted) {
       reading.innerHTML = label+coord+`<span>Bio-weighted mKNN <b>${p.mknn_bio.toFixed(5)}</b></span>
-        <span>Dissimilarity <b>${p.mknn_dissim.toFixed(5)}</b></span>
-        <span>Unscored <b>${p.mknn_unscored.toFixed(5)}</b></span>`+countsHTML(p);
+        <span>Biological mismatch <b>${p.mknn_dissim.toFixed(5)}</b></span>
+        <span>Unscored overlap <b>${p.mknn_unscored.toFixed(5)}</b></span>`+countsHTML(p);
       return;
     }
     const details = reference ?
