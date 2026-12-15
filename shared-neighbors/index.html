@@ -8,9 +8,9 @@
   <title>Protein neighbor similarity · Cohort0 · Protein alignment research</title>
   <link rel="stylesheet" href="../assets/plot-menu.css">
   <link rel="stylesheet" href="neighbors.css?v=matched-bio-1">
-  <link rel="stylesheet" href="comparisons.css?v=matched-lines-1">
-  <script defer src="comparisons.js?v=matched-lines-1"></script>
-  <script defer src="neighbors.js?v=matched-bio-1"></script>
+  <link rel="stylesheet" href="comparisons.css?v=sequence-only-1">
+  <script defer src="comparisons.js?v=sequence-only-1"></script>
+  <script defer src="neighbors.js?v=sequence-only-1"></script>
 </head>
 <body data-dataset="cohort0">
 <main>
@@ -143,53 +143,22 @@
       <figcaption aria-live="polite"></figcaption>
     </figure>
     <p class="note">No overlap counts as zero. Each row uses the same starting proteins across all eight PLMs. The eligible proteins can differ between Qwen3 checkpoints. Select a cell to see its count and the number with no overlap.</p>
+  </section>
+  <section id="other-metrics" aria-labelledby="other-title">
+    <h2 id="other-title">Sequence identity vs. mKNN alignment</h2>
     <div class="compare-controls">
       <label for="checkpoint">Qwen3 checkpoint</label>
       <select id="checkpoint"></select>
-      <span>Select a cell to highlight that pair in the plots below.</span>
+      <span>Select a heatmap cell above to highlight the same model pair here.</span>
     </div>
-  </section>
-  <section id="trends" aria-labelledby="trends-title">
-    <h2 id="trends-title">Do the three similarities move together?</h2>
-    <p>Each line follows the same protein models from smallest to largest. Each dot is the mean for neighbors shared with the selected Qwen3 checkpoint. All three lines use the same vertical scale.</p>
-    <figure>
-      <div class="trend-controls">
-        <label>Qwen3 checkpoint <select id="trend-qwen"></select></label>
-        <label>Protein models <select id="trend-models"><option value="all">All 8 PLMs</option><option value="esm2">ESM2 only</option></select></label>
-        <label>Horizontal axis <select id="trend-spacing"><option value="size">Linear size</option><option value="order">Evenly spaced models</option></select></label>
-      </div>
-      <div class="trend-key">
-        <span class="bio">Biological similarity (weighted GO MF/BP + EC)</span>
-        <span class="seq">Sequence identity</span>
-        <span class="names">Name similarity</span>
-      </div>
-      <div class="trend-plot"></div>
-      <p id="trend-explain"></p>
-      <div class="trend-table table-wrap" tabindex="0" role="region" aria-label="Three shared-neighbor means by protein model"></div>
-      <figcaption aria-live="polite"></figcaption>
+    <figure id="sequence" aria-labelledby="sequence-title">
+      <h3 id="sequence-title">Neighbors shared with <span id="metric-checkpoint">Qwen3-14B</span></h3>
+      <p>Each dot shows the mean sequence identity for starting proteins with at least one shared neighbor. Select a dot to compare both full lists on those same proteins.</p>
+      <div class="chart"></div><figcaption aria-live="polite"></figcaption>
+      <div class="math">f<sub>seq</sub>(i, j) = (1 / L) ∑<sub>ℓ=1</sub><sup>L</sup> 1[a<sub>iℓ</sub> = a<sub>jℓ</sub> ∈ A₂₀]</div>
+      <p><i>L</i> counts every column of the global alignment, including end gaps. The indicator is 1 for identical standard amino acids and 0 otherwise. We use BLOSUM62, a −10 gap opening score and a −0.5 extension score.</p>
     </figure>
-    <p class="note">Biological similarity counts zero for no overlap and uses the same proteins across all eight PLMs for a given Qwen3 checkpoint. Sequence identity and name similarity use only proteins with shared neighbors. Select a model to see each count.</p>
-  </section>
-  <section id="other-metrics" aria-labelledby="other-title">
-    <h2 id="other-title">Sequence and name similarity</h2>
-    <p>Neighbors shared with <strong id="metric-checkpoint">Qwen3-14B</strong> · <a href="#checkpoint">Change checkpoint</a>. These plots include every shared pair, regardless of annotation or sequence identity. Select a dot to compare both full lists on the same starting proteins.</p>
-    <div class="compare-grid">
-      <figure id="sequence">
-        <h3>Sequence identity</h3>
-        <p>How often do the aligned amino acids match? Gaps count in the alignment length.</p>
-        <div class="chart"></div><figcaption aria-live="polite"></figcaption>
-        <div class="math">f<sub>seq</sub>(i, j) = (1 / L) ∑<sub>ℓ=1</sub><sup>L</sup> 1[a<sub>iℓ</sub> = a<sub>jℓ</sub> ∈ A₂₀]</div>
-        <p><i>L</i> counts every column of the global alignment, including end gaps. The indicator is 1 for identical standard amino acids and 0 otherwise. We use BLOSUM62, a −10 gap opening score and a −0.5 extension score.</p>
-      </figure>
-      <figure id="name">
-        <h3>Name similarity</h3>
-        <p>How similar are the protein names supplied to Qwen3? Matching character strings contribute more when they are rare.</p>
-        <div class="chart"></div><figcaption aria-live="polite"></figcaption>
-        <div class="math">f<sub>name</sub>(i, j) = (vᵢ · vⱼ) / (‖vᵢ‖₂ ‖vⱼ‖₂)</div>
-        <p>For each 3–5 character string <i>g</i> in a lowercased name, <i>vᵢ(g) = countᵢ(g) [1 + ln(2,049 / (1 + df(g)))]</i>. Here <i>df(g)</i> counts names containing <i>g</i> among all 2,048 names in this cohort.</p>
-      </figure>
-    </div>
-    <p class="note">Both plots use x = mKNN and y = the mean of the per-protein shared scores. <a href="#point-math">See the averaging equations</a>.</p>
+    <p class="note">mKNN uses all 2,048 starting proteins. Sequence identity averages the shared neighbors for each starting protein, then gives each protein with a score equal weight. <a href="#point-math">See the averaging equations</a>.</p>
   </section>
   <section id="score" aria-labelledby="score-title">
     <h2 id="score-title">How the score works</h2>

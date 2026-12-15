@@ -99,11 +99,10 @@ h3 { margin:0 4px; line-height:1.35; letter-spacing:-.015em; font-size:19px; }
 button,select { font:inherit; color:inherit; cursor:pointer; }
 #matrix button { display:block; width:100%; padding:12px 0; font-weight:620; font-size:15px; border-radius:4px; border:none; }
 #matrix button:is(.highlight,:hover,:focus-visible) { box-shadow:0 0 0 2px #fff,inset 0 0 0 2px #182028; }
-.compare-controls { margin:24px 2px 14px; }
+.compare-controls { margin:12px 2px 14px; }
 .compare-controls label { font-weight:600; }
 .compare-controls span { font-size:14px; color:var(--muted); }
 select { background:#26323e; border-radius:7px; border:1px solid #536679; font-weight:600; font-size:15px; padding:7px 12px; }
-.compare-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; }
 .explanation { display:grid; grid-template-columns:minmax(245px,1fr) minmax(0,2fr); gap:28px; margin-top:16px; }
 .diagram { justify-content:center; }
 .diagram svg { max-width:440px; align-self:center; margin-bottom:8px; }
@@ -125,57 +124,19 @@ select { background:#26323e; border-radius:7px; border:1px solid #536679; font-w
 #other-metrics .chart {margin-top:0;}
 #other-metrics .math {margin:12px 4px 6px;}
 #other-metrics figure p:last-child { margin-bottom:4px; }
-#other-metrics strong {color:var(--text);}
 #other-metrics .mark {stroke-width:1px;}
 #other-metrics .note {margin-top:12px;}
 #checkpoint {scroll-margin-top:25px;}
-@media(min-width:1071px) {
-  #other-metrics .compare-grid figure { display:grid; grid-row:span 6; grid-template-rows:subgrid; row-gap:0; }
-}
-@media(max-width:1070px) { .compare-grid {grid-template-columns:minmax(0,1fr);} }
 @media(max-width:730px) {
   .explanation { grid-template-columns:minmax(0,1fr); gap:16px; }
   .diagram svg { max-width:335px; }
   #matrix table {min-width:1140px;font-size:13px;} #matrix button{font-size:13px;}
   h3 {font-size:17px;} .tabs a {padding:7px 12px;}
   .matrix-heading {padding:0 6px;} .compare-controls span {width:100%;}
-  .compare-controls {font-size:14px;} .compare-grid h3 {margin-inline:8px;}
+  .compare-controls {font-size:14px;} #sequence h3 {margin-inline:8px;}
 }
 
-#trends {--name:#c7a8fb; --seq:#7acbff; --bio:#77e1b3;}
-.trend-controls,.trend-key {display:flex; flex-wrap:wrap; align-items:center; gap:12px 24px; margin:2px 5px 14px;}
-.trend-controls label {display:flex; align-items:center; flex-wrap:wrap; gap:8px; font-size:14px; color:var(--muted);}
-.trend-controls select {font-size:14px; color:var(--text);}
-.trend-key { margin-top:6px; font-size:14px; font-weight:570; }
-.trend-key span {display:inline-flex; align-items:center; gap:8px;}
-.trend-key span::before { content:""; width:22px; height:3px; background:currentColor; flex-shrink:0; }
-#trends .seq {color:var(--seq);} #trends .bio {color:var(--bio);} #trends .names {color:var(--name);}
-.trend-plot {overflow-x:auto; width:100%;}
-.trend-line {fill:none; stroke:currentColor; stroke-linecap:round; stroke-linejoin:round; stroke-width:2.6;}
-.trend-dot {fill:currentColor;stroke:var(--panel);stroke-width:1.35;cursor:pointer;}
-.trend-dot.open {fill:var(--panel);stroke:currentColor;stroke-width:2;}
-.trend-dot.lit {stroke:white;stroke-width:2.3;}
-.trend-dot.open.lit {stroke:currentColor;stroke-width:2.8;filter:drop-shadow(0 0 2px white);}
 .scroll-hint {display:none;}
 @media(max-width:1345px) {
   #matrix .scroll-hint {display:block; font-size:13px; margin:0 5px 6px; color:var(--sky);}
-}
-.trend-table table {width:100%; min-width:900px; table-layout:fixed; border-spacing:0; font-size:14px; font-variant-numeric:tabular-nums;}
-.trend-table th {font-weight:550;}
-.trend-table th:first-child {position:sticky;left:0;width:180px;text-align:left;padding:5px 8px;background:var(--panel); z-index:1;}
-.trend-table button {display:block; width:100%; padding:7px 0; border:0;background:transparent; font-size:13px;color:var(--muted);}
-.trend-table td {text-align:center;padding:6px 0; cursor:pointer;}
-.trend-table .lit {color:white;background:#314359;}
-.trend-table td,.trend-table th {border-top:1px solid var(--rule);}
-#trends figcaption {font-size:13px;}
-#trends figcaption strong {color:var(--text);}
-#trend-explain {font-size:13px;margin-bottom:8px;}
-@media(max-width:650px) {
-  .trend-controls,.trend-key {gap:8px 12px;}
-  .trend-controls label {width:100%; justify-content:space-between; font-size:13px;}
-  .trend-controls select {font-size:13px; max-width:170px;}
-  .trend-plot .axis-label {font-size:13px;}
-  .trend-plot .tick {font-size:11px;}
-  .trend-table th:first-child {width:113px;}
-  .trend-table table {min-width:820px;font-size:13px;}
 }

@@ -33,10 +33,10 @@ function draw(chart, points, id, show) {
   const available = chart.getBoundingClientRect().width;
   if (!available) return;
   const width = Math.max(280, available);
-  const extra = id==="sequence" || id==="name";
+  const extra = id==="sequence";
   const pppl = id==="pppl";
   const shared = id === "shared" || pppl || extra, compact = width < 580;
-  const yTitle = id==="sequence" ? "Mean sequence identity" : id==="name" ? "Mean name similarity" : scoreTitle;
+  const yTitle = extra ? "Mean sequence identity" : scoreTitle;
   const xTitle = extra ? "mKNN alignment with "+points[0].qwen : axes[id];
   chart.classList.toggle("compact", compact);
   const axisLeft = extra ? (compact ? 48 : 68) : (compact ? 71 : 88);
@@ -146,7 +146,7 @@ function plot(id, data, checkpoint="Qwen3-14B", initial, onSelect) {
   const figure = document.getElementById(id);
   const chart = figure.querySelector(".chart");
   const reading = figure.querySelector("figcaption");
-  const metric = id==="sequence" ? 1 : id==="name" ? 2 : 0;
+  const metric = id==="sequence" ? 1 : 0;
   const pppl = id === "pppl";
   const shared = id === "shared" || pppl || metric!==0;
   const points = shared ? data.points
@@ -209,7 +209,7 @@ Promise.all([scores(dataset+".json?v=two-sets-1"), scores("common.json?v=1")]).t
         m.empty+m.measuredZero>panel.n) throw Error("Invalid matched counts");
     const bio={n:panel.n, q:panel.qwen.mean, p:m.full.mean, s:m.shared.mean,
       empty:m.empty, measuredZero:m.measuredZero};
-    return {...p,pair:[bio,...p.pair.slice(1)]};
+    return {...p,pair:[bio,p.pair[1]]};
   });
   const data={...source,points};
   for (const id of ["full","qwen","shared"]) plot(id,data);

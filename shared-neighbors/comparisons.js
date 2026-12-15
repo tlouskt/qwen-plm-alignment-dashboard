@@ -169,115 +169,6 @@ function barChart(data) {
   }
 }
 
-// All three series use the original metric-specific shared means.
-function trendChart(data,checkpoint,select) {
-  const root=document.getElementById("trends");
-  const plotArea=root.querySelector(".trend-plot"), table=root.querySelector(".trend-table");
-  const q=root.querySelector("#trend-qwen"), filter=root.querySelector("#trend-models");
-  const spacing=root.querySelector("#trend-spacing"), note=root.querySelector("#trend-explain");
-  q.innerHTML=checkpoint.innerHTML;
-  const metrics=["Biological similarity","Sequence identity","Name similarity"];
-  const classes=["bio","seq","names"];
-  const names={"ESM3 small open":"ESM3","ProtT5-XL UniRef50":"ProtT5-XL","ProteinGLM-1B-MLM":"ProteinGLM"};
-  const name=p=>names[p.plm] || "ESM2";
-  const size=p=>sizes.get(p.plm)<1000?sizes.get(p.plm)+"M":sizes.get(p.plm)/1000+"B";
-  const count=n=>n.toLocaleString("en-US");
-  const ordered=()=>spacing.value==="order";
-  let points=[], active;
-  function display(model=active) {
-    const p=points.find(p=>p.plm===model) || points[0];
-    for (const el of root.querySelectorAll("[data-model]")) {
-      el.classList.toggle("lit",el.dataset.model===p.plm);
-      if (el.tagName==="BUTTON") el.setAttribute("aria-pressed",String(el.dataset.model===active));
-    }
-    const a=p.pair;
-    root.querySelector("figcaption").innerHTML=
-      `<strong>${q.value} × ${p.plm}</strong><span class="bio">Biological ${a[0].s.toFixed(5)} · n = ${count(a[0].n)}</span>
-       <span class="seq">Sequence ${a[1].s.toFixed(5)} · n = ${count(a[1].n)}</span>
-       <span class="names">Name ${a[2].s.toFixed(5)} · n = ${count(a[2].n)}</span>`;
-  }
-  function bind(target) {
-    for (const el of target.querySelectorAll("button,.trend-dot,td[data-model]")) {
-      const model=el.dataset.model;
-      el.onpointerenter=el.onfocus=()=>display(model);
-      el.onpointerleave=el.onblur=()=>display();
-      el.onclick=()=>select(model);
-    }
-  }
-  function draw() {
-    const even=ordered(), compact=plotArea.clientWidth<620;
-    const w=Math.max(even?(points.length*83+100):278,plotArea.clientWidth);
-    const left=compact?52:71, right=w-(even?48:22), top=18, bottom=compact?362:420;
-    const lo=gpcr?40:25, hi=gpcr?90:70;
-    const y=v=>bottom-(v*100-lo)/(hi-lo)*(bottom-top);
-    const lineStart=left+(even?41:12);
-    const x=(p,i)=>lineStart+(right-lineStart)*(even?i/(points.length-1):sizes.get(p.plm)/3000);
-    const out=[];
-    for (let t=lo;t<=hi;t+=5) {
-      const py=y(t/100);
-      out.push(`<path class="grid y" d="M${left} ${py}H${right}"/><text class="tick y" x="${left-8}" y="${py+4}" text-anchor="end">${(t/100).toFixed(2)}</text>`);
-    }
-    const n=even?points.length:(compact?4:7);
-    for(let i=0;i<n;i++) {
-      const px=even?x(points[i],i):lineStart+(right-lineStart)*i/(n-1);
-      const label=even?`<tspan x="${px}">${name(points[i])}</tspan><tspan x="${px}" dy="16">${size(points[i])}</tspan>`:
-        (i===0?"0":(3*i/(n-1))+"B");
-      out.push(`<path class="grid x" d="M${px} ${top}V${bottom}"/><text class="tick x" x="${px}" y="${bottom+27}" text-anchor="middle">${label}</text>`);
-    }
-    const height=bottom+(even?86:68);
-    out.push(`<path class="axis" fill="none" d="M${left} ${top}V${bottom+1}M${left} ${bottom+9}H${right}"/>
-      <path class="axis-break y" d="M${left-4} ${bottom+4}l8 -4m-8 9l8 -4"/>
-      <text class="axis-label y" transform="translate(14 ${(top+bottom)/2}) rotate(-90)" text-anchor="middle">Mean similarity of shared neighbors</text>
-      <text class="axis-label x" x="${w/2}" y="${height-13}" text-anchor="middle">${even?"Protein models ordered by size":"PLM size (parameters)"}</text>`);
-    metrics.forEach((metric,k)=>{
-      const coords=points.map((p,i)=>[x(p,i),y(p.pair[k].s)]);
-      let path="";
-      const dots=points.map((p,i)=>{
-        const [cx,cy]=coords[i];
-        // Both nominal 3B checkpoints follow 1.4B on the linear size axis.
-        if (!even && i>1 && cx===coords[i-1][0]) path+="M"+coords[i-2].join(" ");
-        path+=(i?"L":"M")+cx+" "+cy;
-        const dist=Math.min(...coords.map(([a,b],j)=>j===i?Infinity:Math.hypot(a-cx,b-cy)));
-        const radius=Math.max(2.4,Math.min(compact?4.4:5.5,dist*.43));
-        const open=!even && p.plm==="ProtT5-XL UniRef50";
-        return `<circle class="trend-dot${open?" open":""}" data-model="${p.plm}" cx="${cx}" cy="${cy}" r="${radius}">
-          <title>${p.plm} · ${metric} ${p.pair[k].s.toFixed(5)} · ${count(p.pair[k].n)} proteins</title></circle>`;
-      });
-      out.push(`<g class="series ${classes[k]}" data-metric="${k}" aria-label="${metric}"><path class="trend-line" d="${path}"/>${dots.join("")}</g>`);
-    });
-    plotArea.innerHTML=`<svg viewBox="0 0 ${w} ${height}" style="min-width:${w}px" role="group" aria-label="Mean shared-neighbor similarity with ${q.value}">${out.join("")}</svg>`;
-    note.textContent=even ?
-      "Each checkpoint has equal space. The order follows the nominal parameter count." :
-      "The first few models are close together on a linear axis. Choose evenly spaced models to separate them.";
-    if (filter.value==="all") note.textContent+=even?
-      " ESM2-3B and ProtT5-XL are tied at approximately 3B parameters.":
-      " At 3B, filled dots show ESM2-3B and open dots show ProtT5-XL. Both connect to ESM3 at 1.4B.";
-    bind(plotArea);
-    display();
-  }
-  function render(model) {
-    q.value=checkpoint.value;
-    points=data.filter(p=>p.qwen===q.value && (filter.value==="all" || p.plm.startsWith("ESM2-")))
-      .sort((a,b)=>sizes.get(a.plm)-sizes.get(b.plm));
-    active=points.some(p=>p.plm===model)?model:points[0].plm;
-    const heads=points.map(p=>`<th scope="col"><button type="button" data-model="${p.plm}" title="${p.plm}">${name(p)}<br>${size(p)}</button></th>`).join("");
-    const rows=metrics.map((label,k)=>`<tr><th scope="row" class="${classes[k]}">${label}</th>${points.map(p=>
-      `<td data-model="${p.plm}">${p.pair[k].s.toFixed(4)}</td>`).join("")}</tr>`).join("");
-    table.innerHTML=`<table><thead><tr><th>Protein model</th>${heads}</tr></thead><tbody>${rows}</tbody></table>`;
-    bind(table);
-    draw();
-  }
-  q.onchange=()=>{checkpoint.value=q.value;checkpoint.dispatchEvent(new Event("change"));};
-  filter.onchange=()=>{render(active);select(active);};
-  spacing.onchange=draw;
-  let width=plotArea.clientWidth;
-  new ResizeObserver(()=>{if(width!==plotArea.clientWidth){width=plotArea.clientWidth;draw();}}).observe(plotArea);
-  return {render,highlight(model) {
-    if (!points.some(p=>p.plm===model)) {filter.value="all";render(model);}
-    else {active=model;display();}
-  }};
-}
-
 function comparisons({qwen,plms,points}) {
   plms=plms.slice().sort((a,b)=>sizes.get(a.model)-sizes.get(b.model));
   const headers={"ProteinGLM-1B-MLM":"ProteinGLM-<wbr>1B-MLM", "ESM3 small open":"ESM3-sm-open-v1<br>1.4B",
@@ -334,25 +225,21 @@ function comparisons({qwen,plms,points}) {
       button.classList.toggle("highlight", here && button.dataset.p===model);
     }
   }
-  const trends=trendChart(points,checkpoint,select);
-  let readings;
+  let showSequence;
   function select(model) {
     active=model;
-    trends.highlight(model);
     describe(model);
-    for (const show of readings) show(model,true);
+    showSequence(model,true);
   }
   function render() {
     const group = plms.map(p=>byPair.get(key(checkpoint.value,p.model)));
-    trends.render(active);
-    readings = ["sequence","name"].map(id=>plot(id,{points:group},checkpoint.value,active,select));
+    showSequence=plot("sequence",{points:group},checkpoint.value,active,select);
     document.getElementById("metric-checkpoint").textContent=checkpoint.value;
     describe(active);
   }
   for (const button of matrix.querySelectorAll("button")) {
     button.onclick=()=>{
       active=button.dataset.p;
-      if (!active.startsWith("ESM2-")) document.getElementById("trend-models").value="all";
       checkpoint.value=button.dataset.q;
       render();
     };
