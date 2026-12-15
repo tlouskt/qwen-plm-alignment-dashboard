@@ -4,13 +4,13 @@ const weightedToggle=document.getElementById("show-weighted");
 const weightedAnchor=()=>["#weighted","#weighted-pppl","#breakdown"].includes(location.hash);
 function showWeightedAnchor() {
   if (!weightedAnchor()) return;
-  weightedToggle.open=true;
+  weightedToggle.checked=true;
   document.body.classList.add("show-weighted");
   document.querySelector(location.hash).scrollIntoView();
 }
-weightedToggle.ontoggle=()=>{
-  document.body.classList.toggle("show-weighted",weightedToggle.open);
-  if (!weightedToggle.open && weightedAnchor()) {
+weightedToggle.onchange=()=>{
+  document.body.classList.toggle("show-weighted",weightedToggle.checked);
+  if (!weightedToggle.checked && weightedAnchor()) {
     history.replaceState(null,"",location.hash==="#weighted-pppl"?"#pppl":"#shared");
   }
 };

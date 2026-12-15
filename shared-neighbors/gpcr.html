@@ -8,8 +8,8 @@
   <title>Protein neighbor similarity · Rhodopsin-family GPCRs · PF00001 · Protein alignment research</title>
   <link rel="stylesheet" href="../assets/plot-menu.css">
   <link rel="stylesheet" href="neighbors.css?v=bio-mknn-1">
-  <link rel="stylesheet" href="comparisons.css?v=bio-arrow-1">
-  <script defer src="comparisons.js?v=bio-arrow-1"></script>
+  <link rel="stylesheet" href="comparisons.css?v=bio-switch-2">
+  <script defer src="comparisons.js?v=bio-switch-2"></script>
   <script defer src="neighbors.js?v=bio-toggle-1"></script>
 </head>
 <body data-dataset="gpcr">
@@ -55,12 +55,14 @@
   <div class="pair-tools">
     <label for="checkpoint">Qwen3 checkpoint</label>
     <select id="checkpoint" aria-label="Qwen3 checkpoint for shared neighbors"></select>
-    <details id="show-weighted">
-      <summary aria-controls="weighted weighted-pppl weighted-math">Bio-weighted mKNN</summary>
-      <div><a href="#breakdown">Stacked bars</a> · <a href="#weighted-pppl">PPPL scatter</a></div>
-    </details>
+    <label class="weight-option" for="show-weighted">
+      <input type="checkbox" role="switch" id="show-weighted" aria-controls="weighted weighted-pppl weighted-math" autocomplete="off">
+      Show bio-weighted mKNN
+    </label>
     <nav aria-label="Shared neighbor plots">
-      <a href="#shared">mKNN</a><a href="#pppl">PPPL</a><a href="#common">Mean &amp; median</a>
+      <a href="#shared">mKNN</a><a href="#pppl">PPPL</a>
+      <a href="#breakdown" data-weighted>Stacked bars</a><a href="#weighted-pppl" data-weighted>PPPL scatter</a>
+      <a href="#common">Mean &amp; median</a>
       <a href="#bar-view">Bars</a><a href="#comparisons">Heatmap</a><a href="#other-metrics">Sequence &amp; name</a>
     </nav>
   </div>
