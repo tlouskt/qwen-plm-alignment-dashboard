@@ -90,7 +90,7 @@
   <script src="zoom.js?v=1" defer></script>
   <script src="slope-plots.js?v=family-line-colors-1" defer></script>
   <script src="vectors.js?v=family-endpoints-1" defer></script>
-  <script src="chart.js?v=family-vectors-1" defer></script>
+  <script src="chart.js?v=descending-model-size-1" defer></script>
 <link rel="stylesheet" href="../assets/plot-menu.css"></head>
 <body>
 <main>
@@ -103,7 +103,7 @@
     <h2 id="view-title" aria-live="polite">Matched family scores</h2>
     <p id="coverage" role="status"></p>
     <p><a href="groups.html">Group families by alignment level or slope →</a></p>
-    <p id="family-path-order">Within each family, the line follows ProtT5-XL UniRef50 → ESM2-650M → ESM3 small open → ESM2-150M → ESM2-35M → ESM2-8M.</p>
+    <p id="family-path-order">From largest to smallest, each family’s line connects ProtT5-XL UniRef50 (≈3B total) → ESM3 small open (1.4B) → ESM2-650M → ESM2-150M → ESM2-35M → ESM2-8M.</p>
     <figure class="family-figure"><div id="chart" role="img" aria-label="Median sequence pseudoperplexity on the x-axis and mKNN alignment with Qwen3-14B (k=10) on the y-axis. Exact plotted values appear in the table below." aria-describedby="family-path-order"></div>
       <figcaption><ul id="model-legend" aria-label="Protein models in line order"></ul></figcaption>
     </figure>

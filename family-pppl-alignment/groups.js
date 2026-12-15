@@ -2,8 +2,8 @@
 
 const models = [
   ["ProtT5-XL UniRef50", "ProtT5-XL UniRef50 (≈3B)", "#f3ae77"],
-  ["ESM2-650M", "ESM2-650M", "#d3cc86"],
   ["ESM3 small open", "ESM3 small open (1.4B)", "#8cbdf5"],
+  ["ESM2-650M", "ESM2-650M", "#d3cc86"],
   ["ESM2-150M", "ESM2-150M", "#c7a9ee"],
   ["ESM2-35M", "ESM2-35M", "#a9cf77"],
   ["ESM2-8M", "ESM2-8M", "#79cbb9"]

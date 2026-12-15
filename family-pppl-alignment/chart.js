@@ -5,8 +5,8 @@ const esm3Model = {key:"ESM3 small open", label:"ESM3 small open (1.4B)", color:
 // The scatter connects each family's points in the same order as the legend.
 const models = [
   protT5Model,
-  {key:"ESM2-650M", label:"ESM2-650M", color:"#d3cc86"},
   esm3Model,
+  {key:"ESM2-650M", label:"ESM2-650M", color:"#d3cc86"},
   {key:"ESM2-150M", label:"ESM2-150M", color:"#c7a9ee"},
   {key:"ESM2-35M", label:"ESM2-35M", color:"#a9cf77"},
   {key:"ESM2-8M", label:"ESM2-8M", color:"#79cbb9"}
