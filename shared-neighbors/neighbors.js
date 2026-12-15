@@ -18,7 +18,7 @@ const sizes = new Map([
   ["ProtT5-XL UniRef50",3000],["Qwen3-0.6B",600],["Qwen3-1.7B",1700],
   ["Qwen3-4B",4000],["Qwen3-8B",8000],["Qwen3-14B",14000]
 ]);
-const axes = {full:"PLM size (parameters)", qwen:"Qwen3 size (parameters)", shared:"mKNN alignment with Qwen3-14B", pppl:"Median sequence PPPL"};
+const axes = {full:"Protein model and size", qwen:"Qwen3 model and size", shared:"mKNN alignment with Qwen3-14B", pppl:"Median sequence PPPL"};
 const dataset = document.body.dataset.dataset;
 const gpcr = dataset === "gpcr";
 // Bounds and tick spacing in thousandths.
@@ -40,10 +40,11 @@ function draw(chart, points, id, show) {
   const xTitle = extra ? "mKNN alignment with "+points[0].qwen : axes[id];
   chart.classList.toggle("compact", compact);
   const axisLeft = extra ? (compact ? 48 : 68) : (compact ? 71 : 88);
-  const left = axisLeft + 18, right = width - 21;
+  const left = shared ? axisLeft + 18 : axisLeft, right = width - (shared ? 21 : 12);
+  const angled = !shared && (right-left)/points.length < 50;
   const top = 24, bottom = extra ? 380 : 444;
   // A short unscaled stub below the first tick carries each omission mark.
-  const baseline = bottom + 18, height = baseline + 61;
+  const baseline = bottom + 18, height = baseline + (shared ? 61 : angled ? 126 : 80);
   const xStep = gpcr ? .02 : .01;
   const xMin = pppl ? 3 : extra ? Math.floor(Math.min(...points.map(p=>p.x))*100)/100 : gpcr ? .18 : .15;
   const xSpan = pppl ? (gpcr ? 7 : 11) : 6*xStep;
@@ -51,10 +52,8 @@ function draw(chart, points, id, show) {
   const [min,max,step] = extra ? [10*Math.floor(Math.min(...ys)*100-0.5),
     10*Math.ceil(Math.max(...ys)*100+0.5),10] : yLimits[pppl?"shared":id];
   const y = v => bottom - (v * 1000 - min) / (max - min) * (bottom - top);
-  const sizeMax = id==="full" ? 3000 : 14000;
-  const modelTicks = Array.from({length:id==="full"?7:8},(_,i)=>i*(id==="full"?500:2000));
-  const x = p => left + (right-left) * (shared ? (p.x-xMin)/xSpan :
-    (p.size ?? sizes.get(p.model))/sizeMax);
+  // Full lists have one slot per size-ordered model, even for tied parameter counts.
+  const x = (p,i) => left + (right-left) * (shared ? (p.x-xMin)/xSpan : (i+.5)/points.length);
   const out = [];
   for (let i = min; i <= max; i += step) {
     const py = y(i / 1000);
@@ -64,12 +63,20 @@ function draw(chart, points, id, show) {
   }
   const ticks = pppl ? Array.from({length:xSpan+1},(_,i)=>({x:xMin+i})).filter((p,i)=>!compact || i===0 || p.x%2===0) :
     shared ? Array.from({length:compact?4:7},(_,i)=>({x:xMin+i*xStep*(compact?2:1)})) :
-    modelTicks.map(size=>({size}));
+    points;
   ticks.forEach((p,i)=>{
-    const px = x(p), label = shared ? p.x.toFixed(pppl?0:2) : p.size===0 ? "0" : (p.size/1000)+"B";
+    const px = x(p,i);
     out.push(`<path class="axis" d="M${px} ${baseline}v5"/>
-      <path class="grid x" d="M${px} ${top}V${bottom}"/>
-      <text class="tick x" x="${px}" y="${baseline+21}" text-anchor="middle">${label}</text>`);
+      <path class="grid x" d="M${px} ${top}V${bottom}"/>`);
+    if (shared) {
+      out.push(`<text class="tick x" x="${px}" y="${baseline+21}" text-anchor="middle">${p.x.toFixed(pppl?0:2)}</text>`);
+    } else {
+      const parts = modelTicks[p.model] || p.model.split("-");
+      const ty = baseline + (angled ? 15 : 22);
+      const anchor = angled ? `text-anchor="end" transform="rotate(-58 ${px} ${ty})"` : 'text-anchor="middle"';
+      const label = angled ? parts.join(" ") : `${parts[0]}<tspan x="${px}" dy="16">${parts[1]}</tspan>`;
+      out.push(`<text class="tick x" x="${px}" y="${ty}" ${anchor} font-weight="600" style="fill:${colors.get(p.model)}">${label}</text>`);
+    }
   });
   const xSpine = shared ? `h4M${axisLeft+15} ${baseline}H${right}` : `H${right}`;
   out.push(`<path class="axis" fill="none" d="M${axisLeft} ${top}V${bottom+5}M${axisLeft} ${bottom+15}V${baseline}${xSpine}"/>
@@ -83,18 +90,18 @@ function draw(chart, points, id, show) {
   measure.font = `650 ${fontSize}px ${getComputedStyle(chart).fontFamily}`;
   const leaders = [], marks = [], boxes = [];
   const radius = shared && compact ? 4 : compact ? 5 : 7;
-  const dots = points.map(p=>({p,px:x(p),py:y(p.mean)}));
-  // Place text around the true data coordinates. No jitter, including equal model sizes.
+  const dots = points.map((p,i)=>({p,px:x(p,i),py:y(p.mean)}));
+  // Names are already on the categorical axes. Numeric axes need direct labels.
   for (const [i,{p,px,py}] of dots.entries()) {
     const r = extra ? Math.min(radius,...dots.map((d,j)=>i===j ? Infinity :
       .45*Math.hypot(d.px-px,d.py-py))) : radius;
-    const names = sizeLabels[p.model] || [p.model];
+    const names = shared ? sizeLabels[p.model] || [p.model] : [];
     const value = p.mean.toFixed(4);
     const w = Math.ceil(Math.max(...names.concat(value).map(s=>measure.measureText(s).width)))+5;
     const h = leading * (names.length+1);
     const intersects = (a,b) => a.x < b.x+b.w+3 && b.x < a.x+a.w+3 && a.y < b.y+b.h+3 && b.y < a.y+a.h+3;
     let best;
-    const preferred = id==="full" && i<2 ? (i===0?1:-1) : i%2===0 ? -1 : 1;
+    const preferred = !shared || i%2===0 ? -1 : 1;
     for (let dy=0;dy<bottom-top;dy+=7) {
       if (best && dy>best.cost+18) break;
       for (const sign of [preferred,-preferred]) {
@@ -124,8 +131,8 @@ function draw(chart, points, id, show) {
     marks.push(`<g class="point" data-model="${p.model}" tabindex="0" role="button" style="color:${colors.get(p.model)}" aria-label="${description}">
       <circle class="halo" cx="${px}" cy="${py}" r="${compact ? 8 : 11}"/>
       <circle class="mark" cx="${px}" cy="${py}" r="${r}" fill="currentColor"/>
-      <text class="model-label" x="${tx}" y="${ty}" text-anchor="middle">${names.map((name,j)=>
-        `<tspan x="${tx}" dy="${j ? leading : 0}">${name}</tspan>`).join("")}</text>
+      ${shared ? `<text class="model-label" x="${tx}" y="${ty}" text-anchor="middle">${names.map((name,j)=>
+        `<tspan x="${tx}" dy="${j ? leading : 0}">${name}</tspan>`).join("")}</text>` : ""}
       <text class="value" x="${tx}" y="${ty+names.length*leading}" text-anchor="middle">${value}</text></g>`);
   }
   const guide = extra ? "" : `<line class="reading-line" x1="${axisLeft}" x2="${right}"/>`;

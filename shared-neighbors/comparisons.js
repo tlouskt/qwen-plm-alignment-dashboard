@@ -1,10 +1,11 @@
 "use strict";
 
+const modelTicks = {"ESM3 small open":["ESM3","1.4B"], "ProtT5-XL UniRef50":["ProtT5-XL","≈3B"],
+  "ProteinGLM-1B-MLM":["ProteinGLM","1B"]};
+
 function commonCharts(panel) {
   const root=document.getElementById("common");
   const models=Object.keys(panel.models).sort((a,b)=>sizes.get(a)-sizes.get(b));
-  const names={"ESM3 small open":["ESM3","1.4B"], "ProtT5-XL UniRef50":["ProtT5-XL","≈3B"],
-    "ProteinGLM-1B-MLM":["ProteinGLM","1B"]};
   const metrics=["mean","median"];
   const count=n=>n.toLocaleString("en-US");
   let active="ESM2-150M";
@@ -57,7 +58,7 @@ function commonCharts(panel) {
       out.push(`<path class="common-line common-${style}" data-series="${key}" d="${d}"/>`);
     }
     for (const p of coords) {
-      const m=panel.models[p.model], parts=names[p.model] || p.model.split("-");
+      const m=panel.models[p.model], parts=modelTicks[p.model] || p.model.split("-");
       const ty=baseline+(narrow?14:23);
       const tick=narrow ? `<text class="tick x" x="${p.x}" y="${ty}" transform="rotate(-58 ${p.x} ${ty})" text-anchor="end">${parts.join(" ")}</text>`
         : `<text class="tick x" x="${p.x}" y="${ty}" text-anchor="middle">${parts[0]}<tspan x="${p.x}" dy="16">${parts[1]}</tspan></text>`;
