@@ -8,9 +8,9 @@
   <title>Protein neighbor similarity · Cohort0 · Protein alignment research</title>
   <link rel="stylesheet" href="../assets/plot-menu.css">
   <link rel="stylesheet" href="neighbors.css?v=bio-mknn-1">
-  <link rel="stylesheet" href="comparisons.css?v=shared-pairs-3">
-  <script defer src="comparisons.js?v=shared-pairs-3"></script>
-  <script defer src="neighbors.js?v=shared-pairs-3"></script>
+  <link rel="stylesheet" href="comparisons.css?v=matched-metrics-1">
+  <script defer src="comparisons.js?v=matched-metrics-1"></script>
+  <script defer src="neighbors.js?v=matched-metrics-1"></script>
 </head>
 <body data-dataset="cohort0">
 <main>
@@ -39,20 +39,23 @@
     <a class="download" href="model_pair_summary_cohort0.csv?v=within-dot-1" download>Download all 40 model comparisons (CSV)</a>
   </header>
   <noscript>Enable JavaScript to view the protein models.</noscript>
-  <div class="plots">
-    <figure id="full" aria-labelledby="full-title">
-      <h2 id="full-title">Full top 10 by protein model</h2>
-      <p>Each protein model picks ten neighbors from sequence embeddings. Lower median sequence PPPL means better amino acid prediction.</p>
-      <div class="chart"></div>
-      <figcaption aria-live="polite"></figcaption>
-    </figure>
-    <figure id="qwen" aria-labelledby="qwen-title">
-      <h2 id="qwen-title">Full top 10 by Qwen3 checkpoint</h2>
-      <p>Each Qwen3 checkpoint picks ten neighbors from protein names. Both full top-10 charts include every starting protein with a score.</p>
-      <div class="chart"></div>
-      <figcaption aria-live="polite"></figcaption>
-    </figure>
-  </div>
+  <details class="full-lists">
+    <summary>Full top 10 by protein model and Qwen3 checkpoint</summary>
+    <div class="plots">
+      <figure id="full" aria-labelledby="full-title">
+        <h2 id="full-title">Full top 10 by protein model</h2>
+        <p>Each protein model picks ten neighbors from sequence embeddings. Lower median sequence PPPL means better amino acid prediction.</p>
+        <div class="chart"></div>
+        <figcaption aria-live="polite"></figcaption>
+      </figure>
+      <figure id="qwen" aria-labelledby="qwen-title">
+        <h2 id="qwen-title">Full top 10 by Qwen3 checkpoint</h2>
+        <p>Each Qwen3 checkpoint picks ten neighbors from protein names. Both full top-10 charts include every starting protein with a score.</p>
+        <div class="chart"></div>
+        <figcaption aria-live="polite"></figcaption>
+      </figure>
+    </div>
+  </details>
   <div class="pair-tools">
     <label for="checkpoint">Qwen3 checkpoint</label>
     <select id="checkpoint" aria-label="Qwen3 checkpoint for shared neighbors"></select>
@@ -95,8 +98,8 @@
       <h2 id="weighted-title">Bio-weighted mKNN by protein model</h2>
       <div>
         <p class="sample"><span><b data-all-n>2,048</b> starting accessions</span><span><b>2,039</b> distinct sequences</span></p>
-        <p>Does higher alignment with <span data-checkpoint>Qwen3-14B</span> correspond to more shared biology? Models run from lowest to highest global mKNN. The number above each bar is total alignment. The green section shows the sum of shared biological scores divided by all 20,480 neighbor slots. Proteins with no overlap contribute zero.</p>
-        <div class="stack-key"><span>Bio-weighted mKNN</span><span>Biological mismatch</span><span>Unscored overlap</span></div>
+        <p>Does higher alignment with <span data-checkpoint>Qwen3-14B</span> correspond to more shared biology? Models run from lowest to highest global mKNN. The number above each bar is total alignment. The white line connects the bio-weighted scores at the top of each green section. Each score is the sum of shared biological similarities divided by all 20,480 neighbor slots. Proteins with no overlap contribute zero.</p>
+        <div class="stack-key"><span class="bio-key">Bio-weighted mKNN (white line)</span><span>Biological mismatch</span><span>Unscored overlap</span></div>
       </div>
       <div class="chart"></div><figcaption aria-live="polite"></figcaption>
     </figure>
@@ -110,11 +113,11 @@
     <div class="math">aᵢ(f) = ∑<sub>j ∈ Vᵢ</sub> f(i, j) / |Vᵢ| &nbsp; for i ∈ I<br>Mean = ∑<sub>i ∈ I</sub> aᵢ(f) / |I| &nbsp; · &nbsp; Median = median<sub>i ∈ I</sub> aᵢ(f)</div>
     <p>With no overlap, or with overlap but no comparable annotations, shared quality is undefined. A comparable pair with no matching terms has a real score of zero. A protein with both scorable and unscorable shared neighbors stays in I.</p>
     <div class="math">2,048 = |I| + #{i : |Sᵢ| &gt; 0, |Vᵢ| = 0} + #{i : |Sᵢ| = 0}</div>
-    <p><strong>Both conditional plots use the same starting proteins.</strong> For the selected Qwen3 checkpoint, keep the starting proteins that have a score with all eight protein models. Call this group C. Each accession counts once, including accessions with identical sequences. The group can change when you switch checkpoints.</p>
+    <p><strong>The biological, sequence and name similarity plots use the same starting proteins.</strong> For the selected Qwen3 checkpoint, keep the starting proteins that have a score with all eight protein models. Call this group C. Each accession counts once, including accessions with identical sequences. The group can change when you switch checkpoints.</p>
     <div class="math">C = I₁ ∩ I₂ ∩ … ∩ I₈<br>
-      x<sub>mKNN</sub> = (1 / |C|) ∑<sub>i ∈ C</sub> |Sᵢ| / 10 &nbsp; · &nbsp; y<sub>both plots</sub> = (1 / |C|) ∑<sub>i ∈ C</sub> aᵢ(f<sub>GO+EC</sub>)</div>
+      x<sub>mKNN</sub> = (1 / |C|) ∑<sub>i ∈ C</sub> |Sᵢ| / 10 &nbsp; · &nbsp; y<sub>matched</sub>(f) = (1 / |C|) ∑<sub>i ∈ C</sub> aᵢ(f)</div>
     <p>If even one model has no scorable overlap for a starting protein, all eight dots exclude that protein. These results describe proteins with consistent overlap. Models still choose their top 10 from the original 2,048 proteins. Neighbor identities can differ across models.</p>
-    <p>The sequence and name charts and the CSV’s global mKNN use all 2,048 starting proteins for alignment, including those with no overlap. The CSV’s <code>mknn_common_matched_fixed_qwen</code> column gives the matched mKNN values.</p>
+    <p>All three mKNN scatter plots count every shared neighbor for each starting protein in C. Global mKNN uses all 2,048 starting proteins, including those with no overlap. The CSV’s <code>mknn_common_matched_fixed_qwen</code> column gives the matched mKNN values.</p>
     <div class="math">Global mKNN = (1 / 2,048) ∑<sub>i=1</sub><sup>2,048</sup> |Sᵢ| / 10</div>
     <div id="weighted-math" data-weighted>
       <p>For each scorable shared pair, let <i>bᵢⱼ</i> be its weighted GO MF/BP + EC similarity. Sum these scores and divide by 20,480 (2,048 proteins × 10 neighbors). A similarity of 0.8 contributes 0.8 to the score total and 0.2 to the mismatch total. Shared pairs without comparable annotations count toward unscored overlap.</p>
@@ -127,8 +130,8 @@
     <div class="math">PPPLᵢ = exp(− ∑<sub>t ∈ Rᵢ</sub> ln p<sub>M</sub>(aᵢₜ | contextᵢₜ) / |Rᵢ|) &nbsp; · &nbsp; x<sub>matched PPPL</sub> = median<sub>i ∈ C</sub> PPPLᵢ</div>
     <p>Rᵢ contains the standard amino acid positions in the first 511 residues, or the whole sequence if shorter. We mask one target at a time. Each accession contributes once. Models use their own vocabularies and scoring methods, so PPPL may differ in calibration across model families.</p>
     <p>The full top-10 chart uses the median PPPL across all 2,048 accessions. The Qwen3 plot orders checkpoints by size. M means million parameters and B means billion. <a href="https://huggingface.co/Rostlab/prot_t5_xl_uniref50">ProtT5-XL</a> neighbors use the encoder representation.</p>
-    <p>The standalone full lists use every protein that model can score. The full-list scores beneath both conditional plots use the same group C as the shared scores. Biological means skip unscorable neighbors. Sequence and name means use all ten neighbors in each full list.</p>
-    <p>In the all-overlap reference view, sequence and name use Sᵢ and every protein with |Sᵢ| &gt; 0. The CSV also reports sensitivity checks restricted to proteins scorable with all eight PLMs for one Qwen3 checkpoint, or with all five checkpoints for one PLM.</p>
+    <p>The standalone full lists use every protein that model can score. Full-list scores beneath the matched plots use the same group C as the shared scores. Biological means skip unscorable neighbors. Sequence and name means use all ten neighbors in each full list.</p>
+    <p>Choosing “All shared neighbors” replaces Vᵢ with Sᵢ for sequence identity and name similarity. The starting proteins in C and their mKNN values stay fixed. The CSV also reports sensitivity checks restricted to proteins scorable with all eight PLMs for one Qwen3 checkpoint, or with all five checkpoints for one PLM.</p>
     <a href="#score">See the weighted GO and EC formula</a>
   </details>
   <details class="coverage audit">
@@ -147,6 +150,7 @@
   </details>
   <section id="other-metrics" aria-labelledby="other-title">
     <h2 id="other-title">Sequence and name similarity with <span data-checkpoint>Qwen3-14B</span></h2>
+    <p class="sample"><span><b data-common-n></b> starting accessions</span><span><b data-sequences-n></b> distinct sequences</span></p>
     <div class="compare-controls">
       <label for="overlap-mode">Shared neighbors to include</label>
       <select id="overlap-mode">
@@ -168,7 +172,7 @@
       <div class="math">f<sub>name</sub>(i, j) = (vᵢ · vⱼ) / (‖vᵢ‖ ‖vⱼ‖)</div>
       <p>Each vector uses lowercase character strings of 3–5 characters, weighted by TF-IDF across all 2,048 names in this cohort. The cached kernel returns zero for an empty vector, even for identical names shorter than three characters.</p>
     </figure>
-    <p class="note">The sequence and name plots use all 2,048 proteins for mKNN. <a href="#point-math">See the averaging equations</a>.</p>
+    <p class="note">Both axes use the same starting proteins as the matched biological similarity plots. <a href="#point-math">See the averaging equations</a>.</p>
   </section>
   <section id="score" aria-labelledby="score-title">
     <h2 id="score-title">How the score works</h2>

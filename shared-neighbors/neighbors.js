@@ -59,10 +59,10 @@ function draw(chart, points, id, show) {
   // A short unscaled stub below the first tick carries each omission mark.
   const baseline = bottom + 18, height = baseline + (numeric && !full ? 61 : angled ? 126 : 80);
   const xs = points.map(p=>p.x);
-  const limits = id==="shared" ? scoreLimits(xs) : null;
-  const xStep = limits ? limits[2]/1000 : gpcr ? .02 : .01;
-  const xMin = limits ? limits[0]/1000 : pppl ? 3 : numeric ? Math.floor(Math.min(...xs)*100)/100 : 0;
-  const xSpan = limits ? (limits[1]-limits[0])/1000 : pppl ? (gpcr ? 7 : 11) : 6*xStep;
+  const limits = id==="shared" || extra ? scoreLimits(xs) : null;
+  const xStep = limits ? limits[2]/1000 : 1;
+  const xMin = limits ? limits[0]/1000 : pppl ? 3 : 0;
+  const xSpan = limits ? (limits[1]-limits[0])/1000 : pppl ? (gpcr ? 7 : 11) : 1;
   const ys = points.map(p=>p.mean);
   const [min,max,step] = extra ? [10*Math.floor(Math.min(...ys)*100-0.5),
     10*Math.ceil(Math.max(...ys)*100+0.5),10] : numeric && !full ? scoreLimits(ys) : yLimits[id];
@@ -189,12 +189,12 @@ function plot(id, data, initial, onSelect) {
   const pppl = id==="pppl";
   const shared = id==="shared" || pppl || metric!=="bio";
   const reference = metric!=="bio" && document.getElementById("overlap-mode").value==="all";
-  const controlled = id==="shared" || id==="pppl";
-  const key = controlled ? "shared_bio_cond_common_matched_fixed_qwen_mean" : `shared_${metric}_${reference?"all_overlap":"matched"}_mean`;
+  const key = metric==="bio" ? "shared_bio_cond_common_matched_fixed_qwen_mean" :
+    `shared_${metric}_matched_common_matched_fixed_qwen_mean`;
   const rows = shared ? data.points.map(p=>({
     ...p, model:p.plm,
-    x:id==="pppl" ? data.matchedPPPL[p.plm] : id==="shared" ? p.mknn_common_matched_fixed_qwen : p.global_mknn,
-    mean:p[key], n:controlled?p.n_common_matched_fixed_qwen:reference?p.n_all_overlap:p.n_scored_cond
+    x:pppl ? data.matchedPPPL[p.plm] : p.mknn_common_matched_fixed_qwen,
+    mean:reference ? data.matchedOverlap[p.plm][metric] : p[key], n:p.n_common_matched_fixed_qwen
   })) : id==="full" ? data.plms.map(p=>({...p,x:data.pppl[p.model]})) : data.qwen;
   const points = shared && !pppl ? rows.filter(p=>Number.isFinite(p.x)).sort((a,b)=>a.x-b.x) :
     rows.slice().sort((a,b)=>(a.x??Infinity)-(b.x??Infinity) || sizes.get(a.model)-sizes.get(b.model));
@@ -229,7 +229,7 @@ function plot(id, data, initial, onSelect) {
     }
     const coord = Number.isFinite(p.x) ? `<span>${pppl?"Median PPPL":"mKNN"} <b>${p.x.toFixed(5)}</b></span>` :
       "<span>Median PPPL unavailable</span>";
-    if (controlled) {
+    if (metric==="bio") {
       const total=p.n_shared_edges_common_matched_fixed_qwen;
       const scored=p.n_pairs_scored_common_matched_fixed_qwen;
       const xNote=pppl ? (Number.isFinite(p.x) ? "Median PPPL uses the matched starting proteins." : "Median PPPL is unavailable for this model.") :
@@ -245,12 +245,11 @@ function plot(id, data, initial, onSelect) {
         <span class="pair-note">${xNote} BioSim averages scorable pairs per protein.</span>`;
       return;
     }
-    const details = reference ?
-      `<span>All overlap · ${p.n.toLocaleString("en-US")} proteins · ${p.n_shared_edges.toLocaleString("en-US")} pairs</span>` :
-      `<span>Qwen3 full <b>${p["qwen_"+metric+"_matched_mean"].toFixed(5)}</b></span>
-       <span>PLM full <b>${p["plm_"+metric+"_matched_mean"].toFixed(5)}</b></span>
-       <span>${p.n_pairs_scored_cond.toLocaleString("en-US")} scorable shared pairs</span>`;
-    reading.innerHTML = label+coord+`<span>Shared mean <b>${p.mean.toFixed(5)}</b></span>`+details+countsHTML(p);
+    const pairCount=reference ? p.n_shared_edges_common_matched_fixed_qwen : p.n_pairs_scored_common_matched_fixed_qwen;
+    reading.innerHTML = label+coord+`<span>Shared mean <b>${p.mean.toFixed(5)}</b></span>
+      <span>Qwen3 full <b>${p["qwen_"+metric+"_matched_common_matched_fixed_qwen_mean"].toFixed(5)}</b></span>
+      <span>PLM full <b>${p["plm_"+metric+"_matched_common_matched_fixed_qwen_mean"].toFixed(5)}</b></span>
+      <span>${p.n.toLocaleString("en-US")} starting accessions · ${pairCount.toLocaleString("en-US")} ${reference?"shared pairs":"scorable shared pairs"}</span>`;
   }
   const update=(model,pin)=>pin && onSelect ? onSelect(model) : show(model,pin);
   draw(chart, points, id, update);
@@ -270,12 +269,12 @@ async function scores(file) {
   return response.json();
 }
 async function loadDashboard() {
-  const [data,pppl,matchedPPPL] = await Promise.all([
-    scores(dataset+".json?v=within-dot-1"),scores("pppl.json?v=1"),scores("matched-pppl.json?v=1")
+  const [data,pppl,matchedPPPL,matchedOverlap] = await Promise.all([
+    scores(dataset+".json?v=within-dot-1"),scores("pppl.json?v=1"),scores("matched-pppl.json?v=1"),scores("matched-overlap.json?v=1")
   ]);
   plot("full",{...data,pppl:pppl[dataset]});
   plot("qwen",data);
-  comparisons({...data, matchedPPPL:matchedPPPL[dataset]});
+  comparisons({...data, matchedPPPL:matchedPPPL[dataset], matchedOverlap:matchedOverlap[dataset]});
 }
 loadDashboard().catch(error=>{
   console.error(error);

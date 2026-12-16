@@ -55,8 +55,9 @@ function breakdownChart(points,checkpoint,onSelect) {
     out.push(`<path class="axis" fill="none" d="M${left} ${top}V${bottom}H${right}"/>
       <text class="axis-label x" x="${(left+right)/2}" y="511" text-anchor="middle">Protein model</text>
       <text class="axis-label y" transform="translate(${compact?12:18} ${(top+bottom)/2}) rotate(-90)" text-anchor="middle">Global mKNN alignment with ${checkpoint}</text>`);
+    const dots=rows.map((p,i)=>({x:left+(i+.5)*step, y:y(p.mknn_bio)}));
     rows.forEach((p,i)=>{
-      const cx=left+(i+.5)*step, x=cx-thickness/2;
+      const cx=dots[i].x, x=cx-thickness/2;
       const description=`${checkpoint} × ${p.plm}, bio-weighted mKNN ${p.mknn_bio.toFixed(5)}, biological mismatch ${p.mknn_dissim.toFixed(5)}, unscored overlap ${p.mknn_unscored.toFixed(5)}, global mKNN ${p.global_mknn.toFixed(5)}`;
       const parts=modelTicks[p.plm] || p.plm.split("-");
       const ty=bottom+(angled?14:23);
@@ -69,16 +70,24 @@ function breakdownChart(points,checkpoint,onSelect) {
         sum+=p[key];
         return `<rect data-key="${key}" x="${x}" y="${y(sum)}" width="${thickness}" height="${base-y(sum)}"/>`;
       }).join("");
-      const barTop=y(p.global_mknn), mid=y(p.mknn_bio/2);
+      const barTop=y(p.global_mknn), vertical=thickness<54;
+      // Leave room for the line as it slopes across the label's width.
+      const drop=Math.max(0,...[dots[i-1],dots[i+1]].filter(Boolean).map(d=>d.y-dots[i].y));
+      const labelY=dots[i].y+(vertical?35:20)+drop*(vertical?8:24)/step;
       const totalLabel=step<49 ? `transform="translate(${cx+4} ${barTop-6}) rotate(-90)"` :
         `x="${cx}" y="${barTop-8}" text-anchor="middle"`;
       out.push(`<g class="stack" data-model="${p.plm}" role="button" tabindex="0" aria-label="${description}" style="color:${colors.get(p.plm)}">
         ${bars}
         <rect class="stack-outline" x="${x}" y="${barTop}" width="${thickness}" height="${bottom-barTop}"/>
-        <text class="stack-score" transform="translate(${cx} ${mid}) rotate(${thickness<54?-90:0})" y="4" text-anchor="middle">${p.mknn_bio.toFixed(4)}</text>
+        <text class="stack-score" transform="translate(${cx} ${labelY}) rotate(${vertical?-90:0})" y="4" text-anchor="middle">${p.mknn_bio.toFixed(4)}</text>
         <text class="bar-value" ${totalLabel}>${p.global_mknn.toFixed(4)}</text>
         ${tick}</g>`);
     });
+    const path=dots.map((d,i)=>(i?"L":"M")+d.x+" "+d.y).join("");
+    out.push(`<g class="bio-overlay" aria-hidden="true">
+      <path class="bio-outline" d="${path}"/><path class="bio-line" d="${path}"/>
+      ${dots.map((d,i)=>`<circle class="bio-dot" data-model="${rows[i].plm}" cx="${d.x}" cy="${d.y}" r="${compact?4.5:5.5}"/>`).join("")}
+      </g>`);
     chart.innerHTML=`<svg class="${compact?"compact":""}" viewBox="0 0 ${w} 523" role="group"
       aria-label="Contributions to mKNN alignment with ${checkpoint} by protein model">${out.join("")}</svg>`;
     for (const mark of chart.querySelectorAll(".stack")) {
@@ -102,7 +111,7 @@ function breakdownChart(points,checkpoint,onSelect) {
   return pin;
 }
 
-function comparisons({qwen,plms,points,matchedPPPL}) {
+function comparisons({qwen,plms,points,matchedPPPL,matchedOverlap}) {
   plms=plms.slice().sort((a,b)=>sizes.get(a.model)-sizes.get(b.model));
   const checkpoint = document.getElementById("checkpoint");
   const rows = qwen.slice().sort((a,b)=>sizes.get(a.model)-sizes.get(b.model));
@@ -125,15 +134,15 @@ function comparisons({qwen,plms,points,matchedPPPL}) {
   function renderMetrics() {
     const reference=mode.value==="all";
     document.getElementById("mode-note").textContent=reference ?
-      "Reference view. Both charts include every shared neighbor, even when biological annotations cannot be compared. The biological scores stay the same." :
-      "Each model uses its own starting proteins and shared neighbors with comparable annotations. Full lists use all ten neighbors.";
+      "These averages include every shared neighbor, even when a biological score is unavailable. The starting proteins and mKNN stay the same." :
+      "For each model, both averages use exactly the same starting proteins and shared neighbors as BioSim. The x-axis counts all shared neighbors on those proteins.";
     metricPins=["sequence","name"].map(id=>plot(id,series,active,select));
   }
   function render() {
     const q=checkpoint.value;
     for (const el of document.querySelectorAll("[data-checkpoint]")) el.textContent=q;
     const group=plms.map(p=>byPair.get(key(q,p.model)));
-    series={points:group,matchedPPPL:matchedPPPL[q],plms,qwen};
+    series={points:group,matchedPPPL:matchedPPPL[q],matchedOverlap:matchedOverlap[q],plms,qwen};
     const n=group[0].n_common_matched_fixed_qwen;
     const distinct=group[0].n_distinct_sequences_common_matched_fixed_qwen;
     if (group.length!==8 || !(distinct>0 && distinct<=n && n<=2048) ||
