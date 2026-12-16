@@ -25,8 +25,8 @@ const gpcr = dataset === "gpcr";
 const yLimits = gpcr ? {full:[380,540,20], qwen:[460,510,5]}
                      : {full:[135,175,5], qwen:[165,205,5]};
 
-function ppplYLimits(ys) {
-  // Fit only the points with PPPL at this checkpoint. Leave room for the dots at both ends.
+function scoreLimits(ys) {
+  // Fit the points displayed at this checkpoint. Leave room for the dots at both ends.
   const low = Math.min(...ys)*1000, high = Math.max(...ys)*1000;
   const pad = Math.max(1, (high-low)*.05);
   const step = [2,5,10].find(s => high-low <= 9*s) || 20;
@@ -65,7 +65,7 @@ function draw(chart, points, id, show) {
   const xSpan = pppl ? (gpcr ? 7 : 11) : 6*xStep;
   const ys = points.map(p=>p.mean);
   const [min,max,step] = extra ? [10*Math.floor(Math.min(...ys)*100-0.5),
-    10*Math.ceil(Math.max(...ys)*100+0.5),10] : pppl && !full ? ppplYLimits(ys) : yLimits[id];
+    10*Math.ceil(Math.max(...ys)*100+0.5),10] : numeric && !full ? scoreLimits(ys) : yLimits[id];
   const y = v => bottom - (v * 1000 - min) / (max - min) * (bottom - top);
   // Models without a complete PPPL score sit outside the numeric scale.
   const x = (p,i) => missing && !Number.isFinite(p.x) ? (divider+width)/2 :
@@ -187,10 +187,11 @@ function plot(id, data, initial, onSelect) {
   const weighted = id==="weighted-pppl";
   const shared = id==="shared" || pppl || metric!=="bio";
   const reference = metric!=="bio" && document.getElementById("overlap-mode").value==="all";
-  const key = weighted ? "mknn_bio" : metric==="bio" ? "shared_bio_cond_mean" : `shared_${metric}_${reference?"all_overlap":"matched"}_mean`;
+  const controlled = id==="shared";
+  const key = controlled ? "shared_bio_cond_common_matched_fixed_qwen_mean" : weighted ? "mknn_bio" : metric==="bio" ? "shared_bio_cond_mean" : `shared_${metric}_${reference?"all_overlap":"matched"}_mean`;
   const rows = shared ? data.points.map(p=>({
-    ...p, model:p.plm, x:pppl?data.pppl[p.plm]:p.global_mknn,
-    mean:p[key], n:weighted?2048:reference?p.n_all_overlap:p.n_scored_cond
+    ...p, model:p.plm, x:controlled?p.mknn_common_matched_fixed_qwen:pppl?data.pppl[p.plm]:p.global_mknn,
+    mean:p[key], n:controlled?p.n_common_matched_fixed_qwen:weighted?2048:reference?p.n_all_overlap:p.n_scored_cond
   })) : id==="full" ? data.plms.map(p=>({...p,x:data.pppl[p.model]})) : data.qwen;
   const points = shared ? rows.filter(p=>Number.isFinite(p.x)).sort((a,b)=>a.x-b.x) :
     rows.slice().sort((a,b)=>(a.x??Infinity)-(b.x??Infinity) || sizes.get(a.model)-sizes.get(b.model));
@@ -231,6 +232,13 @@ function plot(id, data, initial, onSelect) {
         <span>Unscored overlap <b>${p.mknn_unscored.toFixed(5)}</b></span>`+countsHTML(p);
       return;
     }
+    if (controlled) {
+      reading.innerHTML = label+coord+`<span>Shared mean <b>${p.mean.toFixed(5)}</b></span>
+        <span>Qwen3 full <b>${p.qwen_bio_matched_common_matched_fixed_qwen_mean.toFixed(5)}</b></span>
+        <span>PLM full <b>${p.plm_bio_matched_common_matched_fixed_qwen_mean.toFixed(5)}</b></span>
+        <span>${p.n_pairs_scored_common_matched_fixed_qwen.toLocaleString("en-US")} scorable shared pairs</span>`;
+      return;
+    }
     const details = reference ?
       `<span>All overlap · ${p.n.toLocaleString("en-US")} proteins · ${p.n_shared_edges.toLocaleString("en-US")} pairs</span>` :
       `<span>Qwen3 full <b>${p["qwen_"+metric+"_matched_mean"].toFixed(5)}</b></span>
@@ -256,7 +264,7 @@ async function scores(file) {
   return response.json();
 }
 async function loadDashboard() {
-  const [data,pppl] = await Promise.all([scores(dataset+".json?v=bio-mknn-1"),scores("pppl.json?v=1")]);
+  const [data,pppl] = await Promise.all([scores(dataset+".json?v=shared-matched-1"),scores("pppl.json?v=1")]);
   plot("full",{...data,pppl:pppl[dataset]});
   plot("qwen",data);
   comparisons({...data, pppl:pppl[dataset]});

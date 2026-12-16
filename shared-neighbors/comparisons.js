@@ -44,7 +44,7 @@ function comparisons({qwen,plms,points,pppl}) {
     const reference=mode.value==="all";
     document.getElementById("mode-note").textContent=reference ?
       "Reference view. Both charts include every shared neighbor, even when biological annotations cannot be compared. The biological scores stay the same." :
-      "Each point uses exactly the starting proteins and shared neighbors used for biological similarity. The full lists use the same starting proteins and all ten neighbors.";
+      "Each model uses its own starting proteins and shared neighbors with comparable annotations, as in the biological similarity vs. PPPL plot. Full lists use all ten neighbors.";
     metricPins=["sequence","name"].map(id=>plot(id,series,active,select));
   }
   function render() {
@@ -52,8 +52,21 @@ function comparisons({qwen,plms,points,pppl}) {
     for (const el of document.querySelectorAll("[data-checkpoint]")) el.textContent=q;
     const group=plms.map(p=>byPair.get(key(q,p.model)));
     series={points:group,pppl,plms,qwen};
-    const ys=group.map(p=>p.shared_bio_cond_mean);
-    yLimits.shared=[10*Math.floor(Math.min(...ys)*100-.5),10*Math.ceil(Math.max(...ys)*100+.5),5];
+    const n=group[0].n_common_matched_fixed_qwen;
+    const distinct=group[0].n_distinct_sequences_common_matched_fixed_qwen;
+    if (group.length!==8 || !(distinct>0 && distinct<=n && n<=2048) ||
+        group.some(p=>p.n_common_matched_fixed_qwen!==n || p.n_distinct_sequences_common_matched_fixed_qwen!==distinct ||
+          p.n_pairs_scored_common_matched_fixed_qwen<n ||
+          Math.abs(p.mknn_common_matched_fixed_qwen-p.n_shared_edges_common_matched_fixed_qwen/(10*n))>1e-12))
+      throw Error("Inconsistent matched protein counts");
+    document.querySelector("#shared [data-common-n]").textContent=n.toLocaleString("en-US");
+    document.querySelector("#shared [data-sequences-n]").textContent=distinct.toLocaleString("en-US");
+    // Summed pairwise signs give twice the centered ranks, with midranks for ties.
+    const ranks=values=>values.map(v=>values.reduce((sum,w)=>sum+Math.sign(v-w),0));
+    const rx=ranks(group.map(p=>p.mknn_common_matched_fixed_qwen));
+    const ry=ranks(group.map(p=>p.shared_bio_cond_common_matched_fixed_qwen_mean));
+    const rho=rx.reduce((s,x,i)=>s+x*ry[i],0)/(Math.hypot(...rx)*Math.hypot(...ry));
+    document.querySelector("#shared [data-rho]").textContent=Number.isFinite(rho)?rho.toFixed(2).replace("-","−"):"NA";
     pins=["shared","pppl","weighted-pppl"].map(id=>plot(id,series,active,select));
     renderMetrics();
     select(active);
