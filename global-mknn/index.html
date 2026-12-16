@@ -7,9 +7,9 @@
 <title>Global mKNN histograms · Protein alignment research</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="../assets/plot-menu.css">
-<link rel="stylesheet" href="histogram.css?v=matrix2">
+<link rel="stylesheet" href="histogram.css?v=pmf3">
 <script defer src="../assets/pako_inflate.min.js"></script>
-<script defer src="histogram.js?v=matrix2"></script>
+<script defer src="histogram.js?v=pmf3"></script>
 </head>
 <body>
 <main>
@@ -23,8 +23,8 @@
     </div></details>
     <a href="../">All reports</a>
   </nav>
-  <h1>Global mKNN histograms</h1>
-  <p class="intro">For each protein, how many of its ten nearest neighbors do the two models share?</p>
+  <h1>Distribution of per-protein mKNN scores</h1>
+  <p class="intro">If you pick one protein at random from the cohort, how many of its ten nearest neighbors do the two models share?</p>
   <div id="status" role="status">Loading histograms…</div>
   <div id="report" hidden>
     <section id="overview" aria-label="All model pairs">
@@ -32,7 +32,12 @@
         <p class="population" id="pool"></p>
         <div class="downloads"><a id="download" download>Probabilities · CSV</a><a id="figure" download>Histograms · PNG</a></div>
       </div>
-      <p class="guide">Each bar shows the probability of a particular mKNN score. Select a histogram to see its upper tail and explore individual proteins.</p>
+      <div class="definitions">
+        <div><b>Per-protein score</b><span><i>x</i> = number of shared neighbors ÷ 10</span></div>
+        <div><b>Probability mass</b><span>P(mKNN = <i>x</i>) = number of proteins scoring exactly <i>x</i> ÷ <i>N</i></span></div>
+        <div><b>Mean mKNN</b><span>Sum of all protein scores ÷ <i>N</i></span></div>
+      </div>
+      <p class="guide" id="guide"></p>
       <div id="grid"></div>
     </section>
     <section class="panel" id="focus">
@@ -40,8 +45,9 @@
         <div><h2 id="pair"></h2><div id="stats"></div></div>
         <a href="#overview">↑ All histograms</a>
       </div>
+      <p class="exact" id="exact"></p>
       <div class="charts">
-        <div><h3>All scores</h3><div id="plot"></div></div>
+        <div><h3>Full distribution · 0 to 10 shared neighbors</h3><div id="plot"></div></div>
         <div><h3>Upper tail · 5 to 10 shared neighbors</h3><div id="zoomPlot"></div></div>
       </div>
       <div id="readout" aria-live="polite"></div>
@@ -67,13 +73,15 @@
       <p>Qwen3 uses the original protein name prompt and S/512 settings. Each protein model uses the amino acid sequence. In each model we compare a protein against every other protein in the cohort by cosine similarity in float32, exclude the protein itself and keep ten distinct IDs.</p>
       <p>The four smaller ESM2 models combine December family embeddings with 1,964 additional September sequences. The archived checkpoint revisions agree. The 75 matching sequences had cosine similarities of at least 0.999934 between runs, with some small neighbor differences. The September run did not record its actual batch size or loaded weight hashes.</p>
       <h3>One score per protein</h3>
-      <p class="formula">mKNN(i) = |Q<sub>i</sub> ∩ P<sub>i</sub>| / 10</p>
+      <p class="formula">s<sub>i</sub> = mKNN(<i>i</i>) = |Q<sub>i</sub> ∩ P<sub>i</sub>| / 10</p>
       <p>Q and P are the two lists of ten IDs. Three IDs in common give 0.3, and none give 0.0. The global mean averages these scores over every protein, including zeros.</p>
-      <p class="formula">P(mKNN = x) = number of proteins with score x / number of proteins in the cohort</p>
-      <p>Pick one protein uniformly at random. The height of a bar is the probability of getting exactly that score. The eleven probabilities sum to one. The upper-tail chart keeps the full cohort as its denominator.</p>
+      <h3>Empirical probability mass function</h3>
+      <p class="formula">P(mKNN = <i>x</i>) = |{<i>i</i> ∶ s<sub>i</sub> = <i>x</i>}| / <i>N</i>, &nbsp; <i>x</i> ∈ {0, 0.1, …, 1}</p>
+      <p class="formula">Mean mKNN = (s<sub>1</sub> + … + s<sub>N</sub>) / <i>N</i> = ∑<sub>x</sub> <i>x</i> P(mKNN = <i>x</i>)</p>
+      <p>Pick one protein uniformly at random. The height of a bar is the probability of getting exactly that score. The eleven probabilities sum to one. The upper-tail chart shows the same values for scores of 0.5 and above with a smaller vertical scale. Its bar heights sum to P(mKNN ≥ 0.5).</p>
       <h3>Why ties matter</h3>
       <p>Many sequences have the same protein name. Qwen3 can give them identical vectors, leaving several candidates tied for the last available place. Within each model we sample uniformly without replacement among exact cutoff ties, using reproducible random draws with seed 20261216. Each model uses the same list across its comparisons for a given draw.</p>
-      <p>The chart, protein list and top 10 show draw 1. We repeat tie-breaking for 32 draws in total. The range under the chart shows the smallest and largest number of proteins in the chosen bar. It measures sensitivity to ties, not sampling uncertainty.</p>
+      <p>The bars, means, protein list and top 10 use draw 1. We repeat tie-breaking for 32 draws in total. The range under the chart shows the smallest and largest number of proteins in the chosen bar. It measures sensitivity to ties. It is not a confidence interval.</p>
     </section>
   </div>
 </main>
