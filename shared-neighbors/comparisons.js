@@ -1,7 +1,7 @@
 "use strict";
 
 const weightedToggle=document.getElementById("show-weighted");
-const weightedAnchor=()=>location.hash==="#weighted-pppl";
+const weightedAnchor=()=>location.hash==="#weighted";
 function showWeightedAnchor() {
   if (!weightedAnchor()) return;
   weightedToggle.checked=true;
@@ -20,7 +20,89 @@ showWeightedAnchor();
 const modelTicks = {"ESM3 small open":["ESM3","1.4B"], "ProtT5-XL UniRef50":["ProtT5-XL","≈3B"],
   "ProteinGLM-1B-MLM":["ProteinGLM","1B"]};
 
-function comparisons({qwen,plms,points,pppl,matchedPPPL}) {
+function breakdownChart(points,checkpoint,onSelect) {
+  const rows=points.slice().sort((a,b)=>a.global_mknn-b.global_mknn || a.plm.localeCompare(b.plm));
+  const panel=document.getElementById("weighted"), chart=panel.querySelector(".chart");
+  const keys=["mknn_bio","mknn_dissim","mknn_unscored"];
+  let active;
+  function show(model=active) {
+    if (!model) return;
+    const p=rows.find(row=>row.plm===model);
+    for (const mark of chart.querySelectorAll(".stack")) {
+      mark.setAttribute("aria-pressed",String(mark.dataset.model===active));
+      mark.classList.toggle("lit",mark.dataset.model===model);
+    }
+    panel.querySelector("figcaption").innerHTML=`<strong>${checkpoint} × ${model}</strong>
+      <span>Bio-weighted <b>${p.mknn_bio.toFixed(5)}</b></span>
+      <span>Biological mismatch <b>${p.mknn_dissim.toFixed(5)}</b></span>
+      <span>Unscored overlap <b>${p.mknn_unscored.toFixed(5)}</b></span>
+      <span>Global mKNN <b>${p.global_mknn.toFixed(5)}</b></span>${countsHTML(p)}`;
+  }
+  function pin(model) { active=model; show(); }
+  function draw() {
+    if (!chart.clientWidth) return;
+    const w=Math.max(280,chart.clientWidth), compact=w<580;
+    const left=compact?55:68, right=w-8, step=(right-left)/rows.length;
+    const angled=step<83, thickness=Math.min(104,step*.72);
+    const top=step<49?56:26, bottom=angled?401:444;
+    const y=value=>bottom-(bottom-top)*value/.30;
+    const out=[];
+    for (let j=0;j<=6;j++) {
+      const value=j/20, py=y(value);
+      out.push(`<path class="grid y" d="M${left} ${py}H${right}"/>
+        <text class="tick y" x="${left-7}" y="${py+4}" text-anchor="end">${value.toFixed(2)}</text>`);
+    }
+    out.push(`<path class="axis" fill="none" d="M${left} ${top}V${bottom}H${right}"/>
+      <text class="axis-label x" x="${(left+right)/2}" y="511" text-anchor="middle">Protein model</text>
+      <text class="axis-label y" transform="translate(${compact?12:18} ${(top+bottom)/2}) rotate(-90)" text-anchor="middle">Global mKNN alignment with ${checkpoint}</text>`);
+    rows.forEach((p,i)=>{
+      const cx=left+(i+.5)*step, x=cx-thickness/2;
+      const description=`${checkpoint} × ${p.plm}, bio-weighted mKNN ${p.mknn_bio.toFixed(5)}, biological mismatch ${p.mknn_dissim.toFixed(5)}, unscored overlap ${p.mknn_unscored.toFixed(5)}, global mKNN ${p.global_mknn.toFixed(5)}`;
+      const parts=modelTicks[p.plm] || p.plm.split("-");
+      const ty=bottom+(angled?14:23);
+      const tick=angled ?
+        `<text class="tick x" x="${cx}" y="${ty}" transform="rotate(-58 ${cx} ${ty})" text-anchor="end">${parts.join(" ")}</text>` :
+        `<text class="tick x" x="${cx}" y="${ty}" text-anchor="middle">${parts[0]}<tspan x="${cx}" dy="16">${parts[1]}</tspan></text>`;
+      let sum=0;
+      const bars=keys.map(key=>{
+        const base=y(sum);
+        sum+=p[key];
+        return `<rect data-key="${key}" x="${x}" y="${y(sum)}" width="${thickness}" height="${base-y(sum)}"/>`;
+      }).join("");
+      const barTop=y(p.global_mknn), mid=y(p.mknn_bio/2);
+      const totalLabel=step<49 ? `transform="translate(${cx+4} ${barTop-6}) rotate(-90)"` :
+        `x="${cx}" y="${barTop-8}" text-anchor="middle"`;
+      out.push(`<g class="stack" data-model="${p.plm}" role="button" tabindex="0" aria-label="${description}" style="color:${colors.get(p.plm)}">
+        ${bars}
+        <rect class="stack-outline" x="${x}" y="${barTop}" width="${thickness}" height="${bottom-barTop}"/>
+        <text class="stack-score" transform="translate(${cx} ${mid}) rotate(${thickness<54?-90:0})" y="4" text-anchor="middle">${p.mknn_bio.toFixed(4)}</text>
+        <text class="bar-value" ${totalLabel}>${p.global_mknn.toFixed(4)}</text>
+        ${tick}</g>`);
+    });
+    chart.innerHTML=`<svg class="${compact?"compact":""}" viewBox="0 0 ${w} 523" role="group"
+      aria-label="Contributions to mKNN alignment with ${checkpoint} by protein model">${out.join("")}</svg>`;
+    for (const mark of chart.querySelectorAll(".stack")) {
+      const model=mark.dataset.model;
+      mark.onpointerenter=mark.onfocus=()=>show(model);
+      mark.onpointerleave=mark.onblur=()=>show();
+      mark.onclick=()=>onSelect(model);
+      mark.onkeydown=e=>{
+        if (e.key==="Enter" || e.key===" ") { e.preventDefault(); mark.onclick(); }
+      };
+    }
+    show();
+  }
+  chart.observer?.disconnect();
+  let width=chart.clientWidth;
+  draw();
+  chart.observer=new ResizeObserver(()=>{
+    if (chart.clientWidth!==width) { width=chart.clientWidth; draw(); }
+  });
+  chart.observer.observe(chart);
+  return pin;
+}
+
+function comparisons({qwen,plms,points,matchedPPPL}) {
   plms=plms.slice().sort((a,b)=>sizes.get(a.model)-sizes.get(b.model));
   const checkpoint = document.getElementById("checkpoint");
   const rows = qwen.slice().sort((a,b)=>sizes.get(a.model)-sizes.get(b.model));
@@ -51,7 +133,7 @@ function comparisons({qwen,plms,points,pppl,matchedPPPL}) {
     const q=checkpoint.value;
     for (const el of document.querySelectorAll("[data-checkpoint]")) el.textContent=q;
     const group=plms.map(p=>byPair.get(key(q,p.model)));
-    series={points:group,pppl,matchedPPPL:matchedPPPL[q],plms,qwen};
+    series={points:group,matchedPPPL:matchedPPPL[q],plms,qwen};
     const n=group[0].n_common_matched_fixed_qwen;
     const distinct=group[0].n_distinct_sequences_common_matched_fixed_qwen;
     if (group.length!==8 || !(distinct>0 && distinct<=n && n<=2048) ||
@@ -71,7 +153,8 @@ function comparisons({qwen,plms,points,pppl,matchedPPPL}) {
     const ry=ranks(group.map(p=>p.shared_bio_cond_common_matched_fixed_qwen_mean));
     const rho=rx.reduce((s,x,i)=>s+x*ry[i],0)/(Math.hypot(...rx)*Math.hypot(...ry));
     document.querySelector("#shared [data-rho]").textContent=Number.isFinite(rho)?rho.toFixed(2).replace("-","−"):"NA";
-    pins=["shared","pppl","weighted-pppl"].map(id=>plot(id,series,active,select));
+    pins=["shared","pppl"].map(id=>plot(id,series,active,select));
+    pins.push(breakdownChart(group,q,select));
     renderMetrics();
     select(active);
   }
