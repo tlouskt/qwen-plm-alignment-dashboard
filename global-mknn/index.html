@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Global mKNN histograms · Protein alignment research</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../assets/plot-menu.css">
+<link rel="stylesheet" href="histogram.css?v=1">
+<script defer src="../assets/pako_inflate.min.js"></script>
+<script defer src="histogram.js?v=1"></script>
+</head>
+<body>
+<main>
+  <nav aria-label="Dashboard">
+    <details class="plot-menu"><summary>Plots</summary><div>
+      <a href="./" aria-current="page">Global mKNN histograms</a>
+      <a href="../family-pppl-alignment/">2,048 unique sequences per family</a>
+      <a href="../cohort0-preview/">Cohort0 · original 2,048 proteins</a>
+      <a href="../pfam-model-summary/">58-family Pfam model comparison</a>
+      <a href="../shared-neighbors/">Shared protein neighbors</a>
+    </div></details>
+    <a href="../">All reports</a>
+  </nav>
+  <h1>Global mKNN histograms</h1>
+  <p class="intro">For each protein, how many of its ten nearest neighbors do the two models share?</p>
+  <section class="controls" aria-label="Choose models and cohort">
+    <label>Cohort<select id="cohort"><option value="cohort001">Cohort001</option></select></label>
+    <label>Qwen3 checkpoint<select id="q"></select></label>
+    <label>Protein model<select id="p"></select></label>
+  </section>
+  <div id="status" role="status">Loading the cohort…</div>
+  <div id="report" hidden>
+    <p class="population" id="pool"></p>
+    <section class="panel">
+      <div class="row">
+        <div><h2 id="pair"></h2><div id="stats"></div></div>
+        <div class="mode" role="group" aria-label="Visible scores"><button id="all" aria-pressed="true">Full range</button><button id="tail" aria-pressed="false">Zoom 0.5–1.0</button></div>
+      </div>
+      <div id="plot"></div>
+      <div id="readout" aria-live="polite"></div>
+      <p class="hint" id="hint"></p>
+    </section>
+    <section class="panel" id="explorer">
+      <div class="row"><h2>Explore proteins</h2><button id="csv" disabled>Download filtered CSV</button></div>
+      <div class="filters">
+        <label>mKNN score<select id="score"><option value="-1">All scores</option></select></label>
+        <label class="search">Protein name or UniProt ID<input id="search" type="search" placeholder="Search this selection" autocomplete="off" spellcheck="false"></label>
+        <label class="check"><input type="checkbox" id="stable"> Same score in all 32 draws</label>
+      </div>
+      <div id="matches" role="status"></div>
+      <div id="columns"><span>Protein name and UniProt ID</span><span>mKNN</span><span>Range</span><span>Same score</span></div>
+      <div id="proteins"></div>
+      <div class="row" id="pages"><button id="prev">← Previous</button><span id="page"></span><button id="next">Next →</button></div>
+      <p class="hint">Open a protein to compare both top 10 lists. The range shows its lowest and highest scores across 32 draws. “Same score” counts draws matching the first draw, even if the neighbor IDs changed.</p>
+    </section>
+    <details class="panel" id="overview"><summary id="overviewTitle">All model pairs</summary>
+      <p>Each chart shows mKNN score on the horizontal axis and probability on the vertical axis. Select a model pair to explore its proteins.</p>
+      <div class="downloads"><a id="download" download>All probabilities · CSV</a><a id="figure" download>All histograms · PNG</a></div>
+      <div id="grid"></div>
+    </details>
+    <details class="panel" id="method"><summary>How are scores and probabilities calculated?</summary>
+      <h3>One search across the full cohort</h3>
+      <p id="methodPool"></p>
+      <p>One UniProt ID represents each distinct full amino acid sequence. If several IDs have the same sequence, we prefer an ID from a Pfam panel and choose the alphabetically first eligible ID. Different sequences can have the same name. We keep them all.</p>
+      <p>Qwen3 uses the original protein name prompt and S/512 settings. Each protein model uses the amino acid sequence. In each model we compare a protein against every other protein in the cohort by cosine similarity in float32, exclude the protein itself and keep ten distinct IDs.</p>
+      <p>The four smaller ESM2 models combine December family embeddings with 1,964 additional September sequences. The archived checkpoint revisions agree. The 75 matching sequences had cosine similarities of at least 0.999934 between runs, with some small neighbor differences. The September run did not record its actual batch size or loaded weight hashes.</p>
+      <h3>One score per protein</h3>
+      <p class="formula">mKNN(i) = |Q<sub>i</sub> ∩ P<sub>i</sub>| / 10</p>
+      <p>Q and P are the two lists of ten IDs. Three IDs in common give 0.3, and none give 0.0. The global mean averages these scores over every protein, including zeros.</p>
+      <p class="formula">P(mKNN = x) = number of proteins with score x / number of proteins in the cohort</p>
+      <p>Pick one protein uniformly at random. The height of a bar is the probability of getting exactly that score. The eleven probabilities sum to one. The zoom keeps the full cohort as its denominator.</p>
+      <h3>Why ties matter</h3>
+      <p>Many sequences have the same protein name. Qwen3 can give them identical vectors, leaving several candidates tied for the last available place. Within each model we sample uniformly without replacement among exact cutoff ties, using reproducible random draws with seed 20261216. Each model uses the same list across its comparisons for a given draw.</p>
+      <p>The chart, protein list and top 10 show draw 1. We repeat tie-breaking for 32 draws in total. The range under the chart shows the smallest and largest number of proteins in the chosen bar. It measures sensitivity to ties, not sampling uncertainty.</p>
+    </details>
+  </div>
+</main>
+</body>
+</html>
