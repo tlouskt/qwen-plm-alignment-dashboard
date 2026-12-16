@@ -8,8 +8,8 @@
   <title>Protein neighbor similarity · Cohort0 · Protein alignment research</title>
   <link rel="stylesheet" href="../assets/plot-menu.css">
   <link rel="stylesheet" href="neighbors.css?v=bio-mknn-1">
-  <link rel="stylesheet" href="comparisons.css?v=numeric-pppl-2">
-  <script defer src="comparisons.js?v=numeric-pppl-2"></script>
+  <link rel="stylesheet" href="comparisons.css?v=original-stack-1">
+  <script defer src="comparisons.js?v=original-stack-1"></script>
   <script defer src="neighbors.js?v=full-pppl-1"></script>
 </head>
 <body data-dataset="cohort0">
@@ -78,8 +78,8 @@
     <figure id="weighted" data-weighted aria-labelledby="breakdown">
       <h2 id="breakdown">Bio-weighted mKNN by protein model</h2>
       <div>
-        <p>Each colored dot identifies a model. Farther left means lower PPPL and better amino acid prediction. The white line connects bio-weighted scores. Bar totals show raw mKNN. Gray marks shared pairs without comparable annotations.</p>
-        <div class="stack-key"><span class="bio-key">Bio-weighted mKNN (white line)</span><span>Mismatch (1 − similarity)</span><span>Unscored overlap</span></div>
+        <p>The number above each bar is raw mKNN. Green sums the shared scores and blue sums 1 minus each score. Both totals are divided by 20,480 (2,048 proteins × 10 neighbors). Gray marks shared pairs without comparable annotations.</p>
+        <div class="stack-key"><span>Bio-weighted mKNN</span><span>Biological mismatch</span><span>Unscored overlap</span></div>
       </div>
       <div class="chart"></div><figcaption aria-live="polite"></figcaption>
     </figure>
