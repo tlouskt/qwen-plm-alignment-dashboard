@@ -123,7 +123,10 @@ function commonCharts(points,checkpoint,onSelect) {
   return pin;
 }
 
-function breakdownChart(rows,checkpoint,onSelect) {
+function breakdownChart(group,checkpoint,onSelect,pppl) {
+  const ranked=group.filter(p=>Number.isFinite(pppl[p.plm])).sort((a,b)=>pppl[a.plm]-pppl[b.plm]);
+  const rows=ranked.concat(group.filter(p=>!Number.isFinite(pppl[p.plm])));
+  const formatPPPL=(model,digits)=>Number.isFinite(pppl[model])?pppl[model].toFixed(digits):"unavailable";
   const panel=document.getElementById("weighted"), chart=panel.querySelector(".chart");
   const keys=["mknn_bio","mknn_dissim","mknn_unscored"];
   let active;
@@ -135,6 +138,7 @@ function breakdownChart(rows,checkpoint,onSelect) {
       mark.classList.toggle("lit",mark.dataset.model===model);
     }
     panel.querySelector("figcaption").innerHTML=`<strong>${checkpoint} × ${model}</strong>
+      <span>Median PPPL <b>${formatPPPL(model,5)}</b></span>
       <span>Bio-weighted <b>${p.mknn_bio.toFixed(5)}</b></span>
       <span>Biological mismatch <b>${p.mknn_dissim.toFixed(5)}</b></span>
       <span>Unscored overlap <b>${p.mknn_unscored.toFixed(5)}</b></span>
@@ -146,21 +150,27 @@ function breakdownChart(rows,checkpoint,onSelect) {
     const w=Math.max(280,chart.clientWidth), compact=w<580;
     const left=compact?55:68, right=w-8, step=(right-left)/rows.length;
     const angled=step<66, thickness=Math.min(74,step*.76);
-    const top=step<42?49:24, bottom=angled?401:444;
-    const y=value=>bottom-(bottom-top)*value/.30;
+    const top=step<42?49:24, bottom=angled?378:421;
+    // Retain one zero-based scale for all five checkpoints in each cohort.
+    const limit=gpcr?30:22, interval=gpcr?5:2;
+    const y=value=>bottom-(bottom-top)*value*100/limit;
     const out=[];
-    for (let j=0;j<=6;j++) {
-      const value=j/20, py=y(value);
+    for (let j=0;j<=limit;j+=interval) {
+      const value=j/100, py=y(value);
       out.push(`<path class="grid y" d="M${left} ${py}H${right}"/>
         <text class="tick y" x="${left-7}" y="${py+4}" text-anchor="end">${value.toFixed(2)}</text>`);
     }
     out.push(`<path class="axis" fill="none" d="M${left} ${top}V${bottom}H${right}"/>
-      <text class="axis-label x" x="${(left+right)/2}" y="511" text-anchor="middle">Protein model and size</text>
-      <text class="axis-label y" transform="translate(${compact?12:18} ${(top+bottom)/2}) rotate(-90)" text-anchor="middle">Raw mKNN with ${checkpoint}</text>`);
+      <text class="axis-label x" x="${w/2}" y="511" text-anchor="middle">Protein models by median sequence PPPL</text>
+      <text class="axis-label y" transform="translate(${compact?12:18} ${(top+bottom)/2}) rotate(-90)" text-anchor="middle">mKNN with ${checkpoint}</text>`);
+    if (ranked.length<rows.length) {
+      const divider=left+ranked.length*step;
+      out.push(`<path class="pppl-divider" d="M${divider} ${top}V${bottom+21}"/>`);
+    }
     const dots=rows.map((p,i)=>({x:left+(i+.5)*step, y:y(p.mknn_bio)}));
     rows.forEach((p,i)=>{
       const cx=dots[i].x, x=cx-thickness/2;
-      const description=`${checkpoint} × ${p.plm}, bio-weighted mKNN ${p.mknn_bio.toFixed(5)}, biological mismatch ${p.mknn_dissim.toFixed(5)}, unscored overlap ${p.mknn_unscored.toFixed(5)}, raw mKNN ${p.global_mknn.toFixed(5)}`;
+      const description=`${checkpoint} × ${p.plm}, median sequence PPPL ${formatPPPL(p.plm,5)}, bio-weighted mKNN ${p.mknn_bio.toFixed(5)}, biological mismatch ${p.mknn_dissim.toFixed(5)}, unscored overlap ${p.mknn_unscored.toFixed(5)}, raw mKNN ${p.global_mknn.toFixed(5)}`;
       let sum=0;
       const bars=keys.map(key=>{
         const base=y(sum);
@@ -169,7 +179,7 @@ function breakdownChart(rows,checkpoint,onSelect) {
       }).join("");
       const barTop=y(p.global_mknn), vertical=thickness<49;
       // Leave room for the line as it slopes across the label's width.
-      const drop=Math.max(0,...[dots[i-1],dots[i+1]].filter(Boolean).map(d=>d.y-dots[i].y));
+      const drop=i>=ranked.length?0:Math.max(0,...[dots[i-1],i+1<ranked.length && dots[i+1]].filter(Boolean).map(d=>d.y-dots[i].y));
       const labelY=dots[i].y+(vertical?35:20)+drop*(vertical?8:24)/step;
       const totalLabel=step<42 ? `transform="translate(${cx+4} ${barTop-6}) rotate(-90)"` :
         `x="${cx}" y="${barTop-8}" text-anchor="middle"`;
@@ -178,15 +188,16 @@ function breakdownChart(rows,checkpoint,onSelect) {
         <rect class="stack-outline" x="${x}" y="${barTop}" width="${thickness}" height="${bottom-barTop}"/>
         <text class="stack-score" transform="translate(${cx} ${labelY}) rotate(${vertical?-90:0})" y="4" text-anchor="middle">${p.mknn_bio.toFixed(4)}</text>
         <text class="bar-value" ${totalLabel}>${p.global_mknn.toFixed(4)}</text>
-        ${comparisonTick(p.plm,cx,bottom,angled)}</g>`);
+        <text class="pppl-tick" x="${cx}" y="${bottom+17}" text-anchor="middle" font-size="${step<32?10:compact?11:13}">${i<ranked.length?formatPPPL(p.plm,2):"—"}</text>
+        ${comparisonTick(p.plm,cx,bottom+19,angled)}</g>`);
     });
-    const path=dots.map((d,i)=>(i?"L":"M")+d.x+" "+d.y).join("");
+    const path=dots.slice(0,ranked.length).map((d,i)=>(i?"L":"M")+d.x+" "+d.y).join("");
     out.push(`<g class="bio-overlay" aria-hidden="true">
       <path class="bio-outline" d="${path}"/><path class="bio-line" d="${path}"/>
       ${dots.map((d,i)=>`<circle class="bio-dot" data-model="${rows[i].plm}" cx="${d.x}" cy="${d.y}" r="${compact?4.5:5.5}"/>`).join("")}
       </g>`);
     chart.innerHTML=`<svg class="${compact?"compact":""}" viewBox="0 0 ${w} 523" role="group"
-      aria-label="Contributions to mKNN alignment with ${checkpoint} by protein model">${out.join("")}</svg>`;
+      aria-label="Contributions to mKNN alignment with ${checkpoint} by protein model in ascending median PPPL order">${out.join("")}</svg>`;
     for (const mark of chart.querySelectorAll(".stack")) bindComparison(mark,show,pin,onSelect);
     show();
   });
@@ -274,7 +285,7 @@ function comparisons({qwen,plms,points,pppl}) {
     const ys=group.map(p=>p.shared_bio_cond_mean);
     yLimits.shared=[10*Math.floor(Math.min(...ys)*100-.5),10*Math.ceil(Math.max(...ys)*100+.5),5];
     pins=["shared","pppl","weighted-pppl"].map(id=>plot(id,series,active,select));
-    pins.push(breakdownChart(group,q,select),commonCharts(group,q,select));
+    pins.push(breakdownChart(group,q,select,pppl),commonCharts(group,q,select));
     renderMetrics();
     select(active);
   }

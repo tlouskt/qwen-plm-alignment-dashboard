@@ -8,8 +8,8 @@
   <title>Protein neighbor similarity · Cohort0 · Protein alignment research</title>
   <link rel="stylesheet" href="../assets/plot-menu.css">
   <link rel="stylesheet" href="neighbors.css?v=bio-mknn-1">
-  <link rel="stylesheet" href="comparisons.css?v=bio-line-label-1">
-  <script defer src="comparisons.js?v=remove-mean-bars-1"></script>
+  <link rel="stylesheet" href="comparisons.css?v=pppl-bars-1">
+  <script defer src="comparisons.js?v=pppl-bars-1"></script>
   <script defer src="neighbors.js?v=bio-toggle-1"></script>
 </head>
 <body data-dataset="cohort0">
@@ -78,7 +78,7 @@
     <figure id="weighted" data-weighted aria-labelledby="breakdown">
       <h2 id="breakdown">Bio-weighted mKNN by protein model</h2>
       <div>
-        <p>Each white dot marks the score printed in the green segment. The number above each bar is raw mKNN. Gray marks shared pairs without comparable annotations.</p>
+        <p>Models are evenly spaced from lowest to highest median PPPL. Lower PPPL means better amino acid prediction. Bar totals show raw mKNN. Gray marks shared pairs without comparable annotations.</p>
         <div class="stack-key"><span class="bio-key">Bio-weighted mKNN (white line)</span><span>Biological mismatch</span><span>Unscored overlap</span></div>
       </div>
       <div class="chart"></div><figcaption aria-live="polite"></figcaption>

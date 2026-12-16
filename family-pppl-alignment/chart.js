@@ -64,6 +64,33 @@ async function start() {
   const oppositeFamilies = coefficients.filter(rho => rho > 0).length;
   const zeroFamilies = coefficients.filter(rho => rho === 0).length;
   const undefinedFamilies = coefficients.filter(rho => rho === null).length;
+  const highlight = document.getElementById("highlight-exceptions");
+  const exceptionKey = document.getElementById("exception-key");
+  const back = document.getElementById("chart-back");
+  const accents = ["#ffb458","#68d9eb","#a5da72","#f792b1","#c1a2ff","#59ddaf","#ffe283","#e2e8f0"];
+  const exceptions = families.map(f => ({...f,rho:familyTrends.get(f.name).rho}))
+    .filter(f => f.rho !== null && f.rho >= 0)
+    .sort((a,b) => b.rho-a.rho || a.name.localeCompare(b.name));
+  const marked = new Set(exceptions.map(f => f.name));
+  const rhoLabel = rho => (rho > 0 ? "+" : "") + rho.toFixed(3);
+  function selectFamily(name) {
+    selector.value = name;
+    selector.dispatchEvent(new Event("change"));
+    selector.focus({preventScroll:true});
+    selector.scrollIntoView({block:"start"});
+  }
+  back.onclick = () => selectFamily("__all__");
+  document.getElementById("exception-list").replaceChildren(...exceptions.map((f,i) => {
+    const button=document.createElement("button"), value=document.createElement("b");
+    button.type = "button";
+    button.dataset.family = f.name;
+    button.style.setProperty("--accent",accents[i]);
+    if (f.rho === 0) button.className = "zero";
+    value.textContent = "ρ " + rhoLabel(f.rho);
+    button.append(f.name,value);
+    button.onclick = () => selectFamily(f.name);
+    return button;
+  }));
   makeSlopeKeys(models);
   const showFamilyVectors = prepareFamilyVectors(families, data.k);
   const esm2SizeOrder = ["ESM2-8M","ESM2-35M","ESM2-150M","ESM2-650M"];
@@ -217,7 +244,26 @@ async function start() {
       hovermode:"closest"
     };
     const coloredDraw = drawSlopeLines(visibleFamilies, data.k, traces, structuredClone(scatterLayout));
-    const ppplDraw = renderZoomableLines(chart, [familyLines, ...traces], scatterLayout);
+    highlight.parentElement.hidden = !showAll;
+    back.hidden = showAll;
+    function mainTraces() {
+      const enabled = showAll && highlight.checked;
+      exceptionKey.hidden = !enabled;
+      if (!enabled) return [familyLines,...traces];
+      const paths = exceptions.map((f,i) => ({
+        type:"scatter",mode:"lines",name:f.name,showlegend:false,
+        x:f.points.map(p=>p.x),y:f.points.map(p=>p.y),
+        line:{color:accents[i],width:2.7,dash:f.rho === 0 ? "dash" : "solid",simplify:false},
+        hovertemplate:"<b>%{fullData.name}</b><br>Spearman ρ = "+rhoLabel(f.rho)+"<extra></extra>"
+      }));
+      const dots = traces.map(t => ({...t,marker:{...t.marker,
+        opacity:t.customdata.map(([family])=>marked.has(family) ? 1 : 0.22),
+        size:t.customdata.map(([family])=>marked.has(family) ? 9 : 6)
+      }}));
+      return [{...familyLines,opacity:0.15},...paths,...dots];
+    }
+    highlight.onchange = () => Plotly.react(chart, mainTraces(), chart.layout).catch(showError);
+    const ppplDraw = renderZoomableLines(chart, mainTraces(), scatterLayout);
     const highlighted = p => p.name === selector.value;
     const displayed = showAll ? pairs : [...pairs].sort((a,b) => Number(highlighted(a)) - Number(highlighted(b)));
     const tickAxis = {...axis,range:[0,pairedMax],dtick:0.05,tickformat:".2f",constrain:"domain"};
@@ -240,7 +286,13 @@ async function start() {
     return Promise.all([ppplDraw,coloredDraw,pairedDraw,vectorsDraw]);
   }
   selector.addEventListener("change", () => draw().catch(showError));
-  small.addEventListener("change", () => draw().catch(showError));
+  // A resize can report the same breakpoint again. Preserve the current zoom in that case.
+  let compact = small.matches;
+  small.addEventListener("change", () => {
+    if (compact === small.matches) return;
+    compact = small.matches;
+    draw().catch(showError);
+  });
   await draw();
 }
 
