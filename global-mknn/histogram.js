@@ -59,10 +59,11 @@ async function openCohort(){
     for(const within of [false,true]){
       const pairs=meta.pairs.filter(r=>Boolean(meta.plm[r.q])===within);
       overview(within,pairs);
-      heatmap(within,pairs);
     }
+    heatmap();
     await openPair(requested?.q||'qwen3_14b',requested?.p||'prott5');
-    if(['#focus','#explorer','#heatmap','#within','#within-heatmap','#overview'].includes(location.hash))$(location.hash.slice(1)).scrollIntoView();
+    if(location.hash==='#within-heatmap')history.replaceState(null,'',location.search+'#heatmap');
+    if(['#focus','#explorer','#heatmap','#within','#overview'].includes(location.hash))$(location.hash.slice(1)).scrollIntoView();
   }catch(e){showError($('status'),e)}
 }
 async function openPair(q,p){
@@ -184,26 +185,32 @@ function explorePair(q,p){
   $('focus').scrollIntoView({block:'start'});
   history.replaceState(null,'',location.search+'#focus');
 }
-function heatmap(within,pairs){
-  const panel=$(within?'within-heatmap':'heatmap');
-  const means=pairs.map(r=>r.mean);
+function heatmap(){
+  const panel=$('heatmap');
+  const means=meta.pairs.map(r=>r.mean);
   const low=Math.floor(Math.min(...means)*1000)/1000;
   const high=Math.max(low+.001,Math.ceil(Math.max(...means)*1000)/1000);
   const colors=[[44,39,102],[53,83,143],[39,137,153],[91,202,166],[235,247,154]];
   panel.querySelector('.ramp').style.background='linear-gradient(to right,'+colors.map(rgb=>'rgb('+rgb+')').join(',')+')';
   panel.querySelector('.scale').innerHTML=[low,(low+high)/2,high].map(x=>'<span>'+x.toFixed(4)+'</span>').join('');
   const table=panel.querySelector('table');
-  const qs=Object.keys(within?meta.plm:meta.qwen);
-  table.innerHTML='<thead><tr><th scope="col">Protein model</th>'+qs.map(q=>'<th scope="col">'+esc(modelName(q)).replace('-','<span class="model-hyphen">-</span><wbr>')+'</th>').join('')+'</tr></thead>';
+  const models={...meta.qwen,...meta.plm};
+  const columns=Object.keys(models);
+  const header=name=>esc(name).replace('-', '-<wbr>').replace(' small open','<br> small open').replace(' UniRef50','<br> UniRef50');
+  table.innerHTML='<thead><tr><th scope="col">Model</th>'+columns.map(q=>'<th scope="col">'+header(models[q])+'</th>').join('')+'</tr></thead>';
   const body=table.createTBody();
-  for(const [p,name] of Object.entries(meta.plm)){
+  for(const [p,name] of Object.entries(models)){
     const row=body.insertRow();
     row.innerHTML='<th scope="row">'+esc(name)+'</th>';
-    for(const q of qs){
-      if(q===p){
-        const td=row.insertCell();td.className='self';td.textContent='—';continue;
+    for(const q of columns){
+      if(q===p || (meta.qwen[q] && meta.qwen[p])){
+        const td=row.insertCell();
+        td.className='blank';
+        td.setAttribute('aria-label',q===p?'Self-comparison':'Qwen3 pair not evaluated');
+        continue;
       }
       const r=findPair(q,p);
+      if(!r)throw Error('Missing scores for '+models[q]+' and '+name+'.');
       const pos=(colors.length-1)*(r.mean-low)/(high-low);
       const i=Math.min(Math.floor(pos),colors.length-2);
       const rgb=colors[i].map((v,k)=>Math.round(v+(colors[i+1][k]-v)*(pos-i)));
@@ -219,6 +226,15 @@ function heatmap(within,pairs){
       row.insertCell().append(b);
     }
   }
+  // Show measured scores first when only the Qwen block would fit on a narrow screen.
+  const wrap=panel.querySelector('.heat-wrap');
+  const firstPLM=table.tHead.rows[0].cells[1+Object.keys(meta.qwen).length];
+  new ResizeObserver(()=>{
+    wrap.classList.toggle('scrollable',wrap.scrollWidth>wrap.clientWidth);
+    if(!wrap.scrollLeft && firstPLM.offsetLeft+firstPLM.offsetWidth>wrap.clientWidth){
+      wrap.scrollLeft=firstPLM.offsetLeft-table.tHead.rows[0].cells[0].offsetWidth-4;
+    }
+  }).observe(wrap);
 }
 function overview(within,pairs){
   const qs=within?Object.keys(meta.plm).slice(0,-1):Object.keys(meta.qwen);

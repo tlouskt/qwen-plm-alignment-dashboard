@@ -7,10 +7,10 @@
 <title>Global mKNN histograms · Protein alignment research</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="../assets/plot-menu.css?v=dates1"><script defer src="../assets/report-order.js?v=dates1"></script>
-<link rel="stylesheet" href="histogram.css?v=k1179">
+<link rel="stylesheet" href="histogram.css?v=k1179-matrix">
 <script defer src="../assets/pako_inflate.min.js"></script>
 <script defer src="neighbors.js"></script>
-<script defer src="histogram.js?v=k1179"></script>
+<script defer src="histogram.js?v=k1179-matrix"></script>
 </head>
 <body>
 <main>
@@ -31,7 +31,7 @@
     <section id="overview" aria-labelledby="overview-title">
       <div class="row info">
         <p class="population" id="pool"></p>
-        <div class="downloads"><a href="#within">Protein models ↓</a><a href="data/k1179/model_pair_scores.csv" download>mKNN scores · CSV</a><a id="download" href="data/k1179/histograms.csv" download>Probabilities · CSV</a></div>
+        <div class="downloads"><a href="#within">Protein models ↓</a><a href="#heatmap">Heatmap ↓</a><a href="data/k1179/model_pair_scores.csv" download>mKNN scores · CSV</a><a id="download" href="data/k1179/histograms.csv" download>Probabilities · CSV</a></div>
       </div>
       <p class="guide" id="guide">The <b>mKNN score</b> above each chart averages all proteins. Each bar shows <b>P(mKNN)</b>, the fraction of proteins in that interval. Zero has its own bar. The remaining 50 bars cover (0, 0.02], (0.02, 0.04], …, (0.98, 1]. Select a chart to explore its proteins.</p>
       <div class="row section-heading">
@@ -39,14 +39,6 @@
         <a id="figure" href="figures/k1179/cross.png" download>Histograms · PNG</a>
       </div>
       <div class="hist-grid" id="grid"></div>
-    </section>
-    <section class="panel heatmap" id="heatmap" aria-labelledby="heat-title">
-      <div class="row">
-        <div class="row"><h2 id="heat-title">mKNN score by model pair · k = 1,179</h2><a id="heat-download" href="figures/k1179/cross-heatmap.png" download>Heatmap · PNG</a></div>
-        <div class="heat-legend"><span>mKNN score</span><div><div class="ramp"></div><div class="scale"></div></div></div>
-      </div>
-      <p class="heat-note" id="heat-note">Each cell averages the first-draw scores of all 120,715 proteins, including zeros. Select a cell to explore its histogram and proteins.</p>
-      <div class="heat-wrap"><table aria-labelledby="heat-title" aria-describedby="heat-note"></table></div>
     </section>
     <section id="within" aria-labelledby="within-title">
       <div class="row section-heading">
@@ -56,13 +48,13 @@
       <p class="guide">Each of the 15 pairs appears once. The bins use the same intervals as above, with a separate bar for zero. All 120,715 proteins contribute to every chart.</p>
       <div class="hist-grid" id="within-grid"></div>
     </section>
-    <section class="panel heatmap" id="within-heatmap" aria-labelledby="within-heat-title">
+    <section class="panel heatmap" id="heatmap" aria-labelledby="heat-title">
       <div class="row">
-        <div class="row"><h2 id="within-heat-title">mKNN score between protein models · k = 1,179</h2><a id="within-heat-download" href="figures/k1179/within-heatmap.png" download>Heatmap · PNG</a></div>
+        <div class="row"><h2 id="heat-title">mKNN score by model pair · k = 1,179</h2><a id="heat-download" href="figures/k1179/heatmap.png" download>Heatmap · PNG</a></div>
         <div class="heat-legend"><span>mKNN score</span><div><div class="ramp"></div><div class="scale"></div></div></div>
       </div>
-      <p class="heat-note" id="within-heat-note">Each pair has the same score in either order. The diagonal omits self-comparisons. Select a cell to explore its proteins.</p>
-      <div class="heat-wrap"><table aria-labelledby="within-heat-title" aria-describedby="within-heat-note"></table></div>
+      <p class="heat-note" id="heat-note">Each score averages all 120,715 proteins, including zeros. The 45 pairs appear in both directions on one color scale. Blank cells mark Qwen3 × Qwen3 and self-comparisons. Select a score to explore its proteins.</p>
+      <div class="heat-wrap" tabindex="0" role="region" aria-label="Model pair scores"><table aria-labelledby="heat-title" aria-describedby="heat-note"></table></div>
     </section>
     <section class="panel" id="focus">
       <div class="row">
