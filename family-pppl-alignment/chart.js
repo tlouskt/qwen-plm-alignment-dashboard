@@ -2,7 +2,7 @@
 
 const protT5Model = {key:"ProtT5-XL UniRef50", label:"ProtT5-XL UniRef50 (≈3B total)", color:"#f3ae77", symbol:"circle"};
 const esm3Model = {key:"ESM3 small open", label:"ESM3 small open (1.4B)", color:"#8cbdf5", symbol:"diamond"};
-// The scatter connects each family's points in the same order as the legend.
+// Model colors stay fixed. Each family has its own PPPL order.
 const models = [
   protT5Model,
   esm3Model,
@@ -45,7 +45,8 @@ async function start() {
   const res = await fetch("points.json?v=six-family-models-20261208");
   if (!res.ok) throw new Error("Could not load verified family scores.");
   const data = await res.json();
-  const families = data.families;
+  // Sort once per family so the plain and slope-colored lines share the same neighbors on the x-axis.
+  const families = data.families.map(f => ({...f, points:[...f.points].sort((a,b) => a.x - b.x)}));
   const validFamily = f => f.n === 2048 && f.points.length === models.length &&
     models.every(m => f.points.some(p => p.model === m.key && Number.isFinite(p.x) && p.x >= 1 && p.y >= 0 && p.y <= 1 && Number.isFinite(p.y)));
   if (data.reference !== "Qwen3-14B" || data.k !== 10 || families.length !== 58 ||
@@ -167,7 +168,8 @@ async function start() {
       return tr;
     }));
 
-    document.getElementById("model-legend").replaceChildren(...models.map(s => {
+    const legendModels = showAll ? models : tableRows.map(p => models.find(m => m.key === p.model));
+    document.getElementById("model-legend").replaceChildren(...legendModels.map(s => {
       const li = document.createElement("li");
       const mark = document.createElement("span");
       mark.className = "marker circle";
@@ -185,7 +187,7 @@ async function start() {
     const visibleFamilies = showAll ? families : families.filter(f => f.name === selector.value);
     const vectorsDraw = showFamilyVectors(showAll ? null : selector.value);
     const linePoints = visibleFamilies.flatMap(f => [
-      ...models.map(model => f.points.find(p => p.model === model.key)),
+      ...f.points,
       null // Break the path before the next protein family.
     ]);
     const familyLines = {
@@ -214,7 +216,7 @@ async function start() {
       yaxis:{...axis,title:{text:"mKNN alignment with Qwen3-14B (k=10)",font:{size:small.matches ? 11 : 13},standoff:12},...(showAll ? {range:[0,yMax],dtick:0.05,tickformat:".2f"} : {autorange:true,nticks:6})},
       hovermode:"closest"
     };
-    const coloredDraw = drawSlopeLines(visibleFamilies, models, data.k, traces, structuredClone(scatterLayout));
+    const coloredDraw = drawSlopeLines(visibleFamilies, data.k, traces, structuredClone(scatterLayout));
     const ppplDraw = renderZoomableLines(chart, [familyLines, ...traces], scatterLayout);
     const highlighted = p => p.name === selector.value;
     const displayed = showAll ? pairs : [...pairs].sort((a,b) => Number(highlighted(a)) - Number(highlighted(b)));
