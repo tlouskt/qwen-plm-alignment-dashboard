@@ -38,26 +38,7 @@
   .common-key,#common-detail { font-size:13px; }
   .common-readout { font-size:12px; gap:4px 10px; }
 }
-.bar-groups { display:grid; grid-template-columns:minmax(0,8fr) minmax(0,5.5fr) minmax(0,8fr); gap:12px; }
-.bar-panel { min-width:0; overflow-x:auto; }
-.bar-panel h3 { text-align:center; font-size:18px; margin:5px 0 0; }
-.bar-panel svg { min-width:276px; }
-.bar { cursor:pointer; outline:none; }
 .bar-value { font:600 13px system-ui,sans-serif; fill:var(--text); font-variant-numeric:tabular-nums; }
-.bar-name { fill:currentColor; font-size:13px; font-weight:600; }
-.bar-panel .tick { font-size:12px; }
-.bar-panel .axis-label { font-size:14px; }
-.bar-panel .dense :is(.bar-value,.bar-name) { font-size:12px; }
-.bar:is(.highlight,:focus-visible) .fill-bar { stroke:#fff; stroke-width:2px; }
-.bar:is(.highlight,:focus-visible) .bar-value { font-weight:750; }
-@media(min-width:1050px) and (max-width:1289px) {
-  .bar-groups { grid-template-columns:1fr 1fr; }
-  .bar-panel:last-child { grid-column:1/-1; border-top:1px solid var(--rule); padding-top:12px; }
-}
-@media(max-width:1049px) {
-  .bar-groups { grid-template-columns:minmax(0,1fr); gap:10px; }
-  .bar-panel+.bar-panel {border-top:1px solid var(--rule); padding-top:12px;}
-}
 header h1 { margin-bottom:7px; }
 header .intro { color:#d5e0e9; line-height:1.55; font-weight:400; margin-top:12px; }
 .coverage, .formula details { margin:10px 0 0; color:var(--muted); font-size:14px; }

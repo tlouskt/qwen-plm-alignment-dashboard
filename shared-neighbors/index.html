@@ -8,8 +8,8 @@
   <title>Protein neighbor similarity · Cohort0 · Protein alignment research</title>
   <link rel="stylesheet" href="../assets/plot-menu.css">
   <link rel="stylesheet" href="neighbors.css?v=bio-mknn-1">
-  <link rel="stylesheet" href="comparisons.css?v=bio-overlay-1">
-  <script defer src="comparisons.js?v=bio-overlay-1"></script>
+  <link rel="stylesheet" href="comparisons.css?v=remove-mean-bars-1">
+  <script defer src="comparisons.js?v=remove-mean-bars-1"></script>
   <script defer src="neighbors.js?v=bio-toggle-1"></script>
 </head>
 <body data-dataset="cohort0">
@@ -64,7 +64,7 @@
       <a href="#shared">mKNN</a><a href="#pppl">PPPL</a>
       <a href="#breakdown" data-weighted>Stacked bars</a><a href="#weighted-pppl" data-weighted>PPPL scatter</a>
       <a href="#common">Mean &amp; median</a>
-      <a href="#bar-view">Bars</a><a href="#comparisons">Heatmap</a><a href="#other-metrics">Sequence &amp; name</a>
+      <a href="#comparisons">Heatmap</a><a href="#other-metrics">Sequence &amp; name</a>
     </nav>
   </div>
   <div class="paired-scores">
@@ -148,19 +148,6 @@
     </div>
     <div id="common-detail" aria-live="polite"></div>
     <p class="note">Models are evenly spaced in order of size. ESM2-3B and ProtT5-XL are both approximately 3B parameters. The mean averages the per-protein scores. The median takes the middle score after sorting, or the average of the middle two for an even count.</p>
-  </section>
-  <section id="bar-view" aria-labelledby="bar-title">
-    <h2 id="bar-title">Shared neighbors (mean biological similarity)</h2>
-    <p>The bars show the same means as the dots above. All three groups share a scale that starts at zero. Select a bar for the exact value and protein count.</p>
-    <figure id="bars">
-      <div class="bar-groups">
-        <div class="bar-panel" data-plot="full"><h3>PLM full top 10</h3></div>
-        <div class="bar-panel" data-plot="qwen"><h3>Qwen3 full top 10</h3></div>
-        <div class="bar-panel" data-plot="shared"><h3>Shared with <span data-checkpoint>Qwen3-14B</span></h3></div>
-      </div>
-      <figcaption aria-live="polite"></figcaption>
-    </figure>
-    <p class="note">Each standalone model uses all starting proteins it can score. Shared bars use only proteins with a scorable shared neighbor. <a href="#common">Compare all three scores on the same proteins within each pair</a>.</p>
   </section>
   <section id="comparisons" aria-labelledby="compare-title">
     <h2 id="compare-title">Shared neighbors across all 40 model pairs</h2>

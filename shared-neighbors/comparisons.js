@@ -123,87 +123,6 @@ function commonCharts(points,checkpoint,onSelect) {
   return pin;
 }
 
-function barChart(data,checkpoint,onSelect) {
-  const panel=document.getElementById("bars");
-  const order=(a,b)=>sizes.get(a.model)-sizes.get(b.model);
-  const series={
-    full:data.plms.slice().sort(order),qwen:data.qwen.slice().sort(order),
-    shared:data.points.map(p=>({model:p.plm,n:p.n_scored_cond,mean:p.shared_bio_cond_mean,point:p})).sort(order)
-  };
-  const names={"ESM3 small open":["ESM3","1.4B"],"ProtT5-XL UniRef50":["ProtT5","XL · 3B"],
-    "ProteinGLM-1B-MLM":["Protein","GLM-1B"]};
-  const headings={full:"PLM full top 10",qwen:"Qwen3 full top 10",shared:"Neighbors shared with "+checkpoint};
-  const categories={full:"Protein model",qwen:"Qwen3 model size",shared:"PLM paired with "+checkpoint};
-  let selected=["shared","ESM2-150M"];
-  function pin(model) { selected=["shared",model]; show(); }
-  function show(id=selected[0],model=selected[1]) {
-    const p=series[id].find(p=>p.model===model);
-    for (const g of panel.querySelectorAll(".bar")) {
-      const plot=g.closest(".bar-panel").dataset.plot;
-      g.setAttribute("aria-pressed",String(plot===selected[0] && g.dataset.model===selected[1]));
-      g.classList.toggle("highlight",plot===id && g.dataset.model===model);
-    }
-    panel.querySelector("figcaption").innerHTML=
-      `<span>${headings[id]}</span><strong style="color:${colors.get(model)}">${model}</strong>
-      <span>Mean <b>${p.mean.toFixed(5)}</b></span>`+
-      (id==="shared"?countsHTML(p.point):`<span>${p.n.toLocaleString("en-US")} proteins scored</span>`);
-  }
-  function drawBars(node) {
-    const id=node.dataset.plot, values=series[id], width=Math.max(276,node.clientWidth);
-    // Keep category names and scores horizontal, even with eight bars on a phone.
-    const horizontal=width<72+43*values.length || window.innerWidth<=550;
-    const left=horizontal?106:67, right=width-(horizontal?50:5), top=24;
-    const bottom=horizontal?top+values.length*43:346;
-    const step=(horizontal?bottom-top:right-left)/values.length;
-    const thickness=Math.min(horizontal?24:66,step*.68);
-    const max=.8, divisions=horizontal && right-left<265 ? Math.round(max*5) : Math.round(max*10);
-    const axis=horizontal?"x":"y";
-    const grid=Array.from({length:divisions+1},(_,i)=>{
-      const at=horizontal ? left+(right-left)*i/divisions : bottom-(bottom-top)*i/divisions;
-      const line=horizontal?`M${at} ${top}V${bottom}`:`M${left} ${at}H${right}`;
-      return `<path class="grid ${axis}" d="${line}"/><text class="tick ${axis}" x="${horizontal?at:left-8}"
-        y="${horizontal?bottom+19:at+4}" text-anchor="${horizontal?"middle":"end"}">${(max*i/divisions).toFixed(1)}</text>`;
-    }).join("");
-    const labels = horizontal ?
-      `<text class="axis-label y" transform="translate(15 ${(top+bottom)/2}) rotate(-90)" text-anchor="middle">${categories[id]}</text>
-       <text class="axis-label x" transform="translate(${width/2} ${bottom+45})" text-anchor="middle">${scoreLines(17)}</text>` :
-      `<text class="axis-label y" transform="translate(14 ${(top+bottom)/2}) rotate(-90)" text-anchor="middle">${scoreLines(17)}</text>
-       <text class="axis-label x" x="${(left+right)/2}" y="${bottom+62}" text-anchor="middle">${categories[id]}</text>`;
-    const marks=values.map((p,i)=>{
-      const parts=id==="qwen"?[p.model.replace("Qwen3-","")] : names[p.model] || p.model.split("-");
-      const center=(horizontal?top:left)+step*(i+.5);
-      const w=horizontal?(right-left)*p.mean/max:thickness, h=horizontal?thickness:(bottom-top)*p.mean/max;
-      const x=horizontal?left:center-w/2, y=horizontal?center-h/2:bottom-h;
-      const labelX=horizontal?left-8:center, labelY=horizontal?center+4-(parts.length-1)*7:bottom+19;
-      return `<g class="bar" role="button" tabindex="0" data-model="${p.model}" style="color:${colors.get(p.model)}"
-        aria-label="${headings[id]}, ${p.model}, ${scoreTitle} ${p.mean.toFixed(5)}, ${p.n} starting proteins">
-        <rect class="fill-bar" x="${x}" y="${y}" width="${w}" height="${h}" rx="2.5" fill="currentColor"/>
-        <text class="bar-value" x="${horizontal?x+w+5:center}" y="${horizontal?center+4:y-9}" text-anchor="${horizontal?"start":"middle"}">${p.mean.toFixed(4)}</text>
-        <text class="bar-name" x="${labelX}" y="${labelY}" text-anchor="${horizontal?"end":"middle"}">${parts.map((s,j)=>
-          `<tspan x="${labelX}" dy="${j?15:0}">${s}</tspan>`).join("")}</text></g>`;
-    }).join("");
-    node.querySelector("svg")?.remove();
-    node.insertAdjacentHTML("beforeend",`<svg class="${horizontal?"horizontal":"vertical"} ${horizontal||step<50?"dense":"wide"}"
-      viewBox="0 0 ${width} ${bottom+79}" role="group" aria-label="${headings[id]} · ${scoreTitle}">
-      ${grid}<path class="axis" fill="none" d="M${left} ${top}V${bottom}H${right}"/>${labels}${marks}</svg>`);
-    for (const g of node.querySelectorAll(".bar")) {
-      g.onfocus=g.onpointerenter=()=>show(id,g.dataset.model);
-      g.onblur=g.onpointerleave=()=>show();
-      g.onclick=()=>{
-        selected=[id,g.dataset.model];
-        show();
-        if (id==="shared") onSelect?.(g.dataset.model);
-      };
-      g.onkeydown=e=>{if(e.key==="Enter" || e.key===" "){e.preventDefault();g.onclick();}};
-    }
-    show();
-  }
-  for (const node of panel.querySelectorAll(".bar-panel")) {
-    watchComparisonWidth(node,()=>drawBars(node));
-  }
-  return pin;
-}
-
 function breakdownChart(rows,checkpoint,onSelect) {
   const panel=document.getElementById("weighted"), chart=panel.querySelector(".chart");
   const keys=["mknn_bio","mknn_dissim","mknn_unscored"];
@@ -355,7 +274,7 @@ function comparisons({qwen,plms,points,pppl}) {
     const ys=group.map(p=>p.shared_bio_cond_mean);
     yLimits.shared=[10*Math.floor(Math.min(...ys)*100-.5),10*Math.ceil(Math.max(...ys)*100+.5),5];
     pins=["shared","pppl","weighted-pppl"].map(id=>plot(id,series,active,select));
-    pins.push(breakdownChart(group,q,select),commonCharts(group,q,select),barChart(series,q,select));
+    pins.push(breakdownChart(group,q,select),commonCharts(group,q,select));
     renderMetrics();
     select(active);
   }
