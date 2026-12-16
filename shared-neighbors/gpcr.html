@@ -8,8 +8,8 @@
   <title>Protein neighbor similarity · Rhodopsin-family GPCRs · PF00001 · Protein alignment research</title>
   <link rel="stylesheet" href="../assets/plot-menu.css">
   <link rel="stylesheet" href="neighbors.css?v=bio-mknn-1">
-  <link rel="stylesheet" href="comparisons.css?v=matched-metrics-1">
-  <script defer src="comparisons.js?v=matched-metrics-1"></script>
+  <link rel="stylesheet" href="comparisons.css?v=visible-bars-1">
+  <script defer src="comparisons.js?v=visible-bars-1"></script>
   <script defer src="neighbors.js?v=matched-metrics-1"></script>
 </head>
 <body data-dataset="gpcr">
@@ -30,10 +30,10 @@
     </nav>
     <h1>How similar are the neighbors?</h1>
     <p>2,048 rhodopsin-family GPCRs · cosine similarity · top 10</p>
-    <p class="intro">mKNN measures how often the models choose the same neighbors. Conditional similarity tells you how similar those neighbors are to the starting protein.<span data-weighted> Bio-weighted mKNN combines both measurements.</span> <a href="#point-math">How the scores work</a></p>
+    <p class="intro">mKNN measures how often the models choose the same neighbors. Conditional similarity tells you how similar those neighbors are to the starting protein. Bio-weighted mKNN combines both measurements. <a href="#point-math">How the scores work</a></p>
     <details class="coverage">
       <summary>Which GPCRs have a score?</summary>
-      <p>All 2,048 GPCRs have a molecular function annotation. Every shared GPCR pair can be scored. Both conditional plots use GPCRs with a shared neighbor for each of the eight protein models at the selected Qwen3 checkpoint. With no shared neighbors, conditional similarity is undefined<span data-weighted> and bio-weighted mKNN is zero</span>.</p>
+      <p>All 2,048 GPCRs have a molecular function annotation. Every shared GPCR pair can be scored. Both conditional plots use GPCRs with a shared neighbor for each of the eight protein models at the selected Qwen3 checkpoint. With no shared neighbors, conditional similarity is undefined and bio-weighted mKNN is zero.</p>
     </details>
     <a class="download" href="model_pair_summary_PF00001.csv?v=within-dot-1" download>Download all 40 model comparisons (CSV)</a>
   </header>
@@ -58,14 +58,10 @@
   <div class="pair-tools">
     <label for="checkpoint">Qwen3 checkpoint</label>
     <select id="checkpoint" aria-label="Qwen3 checkpoint for shared neighbors"></select>
-    <label class="weight-option" for="show-weighted">
-      <input type="checkbox" role="switch" id="show-weighted" aria-controls="weighted weighted-math" autocomplete="off">
-      Show bio-weighted mKNN
-    </label>
     <nav aria-label="Shared neighbor plots">
       <a href="#shared">BioSim vs. mKNN</a>
       <a href="#pppl">BioSim vs. PPPL</a>
-      <a href="#weighted" data-weighted>Stacked bars</a>
+      <a href="#weighted">Stacked bars</a>
       <a href="#other-metrics">Sequence &amp; name</a>
     </nav>
   </div>
@@ -94,7 +90,7 @@
       </div>
       <div class="chart"></div><figcaption aria-live="polite"></figcaption>
     </figure>
-    <figure id="weighted" data-weighted aria-labelledby="weighted-title">
+    <figure id="weighted" aria-labelledby="weighted-title">
       <h2 id="weighted-title">Bio-weighted mKNN by protein model</h2>
       <div>
         <p class="sample"><span><b data-all-n>2,048</b> starting accessions</span><span><b>2,048</b> distinct sequences</span></p>
@@ -104,7 +100,7 @@
       <div class="chart"></div><figcaption aria-live="polite"></figcaption>
     </figure>
   </div>
-  <p class="note">Choose a dot<span data-weighted> or bar</span> to follow the same model pair across charts. Double slashes mark axes that start above zero. The scatter plots fit the y-axis to the scores for the selected checkpoint. Spearman ρ compares the eight models’ ranks for mKNN and mean biological similarity.</p>
+  <p class="note">Choose a dot or bar to follow the same model pair across charts. Double slashes mark axes that start above zero. The scatter plots fit the y-axis to the scores for the selected checkpoint. Spearman ρ compares the eight models’ ranks for mKNN and mean biological similarity.</p>
   <details class="coverage point-math" id="point-math">
     <summary>How are the points and protein counts calculated?</summary>
     <p>For starting protein <i>i</i>, Qᵢ and Pᵢ are the Qwen3 and protein model top 10. Sᵢ contains the neighbors in both. Vᵢ contains the shared neighbors with a comparable GO or EC category. Each model pair has its own group of scored proteins, I.</p>
@@ -119,7 +115,7 @@
     <p>If even one model has no scorable overlap for a starting protein, all eight dots exclude that protein. These results describe proteins with consistent overlap. Models still choose their top 10 from the original 2,048 proteins. Neighbor identities can differ across models.</p>
     <p>All three mKNN scatter plots count every shared neighbor for each starting protein in C. Global mKNN uses all 2,048 starting proteins, including those with no overlap. The CSV’s <code>mknn_common_matched_fixed_qwen</code> column gives the matched mKNN values.</p>
     <div class="math">Global mKNN = (1 / 2,048) ∑<sub>i=1</sub><sup>2,048</sup> |Sᵢ| / 10</div>
-    <div id="weighted-math" data-weighted>
+    <div id="weighted-math">
       <p>For each scorable shared pair, let <i>bᵢⱼ</i> be its weighted GO MF/BP + EC similarity. Sum these scores and divide by 20,480 (2,048 proteins × 10 neighbors). A similarity of 0.8 contributes 0.8 to the score total and 0.2 to the mismatch total. Shared pairs without comparable annotations count toward unscored overlap.</p>
       <div class="math">Bio-weighted mKNN = ∑ᵢ ∑<sub>j ∈ Vᵢ</sub> bᵢⱼ / 20,480<br>
         Mismatch = ∑ᵢ ∑<sub>j ∈ Vᵢ</sub> (1 − bᵢⱼ) / 20,480<br>

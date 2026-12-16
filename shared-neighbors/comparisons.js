@@ -1,22 +1,5 @@
 "use strict";
 
-const weightedToggle=document.getElementById("show-weighted");
-const weightedAnchor=()=>location.hash==="#weighted";
-function showWeightedAnchor() {
-  if (!weightedAnchor()) return;
-  weightedToggle.checked=true;
-  document.body.classList.add("show-weighted");
-  document.querySelector(location.hash).scrollIntoView();
-}
-weightedToggle.onchange=()=>{
-  document.body.classList.toggle("show-weighted",weightedToggle.checked);
-  if (!weightedToggle.checked && weightedAnchor()) {
-    history.replaceState(null,"","#shared");
-  }
-};
-window.addEventListener("hashchange",showWeightedAnchor);
-showWeightedAnchor();
-
 const modelTicks = {"ESM3 small open":["ESM3","1.4B"], "ProtT5-XL UniRef50":["ProtT5-XL","≈3B"],
   "ProteinGLM-1B-MLM":["ProteinGLM","1B"]};
 
