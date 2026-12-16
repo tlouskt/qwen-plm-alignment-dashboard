@@ -43,10 +43,11 @@ async function openCohort(){
     const first=c==='cohort001';
     const panels=first?58:96;
     $('pool').innerHTML='<b>'+meta.cohort+' · '+fmt(meta.n)+' unique sequences</b> · '+panels+' Pfam panels + Cohort0 · One global search · '+meta.pairs.length+' model pairs';
-    $('guide').innerHTML='Each shared neighbor adds 0.1 to the <b>mKNN score, <i>x</i></b>. <b>P(<i>x</i>)</b> is the fraction of all '+fmt(meta.n)+' proteins with exactly that score. Select a chart to see its proteins.';
+    $('guide').innerHTML='The <b>mKNN score</b> above each chart averages all proteins. Each bar shows <b>P(mKNN)</b>, the fraction of the '+fmt(meta.n)+' proteins with the score on the x-axis. Select a chart to explore its proteins.';
     $('methodPool').textContent=meta.cohort+' combines '+(first?'118,751 distinct sequences from 58 panels with 1,964 additional sequences from Cohort0.':'152,899 distinct sequences from 96 panels with 1,951 additional sequences from Cohort0.')+' A protein can have neighbors from any family. The neighborhood can change when the cohort grows.';
     $('download').href=root+'histograms.csv';
-    $('figure').href='figures/'+c+'.png?v=taller1';
+    $('heat-download').href='figures/'+c+'-heatmap.png';
+    $('figure').href='figures/'+c+'.png?v=scores3';
     $('status').textContent=''; $('report').hidden=false;
     overview();
     heatmap();
@@ -60,7 +61,7 @@ async function openPair(q,p){
   document.querySelectorAll('.mini,.heat-cell').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.q===q&&b.dataset.p===p)));
   $('pair').textContent=label(pair);
   const tailN=pair.counts.slice(5).reduce((a,b)=>a+b,0);
-  $('stats').innerHTML='<strong>Mean mKNN '+pair.mean.toFixed(5)+'</strong> · '+(100*pair.counts[0]/meta.n).toFixed(2)+'% share none · '+(100*tailN/meta.n).toFixed(2)+'% share at least five · '+fmt(pair.counts[10])+(pair.counts[10]===1?' shares':' share')+' all ten';
+  $('stats').innerHTML='<strong>mKNN score '+pair.mean.toFixed(5)+'</strong> · '+(100*pair.counts[0]/meta.n).toFixed(2)+'% share none · '+(100*tailN/meta.n).toFixed(2)+'% share at least five · '+fmt(pair.counts[10])+(pair.counts[10]===1?' shares':' share')+' all ten';
   $('exact').innerHTML='Both panels use all <b>'+fmt(meta.n)+' proteins</b> from the first tie draw. The upper tail uses a smaller y-axis scale.';
   $('score').replaceChildren(new Option('All scores','-1'),...items(0,10).map(k=>new Option(score(k)+'  ·  '+fmt(pair.counts[k])+' proteins',k)));
   $('score').value=String(bucket);
@@ -124,8 +125,8 @@ function histogram(target,zoom){
     const v=i*tick;
     s+='<line class="'+(i?'gridline':'base')+'" x1="'+left+'" x2="'+right+'" y1="'+y(v)+'" y2="'+y(v)+'"/><text x="'+(left-7)+'" y="'+(y(v)+4)+'" text-anchor="end">'+v.toFixed(places)+'</text>';
   }
-  s+='<text class="axis-title" transform="translate(13 '+((top+bottom)/2)+') rotate(-90)" text-anchor="middle">P(x)</text>';
-  s+='<text class="axis-title" x="'+((left+right)/2)+'" y="'+(h-5)+'" text-anchor="middle">mKNN score, x</text>';
+  s+='<text class="axis-title" transform="translate(13 '+((top+bottom)/2)+') rotate(-90)" text-anchor="middle">P(mKNN)</text>';
+  s+='<text class="axis-title" x="'+((left+right)/2)+'" y="'+(h-5)+'" text-anchor="middle">mKNN</text>';
   ks.forEach((k,j)=>{
     const x=left+step*(j+.5), n=pair.counts[k], v=n/meta.n;
     s+='<g tabindex="0" role="button" aria-pressed="'+(bucket===k)+'" class="bin'+(bucket===k?' active':'')+'" data-k="'+k+'" aria-label="mKNN '+score(k)+', '+fmt(n)+' proteins, probability '+pval(v)+'">';
@@ -174,7 +175,7 @@ function heatmap(){
       const b=document.createElement('button');
       b.className='heat-cell'; b.dataset.q=q; b.dataset.p=p;
       b.textContent=r.mean.toFixed(5);
-      b.setAttribute('aria-label',label(r)+', mean mKNN '+b.textContent+'. Explore proteins');
+      b.setAttribute('aria-label',label(r)+', mKNN score '+b.textContent+'. Explore proteins');
       b.style.backgroundColor='rgb('+rgb+')';
       b.style.color=luminance>.179?'#000':'#fff';
       b.onclick=()=>explorePair(q,p);
@@ -195,14 +196,14 @@ function overview(){
       const r=meta.pairs.find(x=>x.q===q&&x.p===p);
       const b=document.createElement('button');
       b.className='mini'; b.dataset.q=q; b.dataset.p=p;
-      b.setAttribute('aria-label',label(r)+', mean mKNN '+r.mean.toFixed(5)+'. Explore proteins');
-      b.innerHTML='<span class="mobile-label">'+esc(meta.qwen[q])+'</span><span class="mini-mean">Mean mKNN <b>'+r.mean.toFixed(5)+'</b></span>';
+      b.setAttribute('aria-label',label(r)+', mKNN score '+r.mean.toFixed(5)+'. Explore proteins');
+      b.innerHTML='<span class="mobile-label">'+esc(meta.qwen[q])+'</span><span class="mini-mean">mKNN score <b>'+r.mean.toFixed(5)+'</b></span>';
       let s='<svg viewBox="0 0 216 111" aria-hidden="true">';
       for(const fraction of [0,.5,1]){
         const y=73-65*fraction;
         s+='<path d="M39 '+y+' H212" stroke="#405160"/><text x="34" y="'+(y+4)+'" text-anchor="end">'+(fraction*max).toFixed(1)+'</text>';
       }
-      s+='<text transform="translate(10 42) rotate(-90)" class="pmf-label" text-anchor="middle">P(x)</text>';
+      s+='<text transform="translate(10 43) rotate(-90)" class="pmf-label" text-anchor="middle">P(mKNN)</text>';
       for(const [k,n] of r.counts.entries()){
         const x=47+15.7*k, height=65*n/meta.n/max;
         s+='<g><title>'+esc(label(r))+' · '+k+' shared · '+fmt(n)+' of '+fmt(meta.n)+' proteins · P('+score(k)+') ≈ '+pval(n/meta.n)+'</title>';
@@ -210,7 +211,7 @@ function overview(){
         s+='<rect class="mini-bar" x="'+(x-5.9)+'" y="'+(73-height)+'" width="11.8" height="'+height+'"/></g>';
         if(k%2===0)s+='<text x="'+x+'" y="88" text-anchor="middle">'+score(k)+'</text>';
       }
-      b.insertAdjacentHTML('beforeend',s+'<text x="126" y="105" text-anchor="middle">mKNN score, x</text></svg>');
+      b.insertAdjacentHTML('beforeend',s+'<text x="126" y="105" text-anchor="middle">mKNN</text></svg>');
       b.onclick=()=>explorePair(q,p);
       row.append(b);
     }

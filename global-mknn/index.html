@@ -7,9 +7,9 @@
 <title>Global mKNN histograms · Protein alignment research</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="../assets/plot-menu.css">
-<link rel="stylesheet" href="histogram.css?v=means1">
+<link rel="stylesheet" href="histogram.css?v=scores3">
 <script defer src="../assets/pako_inflate.min.js"></script>
-<script defer src="histogram.js?v=means2"></script>
+<script defer src="histogram.js?v=heatpng4"></script>
 </head>
 <body>
 <main>
@@ -37,8 +37,8 @@
     </section>
     <section class="panel" id="heatmap" aria-labelledby="heat-title">
       <div class="row">
-        <h2 id="heat-title">Mean mKNN by model pair</h2>
-        <div class="heat-legend"><span>Mean mKNN</span><div><div id="ramp"></div><div id="scale"></div></div></div>
+        <div class="row"><h2 id="heat-title">mKNN score by model pair</h2><a id="heat-download" download>Heatmap · PNG</a></div>
+        <div class="heat-legend"><span>mKNN score</span><div><div id="ramp"></div><div id="scale"></div></div></div>
       </div>
       <p id="heat-note"></p>
       <div class="heat-wrap"><table aria-labelledby="heat-title" aria-describedby="heat-note"></table></div>
@@ -77,10 +77,10 @@
       <p>The four smaller ESM2 models combine December family embeddings with 1,964 additional September sequences. The archived checkpoint revisions agree. The 75 matching sequences had cosine similarities of at least 0.999934 between runs, with some small neighbor differences. The September run did not record its actual batch size or loaded weight hashes.</p>
       <h3>One score per protein</h3>
       <p class="formula">s<sub>i</sub> = mKNN(<i>i</i>) = |Q<sub>i</sub> ∩ P<sub>i</sub>| / 10</p>
-      <p>Q and P are the two lists of ten IDs. Three IDs in common give 0.3, and none give 0.0. The global mean averages these scores over every protein, including zeros.</p>
+      <p>Q and P are the two lists of ten IDs. Three IDs in common give 0.3, and none give 0.0. The mKNN score for a model pair is the average across every protein, including zeros.</p>
       <h3>Empirical probability mass function</h3>
       <p class="formula">P(<i>x</i>) = Pr(mKNN = <i>x</i>) = |{<i>i</i> ∶ s<sub>i</sub> = <i>x</i>}| / <i>N</i>, &nbsp; <i>x</i> ∈ {0, 0.1, …, 1}</p>
-      <p class="formula">Mean mKNN = (s<sub>1</sub> + … + s<sub>N</sub>) / <i>N</i> = ∑<sub>x</sub> <i>x</i> P(<i>x</i>)</p>
+      <p class="formula">mKNN score = (s<sub>1</sub> + … + s<sub>N</sub>) / <i>N</i> = ∑<sub>x</sub> <i>x</i> P(<i>x</i>)</p>
       <p>Pick one protein uniformly at random. The height of a bar is the probability of getting exactly that score. The eleven probabilities sum to one. The upper-tail chart shows the same values for scores of 0.5 and above with a smaller vertical scale. Its bar heights sum to the fraction of proteins sharing at least five neighbors.</p>
       <h3>Why ties matter</h3>
       <p>Many sequences have the same protein name. Qwen3 can give them identical vectors, leaving several candidates tied for the last available place. Within each model we sample uniformly without replacement among exact cutoff ties, using reproducible random draws with seed 20261216. Each model uses the same list across its comparisons for a given draw.</p>

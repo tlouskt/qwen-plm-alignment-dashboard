@@ -163,7 +163,7 @@ svg .base{stroke:#8095a6}
 .guide b,.exact b{color:var(--text)}
 .exact{font-size:14px;margin:10px 0 0}
 .mini svg{max-height:134px}
-.mini .pmf-label{font-size:13.5px;font-weight:600;fill:var(--text)}
+.mini .pmf-label{font-size:12px;font-weight:600;fill:var(--text)}
 @media(max-width:750px){.exact,.guide{font-size:13px}}
 
 #heatmap{scroll-margin-top:14px}
