@@ -52,19 +52,20 @@ function comparisons({qwen,plms,points,pppl}) {
     for (const el of document.querySelectorAll("[data-checkpoint]")) el.textContent=q;
     const group=plms.map(p=>byPair.get(key(q,p.model)));
     series={points:group,pppl,plms,qwen};
-    const n=group[0].n_common_matched_fixed_qwen;
-    const distinct=group[0].n_distinct_sequences_common_matched_fixed_qwen;
-    if (group.length!==8 || !(distinct>0 && distinct<=n && n<=2048) ||
-        group.some(p=>p.n_common_matched_fixed_qwen!==n || p.n_distinct_sequences_common_matched_fixed_qwen!==distinct ||
-          p.n_pairs_scored_common_matched_fixed_qwen<n ||
-          Math.abs(p.mknn_common_matched_fixed_qwen-p.n_shared_edges_common_matched_fixed_qwen/(10*n))>1e-12))
-      throw Error("Inconsistent matched protein counts");
-    document.querySelector("#shared [data-common-n]").textContent=n.toLocaleString("en-US");
-    document.querySelector("#shared [data-sequences-n]").textContent=distinct.toLocaleString("en-US");
+    const counts=group.map(p=>p.n_scored_cond);
+    if (group.length!==8 || group.some(p=>
+        !(p.n_distinct_sequences_scored_cond>0 && p.n_distinct_sequences_scored_cond<=p.n_scored_cond) ||
+        !(p.n_scored_cond<=p.n_pairs_scored_cond && p.n_pairs_scored_cond<=p.n_shared_edges_scored_cond &&
+          p.n_shared_edges_scored_cond<=p.n_shared_edges) ||
+        !Number.isFinite(p.mknn_scored_cond) ||
+        Math.abs(p.mknn_scored_cond-p.n_shared_edges_scored_cond/(10*p.n_scored_cond))>1e-12))
+      throw Error("Inconsistent counts for the selected model pair");
+    document.querySelector("#shared [data-range]").textContent=
+      [Math.min(...counts),Math.max(...counts)].map(n=>n.toLocaleString("en-US")).join("–");
     // Summed pairwise signs give twice the centered ranks, with midranks for ties.
     const ranks=values=>values.map(v=>values.reduce((sum,w)=>sum+Math.sign(v-w),0));
-    const rx=ranks(group.map(p=>p.mknn_common_matched_fixed_qwen));
-    const ry=ranks(group.map(p=>p.shared_bio_cond_common_matched_fixed_qwen_mean));
+    const rx=ranks(group.map(p=>p.mknn_scored_cond));
+    const ry=ranks(group.map(p=>p.shared_bio_cond_mean));
     const rho=rx.reduce((s,x,i)=>s+x*ry[i],0)/(Math.hypot(...rx)*Math.hypot(...ry));
     document.querySelector("#shared [data-rho]").textContent=Number.isFinite(rho)?rho.toFixed(2).replace("-","−"):"NA";
     pins=["shared","pppl","weighted-pppl"].map(id=>plot(id,series,active,select));

@@ -8,9 +8,9 @@
   <title>Protein neighbor similarity · Rhodopsin-family GPCRs · PF00001 · Protein alignment research</title>
   <link rel="stylesheet" href="../assets/plot-menu.css">
   <link rel="stylesheet" href="neighbors.css?v=bio-mknn-1">
-  <link rel="stylesheet" href="comparisons.css?v=shared-matched-1">
-  <script defer src="comparisons.js?v=shared-matched-1"></script>
-  <script defer src="neighbors.js?v=shared-matched-1"></script>
+  <link rel="stylesheet" href="comparisons.css?v=within-dot-1">
+  <script defer src="comparisons.js?v=within-dot-1"></script>
+  <script defer src="neighbors.js?v=within-dot-1"></script>
 </head>
 <body data-dataset="gpcr">
 <main>
@@ -33,9 +33,9 @@
     <p class="intro">mKNN measures how often the models choose the same neighbors. Conditional similarity tells you how similar those neighbors are to the starting protein.<span data-weighted> Bio-weighted mKNN combines both measurements.</span> <a href="#point-math">How the scores work</a></p>
     <details class="coverage">
       <summary>Which GPCRs have a score?</summary>
-      <p>All 2,048 GPCRs have a molecular function annotation. Every shared GPCR pair can be scored. The biological similarity vs. mKNN plot keeps only GPCRs with overlap for all eight models. With no shared neighbors, conditional similarity is undefined<span data-weighted> and bio-weighted mKNN is zero</span>.</p>
+      <p>All 2,048 GPCRs have a molecular function annotation. Every shared GPCR pair can be scored. For each dot, both axes include the GPCRs with at least one neighbor shared by that pair of models. With no shared neighbors, conditional similarity is undefined<span data-weighted> and bio-weighted mKNN is zero</span>.</p>
     </details>
-    <a class="download" href="model_pair_summary_PF00001.csv?v=shared-matched-1" download>Download all 40 model comparisons (CSV)</a>
+    <a class="download" href="model_pair_summary_PF00001.csv?v=within-dot-1" download>Download all 40 model comparisons (CSV)</a>
   </header>
   <noscript>Enable JavaScript to view the protein models.</noscript>
   <div class="plots">
@@ -70,11 +70,10 @@
       <h2 id="shared-title">Conditional biological similarity vs. mKNN</h2>
       <div>
         <p class="sample" aria-live="polite">
-          <span><b data-common-n></b> starting accessions</span>
-          <span><b data-sequences-n></b> distinct sequences</span>
+          <span><b data-range></b> starting accessions per dot</span>
           <span>Spearman ρ = <b data-rho></b></span>
         </p>
-        <p>Both axes use the same starting proteins for all eight dots. Each protein has at least one scorable shared neighbor with <span data-checkpoint>Qwen3-14B</span> for every protein model. The original top 10 still come from the full cohort of 2,048.</p>
+        <p>Each dot compares one protein model with <span data-checkpoint>Qwen3-14B</span>. Both axes use the same starting proteins within that dot. A protein counts if the two models share at least one neighbor with a biological score. The group can vary across dots.</p>
       </div>
       <div class="chart"></div><figcaption aria-live="polite"></figcaption>
     </figure>
@@ -104,11 +103,10 @@
     <div class="math">aᵢ(f) = ∑<sub>j ∈ Vᵢ</sub> f(i, j) / |Vᵢ| &nbsp; for i ∈ I<br>Mean = ∑<sub>i ∈ I</sub> aᵢ(f) / |I| &nbsp; · &nbsp; Median = median<sub>i ∈ I</sub> aᵢ(f)</div>
     <p>With no overlap, or with overlap but no comparable annotations, shared quality is undefined. A comparable pair with no matching terms has a real score of zero. A protein with both scorable and unscorable shared neighbors stays in I.</p>
     <div class="math">2,048 = |I| + #{i : |Sᵢ| &gt; 0, |Vᵢ| = 0} + #{i : |Sᵢ| = 0}</div>
-    <p><strong>Biological similarity vs. mKNN.</strong> For the selected Qwen3 checkpoint, keep the starting proteins that have a score with all eight protein models. Call this group C. Each accession counts once, including accessions with identical sequences. The group can change when you switch checkpoints.</p>
-    <div class="math">C = I₁ ∩ I₂ ∩ … ∩ I₈<br>
-      x = (1 / |C|) ∑<sub>i ∈ C</sub> |Sᵢ| / 10 &nbsp; · &nbsp; y = (1 / |C|) ∑<sub>i ∈ C</sub> aᵢ(f<sub>GO+EC</sub>)</div>
-    <p>If even one model has no scorable overlap for a starting protein, all eight dots exclude that protein. These results describe proteins with consistent overlap. The neighbor identities can differ across models.</p>
-    <p>The sequence and name charts and the CSV’s global mKNN use all 2,048 starting proteins for alignment, including those with no overlap. The CSV’s <code>mknn_common_matched_fixed_qwen</code> column gives the x-values for the biological similarity plot.</p>
+    <p><strong>Biological similarity vs. mKNN.</strong> For each model pair, use its own group I on both axes. Each accession counts once, even if two accessions have identical sequences. Every model still picks its original top 10 from the full cohort of 2,048.</p>
+    <div class="math">x = (1 / |I|) ∑<sub>i ∈ I</sub> |Sᵢ| / 10 &nbsp; · &nbsp; y = (1 / |I|) ∑<sub>i ∈ I</sub> aᵢ(f<sub>GO+EC</sub>)</div>
+    <p>For each starting protein in I, mKNN counts all shared neighbors. The biological mean uses only shared neighbors with comparable annotations. A protein can contribute to one dot even if another model has no scorable overlap for it.</p>
+    <p>The CSV columns <code>mknn_scored_cond</code> and <code>shared_bio_cond_mean</code> give x and y. The sequence and name plots and the CSV’s global mKNN use all 2,048 proteins for alignment, including those with no overlap.</p>
     <div class="math">Global mKNN = (1 / 2,048) ∑<sub>i=1</sub><sup>2,048</sup> |Sᵢ| / 10</div>
     <div id="weighted-math" data-weighted>
       <p>For each scorable shared pair, let <i>bᵢⱼ</i> be its weighted GO MF/BP + EC similarity. Sum these scores and divide by 20,480 (2,048 proteins × 10 neighbors). A similarity of 0.8 contributes 0.8 to the score total and 0.2 to the mismatch total. Shared pairs without comparable annotations count toward unscored overlap.</p>
@@ -121,7 +119,7 @@
     <div class="math">PPPLᵢ = exp(− ∑<sub>t ∈ Rᵢ</sub> ln p<sub>M</sub>(aᵢₜ | contextᵢₜ) / |Rᵢ|) &nbsp; · &nbsp; x<sub>PPPL</sub> = median<sub>i = 1,…,2048</sub> PPPLᵢ</div>
     <p>Rᵢ contains the standard amino acid positions in the first 511 residues, or the whole sequence if shorter. We mask one target at a time. Each accession contributes once. Models use their own vocabularies and scoring methods, so PPPL may differ in calibration across model families.</p>
     <p>The full top-10 protein model plot uses median sequence PPPL. The Qwen3 plot orders checkpoints by size. M means million parameters and B means billion. <a href="https://huggingface.co/Rostlab/prot_t5_xl_uniref50">ProtT5-XL</a> neighbors use the encoder representation.</p>
-    <p>The standalone full lists use every protein that model can score. The full-list scores beneath the biological similarity vs. mKNN plot use C. Beneath the PPPL plot they use I for the selected pair. Biological means skip unscorable neighbors. Sequence and name means use all ten neighbors in each full list.</p>
+    <p>The standalone full lists use every protein that model can score. The full-list scores beneath both conditional plots use I for the selected model pair. Biological means skip unscorable neighbors. Sequence and name means use all ten neighbors in each full list.</p>
     <p>In the all-overlap reference view, sequence and name use Sᵢ and every protein with |Sᵢ| &gt; 0. The CSV also reports sensitivity checks restricted to proteins scorable with all eight PLMs for one Qwen3 checkpoint, or with all five checkpoints for one PLM.</p>
     <a href="#score">See the weighted GO and EC formula</a>
   </details>

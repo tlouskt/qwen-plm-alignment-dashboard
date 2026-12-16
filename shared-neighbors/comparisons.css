@@ -91,6 +91,8 @@ body:not(.show-weighted) .paired-scores { grid-template-columns:minmax(0,1fr); }
 #shared .sample { display:flex; flex-wrap:wrap; gap:4px 24px; margin-block:10px 4px; font-variant-numeric:tabular-nums; }
 #shared .sample b { color:var(--mint); font-size:16px; }
 #shared .sample span:last-child b { color:var(--text); }
+#shared .point-sample { width:100%; display:flex; flex-wrap:wrap; justify-content:center; gap:4px 20px; }
+#shared .point-sample b { color:var(--mint); }
 #point-math code { overflow-wrap:anywhere; }
 @media(min-width:1041px) { .paired-scores #shared { grid-column:1 / -1; } }
 @media(max-width:1040px) {
