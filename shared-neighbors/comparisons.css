@@ -165,6 +165,9 @@ body:not(.show-weighted) .paired-scores { grid-template-columns:minmax(0,1fr); }
 #weighted { --dissim:#627da1; --unscored:#c5c7cb; }
 .stack-key { display:flex; flex-wrap:wrap; gap:5px 16px; margin:0 4px 10px; font-size:13px; }
 .stack-key span::before { content:""; display:inline-block; width:14px; height:10px; margin-right:6px; border-radius:2px; background:var(--mint); }
+.stack-key .bio-key { position:relative; display:inline-flex; align-items:center; }
+.stack-key .bio-key::before { width:32px; height:10px; border-top:2px solid white; margin:6px 7px 0 0; }
+.stack-key .bio-key::after { content:""; position:absolute; left:16px; top:calc(50% - 2px); transform:translate(-50%,-50%); width:8px; height:8px; border:2px solid #13212f; border-radius:50%; background:white; }
 .stack-key span:nth-child(2)::before { background:var(--dissim); }
 .stack-key span:nth-child(3)::before { background:var(--unscored); }
 .stack { cursor:pointer; outline:none; }
