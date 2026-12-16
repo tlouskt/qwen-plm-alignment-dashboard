@@ -18,7 +18,7 @@ const sizes = new Map([
   ["ProtT5-XL UniRef50",3000],["Qwen3-0.6B",600],["Qwen3-1.7B",1700],
   ["Qwen3-4B",4000],["Qwen3-8B",8000],["Qwen3-14B",14000]
 ]);
-const axes = {full:"Protein model and size", qwen:"Qwen3 model and size", pppl:"Median sequence PPPL"};
+const axes = {qwen:"Qwen3 model and size", pppl:"Median sequence PPPL"};
 const dataset = document.body.dataset.dataset;
 const gpcr = dataset === "gpcr";
 // Bounds and tick spacing in thousandths.
@@ -34,43 +34,52 @@ function draw(chart, points, id, show) {
   if (!available) return;
   const width = Math.max(280, available);
   const extra = id==="sequence" || id==="name";
-  const pppl = id==="pppl" || id==="weighted-pppl";
+  const full = id==="full";
+  const pppl = full || id==="pppl" || id==="weighted-pppl";
   const weighted = id==="weighted-pppl";
-  const shared = id==="shared" || pppl || extra, compact = width < 580;
+  const numeric = id==="shared" || pppl || extra, compact = width < 580;
   const yTitle = weighted ? "Bio-weighted mKNN" :
     id==="sequence" ? "Mean sequence identity" : id==="name" ? "Mean name similarity" : scoreTitle;
-  const xTitle = pppl ? axes.pppl : shared ? "mKNN alignment with "+points[0].qwen : axes[id];
+  const xTitle = pppl ? axes.pppl : numeric ? "mKNN alignment with "+points[0].qwen : axes[id];
   chart.classList.toggle("compact", compact);
   const axisLeft = extra ? (compact ? 48 : 68) : (compact ? 71 : 88);
-  const left = shared ? axisLeft + 18 : axisLeft, right = width - (shared ? 21 : 12);
-  const angled = !shared && (right-left)/points.length < 50;
+  const missing = full && points.some(p=>!Number.isFinite(p.x));
+  const divider = missing ? width - (compact ? 96 : 130) : width;
+  const left = numeric ? axisLeft + 18 : axisLeft;
+  const right = missing ? divider-16 : width - (numeric ? 21 : 12);
+  const gridEnd = missing ? width-2 : right;
+  const angled = !numeric && (right-left)/points.length < 50;
   const top = 24, bottom = extra ? 380 : 444;
   // A short unscaled stub below the first tick carries each omission mark.
-  const baseline = bottom + 18, height = baseline + (shared ? 61 : angled ? 126 : 80);
+  const baseline = bottom + 18, height = baseline + (numeric && !full ? 61 : angled ? 126 : 80);
   const xStep = gpcr ? .02 : .01;
-  const xMin = pppl ? 3 : shared ? Math.floor(Math.min(...points.map(p=>p.x))*100)/100 : 0;
+  const xMin = pppl ? 3 : numeric ? Math.floor(Math.min(...points.map(p=>p.x))*100)/100 : 0;
   const xSpan = pppl ? (gpcr ? 7 : 11) : 6*xStep;
   const ys = points.map(p=>p.mean);
   const [min,max,step] = extra ? [10*Math.floor(Math.min(...ys)*100-0.5),
-    10*Math.ceil(Math.max(...ys)*100+0.5),10] : weighted ? yLimits.weighted : shared ? yLimits.shared : yLimits[id];
+    10*Math.ceil(Math.max(...ys)*100+0.5),10] : weighted ? yLimits.weighted : yLimits[id] || yLimits.shared;
   const y = v => bottom - (v * 1000 - min) / (max - min) * (bottom - top);
-  // Full lists have one slot per size-ordered model, even for tied parameter counts.
-  const x = (p,i) => left + (right-left) * (shared ? (p.x-xMin)/xSpan : (i+.5)/points.length);
+  // Models without a complete PPPL score sit outside the numeric scale.
+  const x = (p,i) => missing && !Number.isFinite(p.x) ? (divider+width)/2 :
+    left + (right-left) * (numeric ? (p.x-xMin)/xSpan : (i+.5)/points.length);
   const out = [];
+  if (missing) out.push(`<rect x="${divider}" y="${top}" width="${width-divider}" height="${bottom-top}" fill="#24303c"/>
+    <path class="pppl-divider" d="M${divider} ${top}V${baseline+21}"/>
+    <text class="tick" x="${(divider+width)/2}" y="${baseline+21}" text-anchor="middle">No PPPL</text>`);
   for (let i = min; i <= max; i += step) {
     const py = y(i / 1000);
     const minor = step===5 && i%10!==0 ? " minor" : "";
-    out.push(`<path class="grid y${minor}" d="M${axisLeft} ${py}H${right}"/>
+    out.push(`<path class="grid y${minor}" d="M${axisLeft} ${py}H${gridEnd}"/>
       <text class="tick y" x="${axisLeft - 8}" y="${py + 4}" text-anchor="end">${(i / 1000).toFixed(step===5?3:2)}</text>`);
   }
   const ticks = pppl ? Array.from({length:xSpan+1},(_,i)=>({x:xMin+i})).filter((p,i)=>!compact || i===0 || p.x%2===0) :
-    shared ? Array.from({length:compact?4:7},(_,i)=>({x:xMin+i*xStep*(compact?2:1)})) :
+    numeric ? Array.from({length:compact?4:7},(_,i)=>({x:xMin+i*xStep*(compact?2:1)})) :
     points;
   ticks.forEach((p,i)=>{
     const px = x(p,i);
     out.push(`<path class="axis" d="M${px} ${baseline}v5"/>
       <path class="grid x" d="M${px} ${top}V${bottom}"/>`);
-    if (shared) {
+    if (numeric) {
       out.push(`<text class="tick x" x="${px}" y="${baseline+21}" text-anchor="middle">${p.x.toFixed(pppl?0:2)}</text>`);
     } else {
       const parts = modelTicks[p.model] || p.model.split("-");
@@ -80,39 +89,43 @@ function draw(chart, points, id, show) {
       out.push(`<text class="tick x" x="${px}" y="${ty}" ${anchor} font-weight="600" style="fill:${colors.get(p.model)}">${label}</text>`);
     }
   });
-  const xSpine = shared ? `h4M${axisLeft+15} ${baseline}H${right}` : `H${right}`;
+  const xSpine = numeric ? `h4M${axisLeft+15} ${baseline}H${right}` : `H${right}`;
   out.push(`<path class="axis" fill="none" d="M${axisLeft} ${top}V${bottom+5}M${axisLeft} ${bottom+15}V${baseline}${xSpine}"/>
     <path class="axis-break y" d="M${axisLeft-4} ${bottom+10}l8 -4m-8 9l8 -4"/>
     <text class="axis-label y" transform="translate(${compact ? 13 : 18} ${(top+bottom)/2}) rotate(-90)" text-anchor="middle">${extra||weighted?yTitle:scoreLines(compact?15:18)}</text>
     <text class="axis-label x" x="${width<340?width/2:(left+right)/2}" y="${height-12}" text-anchor="middle">${xTitle}</text>`);
-  if (shared) out.push(`<path class="axis-break x" d="M${axisLeft+5} ${baseline+4}l4 -8m1 8l4 -8"/>`);
+  if (numeric) out.push(`<path class="axis-break x" d="M${axisLeft+5} ${baseline+4}l4 -8m1 8l4 -8"/>`);
 
   const fontSize = compact ? 12 : 14, leading = fontSize + 2;
   const measure = document.createElement("canvas").getContext("2d");
   measure.font = `650 ${fontSize}px ${getComputedStyle(chart).fontFamily}`;
   const leaders = [], marks = [], boxes = [];
-  const radius = shared && compact ? 4 : compact ? 5 : 7;
+  const radius = numeric && compact ? 4 : compact ? 5 : 7;
   const dots = points.map((p,i)=>({p,px:x(p,i),py:y(p.mean)}));
   // Names are already on the categorical axes. Numeric axes need direct labels.
   for (const [i,{p,px,py}] of dots.entries()) {
-    const r = shared ? Math.min(radius,...dots.map((d,j)=>i===j ? Infinity :
+    const r = numeric ? Math.min(radius,...dots.map((d,j)=>i===j ? Infinity :
       .45*Math.hypot(d.px-px,d.py-py))) : radius;
-    const names = shared ? sizeLabels[p.model] || [p.model] : [];
+    const noPPPL = missing && !Number.isFinite(p.x);
+    const labels = missing && width<420 ? modelTicks : sizeLabels;
+    const names = numeric ? labels[p.model] || [p.model] : [];
+    const boxLeft = noPPPL ? divider+3 : axisLeft+2;
+    const boxRight = missing && !noPPPL ? divider-3 : width-2;
     const value = p.mean.toFixed(4);
     const w = Math.ceil(Math.max(...names.concat(value).map(s=>measure.measureText(s).width)))+5;
     const h = leading * (names.length+1);
     const intersects = (a,b) => a.x < b.x+b.w+3 && b.x < a.x+a.w+3 && a.y < b.y+b.h+3 && b.y < a.y+a.h+3;
     let best;
-    const preferred = !shared || i%2===0 ? -1 : 1;
+    const preferred = !numeric || i%2===0 ? -1 : 1;
     for (let dy=0;dy<bottom-top;dy+=7) {
       if (best && dy>best.cost+18) break;
       for (const sign of [preferred,-preferred]) {
         const by = py+sign*(radius+7+dy)-(sign<0?h:0);
         if (by<2 || by+h>bottom+6) continue;
-        const center = Math.max(axisLeft+3,Math.min(right+16-w,px-w/2));
+        const center = Math.max(boxLeft+1,Math.min((missing?boxRight:right+16)-w,px-w/2));
         for (const dx of [0,-15,15,-35,35,-60,60,-85,85,-110,110]) {
           const bx=center+dx;
-          if (bx<axisLeft+2 || bx+w>width-2) continue;
+          if (bx<boxLeft || bx+w>boxRight) continue;
           const box = {x:bx,y:by,w,h};
           if (boxes.some(b=>intersects(b,box)) || dots.some(d=>intersects(box,
               {x:d.px-radius-2,y:d.py-radius-2,w:2*radius+4,h:2*radius+4}))) continue;
@@ -127,17 +140,17 @@ function draw(chart, points, id, show) {
     const {box,cx,cy} = best;
     boxes.push(box);
     const tx=box.x+w/2, ty=box.y+fontSize;
-    const description = p.model + (shared ? (pppl ? ", median PPPL " : ", mKNN ") + p.x.toFixed(5) : "") +
+    const description = p.model + (noPPPL ? ", median PPPL unavailable" : numeric ? (pppl ? ", median PPPL " : ", mKNN ") + p.x.toFixed(5) : "") +
       ", " + yTitle + " " + p.mean.toFixed(5) + ", " + p.n + (weighted ? " starting proteins" : " proteins scored");
     leaders.push(`<path class="leader" stroke="${colors.get(p.model)}" d="M${px} ${py}L${cx} ${cy}"/>`);
     marks.push(`<g class="point" data-model="${p.model}" tabindex="0" role="button" style="color:${colors.get(p.model)}" aria-label="${description}">
       <circle class="halo" cx="${px}" cy="${py}" r="${compact ? 8 : 11}"/>
       <circle class="mark" cx="${px}" cy="${py}" r="${r}" fill="currentColor"/>
-      ${shared ? `<text class="model-label" x="${tx}" y="${ty}" text-anchor="middle">${names.map((name,j)=>
+      ${numeric ? `<text class="model-label" x="${tx}" y="${ty}" text-anchor="middle">${names.map((name,j)=>
         `<tspan x="${tx}" dy="${j ? leading : 0}">${name}</tspan>`).join("")}</text>` : ""}
       <text class="value" x="${tx}" y="${ty+names.length*leading}" text-anchor="middle">${value}</text></g>`);
   }
-  const guide = extra ? "" : `<line class="reading-line" x1="${axisLeft}" x2="${right}"/>`;
+  const guide = extra ? "" : `<line class="reading-line" x1="${axisLeft}" x2="${gridEnd}"/>`;
   chart.innerHTML = `<svg viewBox="0 0 ${width} ${height}" role="group" aria-label="${yTitle} by ${xTitle}">${out.join("")}${guide}${leaders.join("")}${marks.join("")}</svg>`;
   for (const mark of chart.querySelectorAll(".point")) {
     const model = mark.dataset.model;
@@ -170,9 +183,9 @@ function plot(id, data, initial, onSelect) {
   const rows = shared ? data.points.map(p=>({
     ...p, model:p.plm, x:pppl?data.pppl[p.plm]:p.global_mknn,
     mean:p[key], n:weighted?2048:reference?p.n_all_overlap:p.n_scored_cond
-  })) : (id==="full"?data.plms:data.qwen);
+  })) : id==="full" ? data.plms.map(p=>({...p,x:data.pppl[p.model]})) : data.qwen;
   const points = shared ? rows.filter(p=>Number.isFinite(p.x)).sort((a,b)=>a.x-b.x) :
-    rows.slice().sort((a,b)=>sizes.get(a.model)-sizes.get(b.model));
+    rows.slice().sort((a,b)=>(a.x??Infinity)-(b.x??Infinity) || sizes.get(a.model)-sizes.get(b.model));
   const expected = id==="qwen" ? 5 : pppl && gpcr ? 6 : 8;
   if (points.length!==expected || new Set(points.map(p=>p.model)).size!==expected ||
       points.some(p=>!colors.has(p.model) || !Number.isFinite(p.mean) || !p.n)) {
@@ -198,7 +211,8 @@ function plot(id, data, initial, onSelect) {
     }
     const label = `<strong style="color:${colors.get(model)}">${shared?p.qwen+" × ":""}${model}</strong>`;
     if (!shared) {
-      reading.innerHTML = label+`<span>Mean <b>${p.mean.toFixed(5)}</b></span><span>${p.n.toLocaleString("en-US")} proteins scored</span>`;
+      const detail = id==="full" ? `<span>Median PPPL <b>${Number.isFinite(p.x)?p.x.toFixed(5):"unavailable"}</b></span>` : "";
+      reading.innerHTML = label+detail+`<span>Mean <b>${p.mean.toFixed(5)}</b></span><span>${p.n.toLocaleString("en-US")} proteins scored</span>`;
       return;
     }
     const coord = dot ? `<span>${pppl?"Median PPPL":"mKNN"} <b>${p.x.toFixed(5)}</b></span>` :
@@ -235,7 +249,8 @@ async function scores(file) {
 }
 async function loadDashboard() {
   const [data,pppl] = await Promise.all([scores(dataset+".json?v=bio-mknn-1"),scores("pppl.json?v=1")]);
-  for (const id of ["full","qwen"]) plot(id,data);
+  plot("full",{...data,pppl:pppl[dataset]});
+  plot("qwen",data);
   comparisons({...data, pppl:pppl[dataset]});
 }
 loadDashboard().catch(error=>{
