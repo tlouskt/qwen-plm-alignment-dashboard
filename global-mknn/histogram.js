@@ -43,7 +43,7 @@ async function openCohort(){
     const first=c==='cohort001';
     const panels=first?58:96;
     $('pool').innerHTML='<b>'+meta.cohort+' · '+fmt(meta.n)+' unique sequences</b> · '+panels+' Pfam panels + Cohort0 · One global search · '+meta.pairs.length+' model pairs';
-    $('guide').innerHTML='<b>N = '+fmt(meta.n)+'</b> proteins in every distribution, including scores of zero. Bars and means use the first tie draw. Select a chart to inspect the proteins.';
+    $('guide').innerHTML='Each shared neighbor adds 0.1 to the <b>mKNN score, <i>x</i></b>. <b>P(<i>x</i>)</b> is the fraction of all '+fmt(meta.n)+' proteins with exactly that score. Select a chart to see its proteins.';
     $('methodPool').textContent=meta.cohort+' combines '+(first?'118,751 distinct sequences from 58 panels with 1,964 additional sequences from Cohort0.':'152,899 distinct sequences from 96 panels with 1,951 additional sequences from Cohort0.')+' A protein can have neighbors from any family. The neighborhood can change when the cohort grows.';
     $('download').href=root+'histograms.csv';
     $('figure').href='figures/'+c+'.png';
@@ -60,7 +60,7 @@ async function openPair(q,p){
   $('pair').textContent=label(pair);
   const tailN=pair.counts.slice(5).reduce((a,b)=>a+b,0);
   $('stats').innerHTML='<strong>Mean mKNN '+pair.mean.toFixed(5)+'</strong> · '+(100*pair.counts[0]/meta.n).toFixed(2)+'% share none · '+(100*tailN/meta.n).toFixed(2)+'% share at least five · '+fmt(pair.counts[10])+' share all ten';
-  $('exact').innerHTML='Both panels use <b>N = '+fmt(meta.n)+'</b> proteins. The upper tail uses a smaller y-axis scale. Its bars sum to P(mKNN ≥ 0.5) ≈ '+pval(tailN/meta.n)+'.';
+  $('exact').innerHTML='Both panels use all <b>'+fmt(meta.n)+' proteins</b> from the first tie draw. The upper tail uses a smaller y-axis scale.';
   $('score').replaceChildren(new Option('All scores','-1'),...items(0,10).map(k=>new Option(score(k)+'  ·  '+fmt(pair.counts[k])+' proteins',k)));
   $('score').value=String(bucket);
   $('csv').disabled=true; $('matches').textContent='Loading proteins…';
@@ -88,11 +88,11 @@ async function openPair(q,p){
 function describe(k){
   if(k===-1){
     const c=pair.counts[3];
-    $('readout').innerHTML='<strong>Example · 3 shared neighbors</strong><span>P(mKNN = 0.3) = '+fmt(c)+' / '+fmt(meta.n)+' ≈ <b>'+pval(c/meta.n)+'</b></span><span>All 11 bars sum to 1.</span>';
+    $('readout').innerHTML='<strong>Example · 3 shared neighbors</strong><span>P(0.3) = '+fmt(c)+' / '+fmt(meta.n)+' ≈ <b>'+pval(c/meta.n)+'</b></span><span>All 11 bars sum to 1.</span>';
     return;
   }
   const n=pair.counts[k];
-  $('readout').innerHTML='<strong>'+k+' of 10 neighbors shared</strong><span>P(mKNN = '+score(k)+') = <b>'+fmt(n)+'</b> / '+fmt(meta.n)+(n?' ≈ ':' = ')+'<b>'+pval(n/meta.n)+'</b></span><span>Count across 32 tie draws · '+fmt(pair.low[k])+'–'+fmt(pair.high[k])+' proteins</span>';
+  $('readout').innerHTML='<strong>'+k+' of 10 neighbors shared</strong><span>P('+score(k)+') = <b>'+fmt(n)+'</b> / '+fmt(meta.n)+(n?' ≈ ':' = ')+'<b>'+pval(n/meta.n)+'</b></span><span>Count across 32 tie draws · '+fmt(pair.low[k])+'–'+fmt(pair.high[k])+' proteins</span>';
 }
 function selectBucket(k){
   bucket=k; $('score').value=String(k);
@@ -123,8 +123,8 @@ function histogram(target,zoom){
     const v=i*tick;
     s+='<line class="'+(i?'gridline':'base')+'" x1="'+left+'" x2="'+right+'" y1="'+y(v)+'" y2="'+y(v)+'"/><text x="'+(left-7)+'" y="'+(y(v)+4)+'" text-anchor="end">'+v.toFixed(places)+'</text>';
   }
-  s+='<text class="axis-title" transform="translate(13 '+((top+bottom)/2)+') rotate(-90)" text-anchor="middle">Probability, P(mKNN = x)</text>';
-  s+='<text class="axis-title" x="'+((left+right)/2)+'" y="'+(h-5)+'" text-anchor="middle">Per-protein mKNN score, x</text>';
+  s+='<text class="axis-title" transform="translate(13 '+((top+bottom)/2)+') rotate(-90)" text-anchor="middle">P(x)</text>';
+  s+='<text class="axis-title" x="'+((left+right)/2)+'" y="'+(h-5)+'" text-anchor="middle">mKNN score, x</text>';
   ks.forEach((k,j)=>{
     const x=left+step*(j+.5), n=pair.counts[k], v=n/meta.n;
     s+='<g tabindex="0" role="button" aria-pressed="'+(bucket===k)+'" class="bin'+(bucket===k?' active':'')+'" data-k="'+k+'" aria-label="mKNN '+score(k)+', '+fmt(n)+' proteins, probability '+pval(v)+'">';
@@ -163,10 +163,10 @@ function overview(){
         const y=73-65*fraction;
         s+='<path d="M39 '+y+' H212" stroke="#405160"/><text x="34" y="'+(y+4)+'" text-anchor="end">'+(fraction*max).toFixed(1)+'</text>';
       }
-      s+='<text transform="translate(10 42) rotate(-90)" class="pmf-label" text-anchor="middle">P(mKNN = x)</text>';
+      s+='<text transform="translate(10 42) rotate(-90)" class="pmf-label" text-anchor="middle">P(x)</text>';
       for(const [k,n] of r.counts.entries()){
         const x=47+15.7*k, height=65*n/meta.n/max;
-        s+='<g><title>'+esc(label(r))+' · '+k+' shared · '+fmt(n)+' of '+fmt(meta.n)+' proteins · P(mKNN = '+score(k)+') ≈ '+pval(n/meta.n)+'</title>';
+        s+='<g><title>'+esc(label(r))+' · '+k+' shared · '+fmt(n)+' of '+fmt(meta.n)+' proteins · P('+score(k)+') ≈ '+pval(n/meta.n)+'</title>';
         s+='<rect x="'+(x-7.8)+'" width="15.6" y="4" height="70" fill="transparent"/>';
         s+='<rect class="mini-bar" x="'+(x-5.9)+'" y="'+(73-height)+'" width="11.8" height="'+height+'"/></g>';
         if(k%2===0)s+='<text x="'+x+'" y="88" text-anchor="middle">'+score(k)+'</text>';

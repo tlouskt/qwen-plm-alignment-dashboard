@@ -160,12 +160,8 @@ svg .base{stroke:#8095a6}
   .guide{font-size:14px}
   .mini svg{margin-top:4px}
 }
-.definitions{display:flex;flex-wrap:wrap;gap:9px 32px;margin:14px 0 10px}
-.definitions div{display:flex;flex-direction:column;gap:2px;font-size:14px}
-.definitions span{color:#d7e1ea}
-.definitions b{color:var(--green);font-size:13px}
 .guide b,.exact b{color:var(--text)}
 .exact{font-size:14px;margin:10px 0 0}
 .mini svg{max-height:134px}
-.mini .pmf-label{font-size:11px}
-@media(max-width:750px){.definitions div{font-size:13px}.definitions{gap:8px 15px}.exact,.guide{font-size:13px}}
+.mini .pmf-label{font-size:13.5px;font-weight:600;fill:var(--text)}
+@media(max-width:750px){.exact,.guide{font-size:13px}}
