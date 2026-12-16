@@ -152,6 +152,13 @@ function comparisons({qwen,plms,points,matchedPPPL,matchedOverlap}) {
   }
   checkpoint.onchange=render;
   mode.onchange=renderMetrics;
+  function revealMetrics() {
+    if (location.hash==="#other-metrics") document.querySelector("#other-metrics details").open=true;
+  }
+  // Clicking an already active fragment does not fire hashchange.
+  document.querySelector('a[href="#other-metrics"]').onclick=revealMetrics;
+  window.addEventListener("hashchange",revealMetrics);
+  revealMetrics();
   for (const link of document.querySelectorAll('a[href="#point-math"]')) {
     link.onclick=()=>{document.getElementById("point-math").open=true;};
   }

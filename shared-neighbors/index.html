@@ -8,8 +8,8 @@
   <title>Protein neighbor similarity · Cohort0 · Protein alignment research</title>
   <link rel="stylesheet" href="../assets/plot-menu.css">
   <link rel="stylesheet" href="neighbors.css?v=bio-mknn-1">
-  <link rel="stylesheet" href="comparisons.css?v=visible-bars-1">
-  <script defer src="comparisons.js?v=visible-bars-1"></script>
+  <link rel="stylesheet" href="comparisons.css?v=similarity-section-1">
+  <script defer src="comparisons.js?v=similarity-section-1"></script>
   <script defer src="neighbors.js?v=matched-metrics-1"></script>
 </head>
 <body data-dataset="cohort0">
@@ -145,30 +145,32 @@
     <p>With conditional scoring, 35M and 150M scored 1,218 and 1,227 starting proteins with Qwen3-14B. Only 1,081 were in both groups. Requiring overlap at all five sizes selects proteins that consistently have a scorable match. Compare sizes within a row.</p>
   </details>
   <section id="other-metrics" aria-labelledby="other-title">
-    <h2 id="other-title">Sequence and name similarity with <span data-checkpoint>Qwen3-14B</span></h2>
-    <p class="sample"><span><b data-common-n></b> starting accessions</span><span><b data-sequences-n></b> distinct sequences</span></p>
-    <div class="compare-controls">
-      <label for="overlap-mode">Shared neighbors to include</label>
-      <select id="overlap-mode">
-        <option value="matched" selected>Same pairs as biological similarity</option>
-        <option value="all">All shared neighbors</option>
-      </select>
-    </div>
-    <p id="mode-note" aria-live="polite"></p>
-    <figure id="sequence" aria-labelledby="sequence-title">
-      <h3 id="sequence-title">Sequence identity vs. mKNN alignment</h3>
-      <div class="chart"></div><figcaption aria-live="polite"></figcaption>
-      <div class="math">f<sub>seq</sub>(i, j) = (1 / L) ∑<sub>ℓ=1</sub><sup>L</sup> 1[a<sub>iℓ</sub> = a<sub>jℓ</sub> ∈ A₂₀]</div>
-      <p><i>L</i> counts every column of the global alignment, including end gaps. The indicator is 1 for identical standard amino acids and 0 otherwise. We use BLOSUM62, a −10 gap opening score and a −0.5 extension score.</p>
-    </figure>
-    <figure id="name" aria-labelledby="name-title">
-      <h3 id="name-title">Name similarity vs. mKNN alignment</h3>
-      <p>This measures spelling overlap in the names supplied to Qwen3. Similar names can refer to different functions.</p>
-      <div class="chart"></div><figcaption aria-live="polite"></figcaption>
-      <div class="math">f<sub>name</sub>(i, j) = (vᵢ · vⱼ) / (‖vᵢ‖ ‖vⱼ‖)</div>
-      <p>Each vector uses lowercase character strings of 3–5 characters, weighted by TF-IDF across all 2,048 names in this cohort. The cached kernel returns zero for an empty vector, even for identical names shorter than three characters.</p>
-    </figure>
-    <p class="note">Both axes use the same starting proteins as the matched biological similarity plots. <a href="#point-math">See the averaging equations</a>.</p>
+    <details>
+      <summary><h2 id="other-title">Sequence and name similarity with <span data-checkpoint>Qwen3-14B</span></h2></summary>
+      <p class="sample"><span><b data-common-n></b> starting accessions</span><span><b data-sequences-n></b> distinct sequences</span></p>
+      <div class="compare-controls">
+        <label for="overlap-mode">Shared neighbors to include</label>
+        <select id="overlap-mode">
+          <option value="matched" selected>Same pairs as biological similarity</option>
+          <option value="all">All shared neighbors</option>
+        </select>
+      </div>
+      <p id="mode-note" aria-live="polite"></p>
+      <figure id="sequence" aria-labelledby="sequence-title">
+        <h3 id="sequence-title">Sequence identity vs. mKNN alignment</h3>
+        <div class="chart"></div><figcaption aria-live="polite"></figcaption>
+        <div class="math">f<sub>seq</sub>(i, j) = (1 / L) ∑<sub>ℓ=1</sub><sup>L</sup> 1[a<sub>iℓ</sub> = a<sub>jℓ</sub> ∈ A₂₀]</div>
+        <p><i>L</i> counts every column of the global alignment, including end gaps. The indicator is 1 for identical standard amino acids and 0 otherwise. We use BLOSUM62, a −10 gap opening score and a −0.5 extension score.</p>
+      </figure>
+      <figure id="name" aria-labelledby="name-title">
+        <h3 id="name-title">Name similarity vs. mKNN alignment</h3>
+        <p>This measures spelling overlap in the names supplied to Qwen3. Similar names can refer to different functions.</p>
+        <div class="chart"></div><figcaption aria-live="polite"></figcaption>
+        <div class="math">f<sub>name</sub>(i, j) = (vᵢ · vⱼ) / (‖vᵢ‖ ‖vⱼ‖)</div>
+        <p>Each vector uses lowercase character strings of 3–5 characters, weighted by TF-IDF across all 2,048 names in this cohort. The cached kernel returns zero for an empty vector, even for identical names shorter than three characters.</p>
+      </figure>
+      <p class="note">Both axes use the same starting proteins as the matched biological similarity plots. <a href="#point-math">See the averaging equations</a>.</p>
+    </details>
   </section>
   <section id="score" aria-labelledby="score-title">
     <h2 id="score-title">How the score works</h2>

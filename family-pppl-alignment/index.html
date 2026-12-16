@@ -57,26 +57,11 @@
     .zoom-tools{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 12px;color:var(--muted);font-size:13px}
     .zoom-tools button{border:1px solid #637583;border-radius:5px;padding:6px 12px;background:#25303b;color:var(--text);font:inherit;cursor:pointer}
     .zoom-tools button:focus-visible{outline:3px solid #8fc9ff;outline-offset:2px}
-    #family-vectors h2{margin:0 0 5px}
-    #family-vectors p{font-size:14px}
-    #vector-summary{color:var(--text);font-weight:600;margin:10px 0}
-    .vector-scale{margin:13px 0 14px;width:min(100%,360px)}
-    .vector-scale figcaption{font-size:13px;color:var(--muted);margin-bottom:5px}
-    .vector-gradient{height:8px;border-radius:3px}
-    .vector-ticks{position:relative;height:20px;font-size:11px;font-variant-numeric:tabular-nums}
-    .vector-ticks span{position:absolute;transform:translateX(-50%)}
-    .vector-ticks span:first-child{transform:none}.vector-ticks span:last-child{transform:translateX(-100%)}
-    #family-vector-overlay{width:100%;min-width:0;height:500px}
-    #vector-positive-key{margin:4px 0 12px;padding-left:28px;columns:2;column-gap:25px;font-size:13px;color:var(--text)}
-    #vector-positive-key li{break-inside:avoid;margin:4px 0}
-    @media(max-width:600px){#family-vector-overlay{height:420px}}
-    @media(max-width:400px){.vector-ticks span:nth-child(2),.vector-ticks span:nth-last-child(2){visibility:hidden}}
     @media(max-width:600px){.card.expanded #chart{height:max(480px,70vh)}}
   </style>
   <script src="../assets/plotly.min.js" defer></script>
   <script src="zoom.js?v=axis-breaks-1" defer></script>
-  <script src="vectors.js?v=common-origin-1" defer></script>
-  <script src="chart.js?v=family-trends-2" defer></script>
+  <script src="chart.js?v=family-trends-3" defer></script>
 <link rel="stylesheet" href="../assets/plot-menu.css"></head>
 <body>
 <main>
@@ -102,15 +87,6 @@
     <p id="esm2-trend"></p>
     <p id="six-model-coverage"><a href="../pfam-model-summary/family-scores.csv">Download all 348 family scores</a> · <a href="../pfam-model-summary/">See one point per model across all 58 families</a></p>
     <noscript>Enable JavaScript to display the all-family scatter plot and score table.</noscript>
-  </section>
-  <section class="card" id="family-vectors" aria-labelledby="vector-title">
-    <h2 id="vector-title">Direction of change by protein family</h2>
-    <p>All 58 arrows start at (0, 0). Each tip shows how one family’s scores change from ProtT5-XL UniRef50 to ESM2-8M on the same 2,048 proteins. Right means higher median pseudoperplexity. Up means higher raw mKNN alignment with Qwen3-14B (k=10).</p>
-    <figure class="vector-scale"><figcaption>Change in raw alignment · stronger blue for larger drops, stronger red for larger gains</figcaption><div class="vector-gradient"></div><div class="vector-ticks"></div></figure>
-    <p id="vector-summary" aria-live="polite"></p>
-    <div id="family-vector-overlay" role="img" aria-label="58 protein-family arrows starting at zero, with the families that gain alignment labeled."></div>
-    <ol id="vector-positive-key" aria-label="Numbered arrows with increased alignment" hidden></ol>
-    <p>Hover over an arrow tip for its family and exact changes. Use the family selector above to highlight an arrow in the group.</p>
   </section>
   <section class="card" id="family-alignment" aria-labelledby="paired-title">
     <h2 id="paired-title">ProtT5 vs. ESM3 alignment with Qwen3-14B</h2>

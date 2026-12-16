@@ -70,7 +70,6 @@ async function start() {
     {label:"No rank trend", color:"#ffffff", sign:0, count:zeroFamilies}
   ];
   const groupFor = rho => rho === null ? null : trendGroups.find(g => g.sign === Math.sign(rho));
-  const showFamilyVectors = prepareFamilyVectors(families, data.k);
   const esm2SizeOrder = ["ESM2-8M","ESM2-35M","ESM2-150M","ESM2-650M"];
   const trends = families.map(f => {
     const scores = esm2SizeOrder.map(key => f.points.find(p => p.model === key));
@@ -190,7 +189,6 @@ async function start() {
       return li;
     }));
     const visibleFamilies = showAll ? families : families.filter(f => f.name === selector.value);
-    const vectorsDraw = showFamilyVectors(showAll ? null : selector.value);
     const legendGroups = showAll ? trendGroups : [groupFor(selectedTrend.rho)].filter(Boolean);
     document.getElementById("trend-key").replaceChildren(...legendGroups.map(group => {
       const li = document.createElement("li");
@@ -250,7 +248,7 @@ async function start() {
       shapes:[{type:"line",x0:0,y0:0,x1:pairedMax,y1:pairedMax,layer:"below",line:{color:"#a6b4c0",width:1.5,dash:"dash"}}],
       hovermode:"closest"
     }, {displayModeBar:false,responsive:true});
-    return Promise.all([ppplDraw,pairedDraw,vectorsDraw]);
+    return Promise.all([ppplDraw,pairedDraw]);
   }
   selector.addEventListener("change", () => draw().catch(showError));
   // A resize can report the same breakpoint again. Preserve the current zoom in that case.
