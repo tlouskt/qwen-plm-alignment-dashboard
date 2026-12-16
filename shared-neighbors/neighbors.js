@@ -240,7 +240,7 @@ async function loadDashboard() {
 }
 loadDashboard().catch(error=>{
   console.error(error);
-  for (const chart of document.querySelectorAll(".chart:empty, .common-chart:empty, #matrix .table-wrap:empty")) {
+  for (const chart of document.querySelectorAll(".chart:empty, .common-chart:empty")) {
     chart.textContent="Could not load these results. Refresh to try again.";
   }
 });

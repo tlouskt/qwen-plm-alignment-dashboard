@@ -8,9 +8,9 @@
   <title>Protein neighbor similarity · Rhodopsin-family GPCRs · PF00001 · Protein alignment research</title>
   <link rel="stylesheet" href="../assets/plot-menu.css">
   <link rel="stylesheet" href="neighbors.css?v=bio-mknn-1">
-  <link rel="stylesheet" href="comparisons.css?v=pppl-bars-1">
-  <script defer src="comparisons.js?v=pppl-key-1"></script>
-  <script defer src="neighbors.js?v=bio-toggle-1"></script>
+  <link rel="stylesheet" href="comparisons.css?v=numeric-pppl-2">
+  <script defer src="comparisons.js?v=numeric-pppl-2"></script>
+  <script defer src="neighbors.js?v=without-matrix-1"></script>
 </head>
 <body data-dataset="gpcr">
 <main>
@@ -63,7 +63,7 @@
       <a href="#shared">mKNN</a><a href="#pppl">PPPL</a>
       <a href="#breakdown" data-weighted>Stacked bars</a><a href="#weighted-pppl" data-weighted>PPPL scatter</a>
       <a href="#common">Mean &amp; median</a>
-      <a href="#comparisons">Heatmap</a><a href="#other-metrics">Sequence &amp; name</a>
+      <a href="#other-metrics">Sequence &amp; name</a>
     </nav>
   </div>
   <div class="paired-scores">
@@ -77,7 +77,7 @@
     <figure id="weighted" data-weighted aria-labelledby="breakdown">
       <h2 id="breakdown">Bio-weighted mKNN by protein model</h2>
       <div>
-        <p>Each bar totals raw mKNN. A shared neighbor with a biological similarity of 0.8 contributes 0.8 to green and 0.2 to blue before averaging. All shared pairs have scores. The two models after the dashed divider lack complete PPPL.</p>
+        <p>Each colored dot identifies a model. Farther left means lower PPPL and better amino acid prediction. The white line connects bio-weighted scores. Bar totals show raw mKNN. The two models without PPPL appear after the dashed divider.</p>
         <div class="stack-key"><span class="bio-key">Bio-weighted mKNN (white line)</span><span>Mismatch (1 − similarity)</span><span>Unscored overlap</span></div>
       </div>
       <div class="chart"></div><figcaption aria-live="polite"></figcaption>
@@ -111,7 +111,7 @@
     <p>mKNN uses the original top 10 for every starting protein, including proteins with no shared neighbors. An mKNN of 0.20 means two shared neighbors on average.</p>
     <div class="math">mKNN = (1 / 2,048) ∑<sub>i=1</sub><sup>2,048</sup> |Sᵢ| / 10</div>
     <div id="weighted-math" data-weighted>
-      <p>Bio-weighted mKNN uses the same 20,480 slots as ordinary mKNN. For each scorable shared pair, let <i>bᵢⱼ</i> be its weighted GO MF/BP + EC similarity. Shared pairs without comparable annotations count toward unscored overlap. Neighbors found by only one model fall outside the bar. Their fraction in either top 10 is 1 − raw mKNN.</p>
+      <p>Bio-weighted mKNN uses the same 20,480 slots as ordinary mKNN. For each scorable shared pair, let <i>bᵢⱼ</i> be its weighted GO MF/BP + EC similarity. A shared neighbor with a biological similarity of 0.8 contributes 0.8 to green and 0.2 to blue before averaging. Shared pairs without comparable annotations count toward unscored overlap. Neighbors found by only one model fall outside the bar. Their fraction in either top 10 is 1 − raw mKNN.</p>
       <div class="math">Bio-weighted mKNN = ∑ᵢ ∑<sub>j ∈ Vᵢ</sub> bᵢⱼ / 20,480<br>
         Mismatch = ∑ᵢ ∑<sub>j ∈ Vᵢ</sub> (1 − bᵢⱼ) / 20,480<br>
         Unscored overlap = ∑ᵢ (|Sᵢ| − |Vᵢ|) / 20,480<br>
@@ -135,24 +135,6 @@
     </div>
     <div id="common-detail" aria-live="polite"></div>
     <p class="note">Models are evenly spaced in order of size. ESM2-3B and ProtT5-XL are both approximately 3B parameters. The mean averages the per-protein scores. The median takes the middle score after sorting, or the average of the middle two for an even count.</p>
-  </section>
-  <section id="comparisons" aria-labelledby="compare-title">
-    <h2 id="compare-title">Shared neighbors across all 40 model pairs</h2>
-    <p>Each colored cell shows mean conditional biological similarity among scorable shared neighbors. A value of 1 means an exact match in every comparable category.</p>
-    <figure id="matrix">
-      <div class="matrix-heading">
-        <h3>Mean biological similarity <span>(weighted GO MF/BP + EC)</span></h3>
-        <div class="scale-key"><span>Lower</span><div class="scale"></div><span>Higher</span></div>
-      </div>
-      <div class="matrix-key">
-        <span><i class="shared-key"></i>Colored cells · shared neighbors</span>
-        <span><i class="full-key"></i>Gray cells · each model’s full top 10, using all scorable proteins</span>
-      </div>
-      <p class="scroll-hint">Scroll across the columns to see all eight PLMs, ordered by size.</p>
-      <div class="table-wrap" tabindex="0" role="region" aria-label="Shared scores across five Qwen3 sizes and eight protein models"></div>
-      <figcaption aria-live="polite"></figcaption>
-    </figure>
-    <p class="note">Select a cell to update the checkpoint and see the pair’s protein counts. Gray cells use each model’s standalone full list.</p>
   </section>
   <section id="other-metrics" aria-labelledby="other-title">
     <h2 id="other-title">Sequence and name similarity with <span data-checkpoint>Qwen3-14B</span></h2>

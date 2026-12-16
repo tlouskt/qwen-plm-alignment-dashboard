@@ -58,19 +58,6 @@
     .zoom-tools{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 12px;color:var(--muted);font-size:13px}
     .zoom-tools button{border:1px solid #637583;border-radius:5px;padding:6px 12px;background:#25303b;color:var(--text);font:inherit;cursor:pointer}
     .zoom-tools button:focus-visible{outline:3px solid #8fc9ff;outline-offset:2px}
-    .zoom-tools .exception-toggle{display:flex;align-items:center;gap:7px;margin:0 4px 0 0;color:var(--text);cursor:pointer;font-size:14px}
-    .zoom-tools .exception-toggle[hidden],#exception-key[hidden]{display:none}
-    #highlight-exceptions{margin:0;accent-color:#78dfc2;width:16px;height:16px}
-    #exception-key{padding:14px 0;margin:8px 0 10px;border-block:1px solid var(--line)}
-    #exception-key p{font-size:14px;margin:0 0 10px}
-    #exception-key strong{color:var(--text)}
-    #exception-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px}
-    #exception-list button{display:grid;grid-template-columns:22px 1fr auto;align-items:center;gap:9px;text-align:left;color:var(--text);background:#232e38;border:1px solid transparent;border-radius:5px;padding:7px 9px;font:13px/1.4 system-ui,sans-serif;cursor:pointer}
-    #exception-list button::before{content:"";border-top:3px solid var(--accent)}
-    #exception-list .zero::before{border-top-style:dashed}
-    #exception-list b{font-variant-numeric:tabular-nums;color:var(--accent)}
-    #exception-list button:is(:hover,:focus-visible){border-color:var(--accent);background:#293746}
-    @media(max-width:790px){#exception-list{grid-template-columns:1fr}.zoom-tools .exception-toggle{width:100%}}
     #family-vectors h2{margin:0 0 5px}
     #family-vectors p{font-size:14px}
     #vector-summary{color:var(--text);font-weight:600;margin:10px 0}
@@ -98,7 +85,7 @@
   <script src="zoom.js?v=main-zoom-1" defer></script>
   <script src="slope-plots.js?v=family-pppl-order-1" defer></script>
   <script src="vectors.js?v=common-origin-1" defer></script>
-  <script src="chart.js?v=family-highlights-1" defer></script>
+  <script src="chart.js?v=family-lines-2" defer></script>
 <link rel="stylesheet" href="../assets/plot-menu.css"></head>
 <body>
 <main>
@@ -112,8 +99,6 @@
     <p id="coverage" role="status"></p>
     <p id="family-path-order">Each line connects one family’s six models from lowest to highest median pseudoperplexity (PPPL). Farther left means better prediction of masked amino acids. Higher means more neighbors shared with Qwen3-14B.</p>
     <div class="zoom-tools">
-      <label class="exception-toggle"><input id="highlight-exceptions" type="checkbox" checked autocomplete="off" aria-controls="chart exception-key">Highlight 8 families with ρ ≥ 0</label>
-      <button id="chart-back" type="button" hidden>All 58 families</button>
       <button id="chart-expand" class="zoom-expand" type="button" aria-controls="chart" aria-pressed="false">Larger axes</button>
       <button id="chart-reset" class="zoom-reset" type="button" aria-controls="chart">Reset zoom</button>
       <span>Drag a box to zoom both axes.</span>
@@ -121,10 +106,6 @@
     <figure class="family-figure"><div id="chart" role="img" aria-label="Median sequence pseudoperplexity on the x-axis and mKNN alignment with Qwen3-14B (k=10) on the y-axis. Exact plotted values appear in the table below." aria-describedby="family-path-order"></div>
       <figcaption><ul id="model-legend" aria-label="Protein model colors"></ul></figcaption>
     </figure>
-    <div id="exception-key" hidden>
-      <p><strong>Seven positive correlations and one zero.</strong> Each line color identifies a family. Select a name to inspect its six models. Spearman’s ρ compares the ranks of PPPL and alignment within each family.</p>
-      <div id="exception-list"></div>
-    </div>
     <p id="family-trend" aria-live="polite"></p>
     <p id="esm2-trend"></p>
     <p id="six-model-coverage"><a href="../pfam-model-summary/family-scores.csv">Download all 348 family scores</a> · <a href="../pfam-model-summary/">See one point per model across all 58 families</a></p>
