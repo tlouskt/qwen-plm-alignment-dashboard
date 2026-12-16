@@ -46,7 +46,7 @@ async function openCohort(){
     $('guide').innerHTML='Each shared neighbor adds 0.1 to the <b>mKNN score, <i>x</i></b>. <b>P(<i>x</i>)</b> is the fraction of all '+fmt(meta.n)+' proteins with exactly that score. Select a chart to see its proteins.';
     $('methodPool').textContent=meta.cohort+' combines '+(first?'118,751 distinct sequences from 58 panels with 1,964 additional sequences from Cohort0.':'152,899 distinct sequences from 96 panels with 1,951 additional sequences from Cohort0.')+' A protein can have neighbors from any family. The neighborhood can change when the cohort grows.';
     $('download').href=root+'histograms.csv';
-    $('figure').href='figures/'+c+'.png';
+    $('figure').href='figures/'+c+'.png?v=taller1';
     $('status').textContent=''; $('report').hidden=false;
     overview();
     heatmap();
