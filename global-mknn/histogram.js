@@ -42,12 +42,12 @@ async function openCohort(){
     if(params.has('score')&&Number.isInteger(k)&&k>=0&&k<=10)bucket=k;
     const first=c==='cohort001';
     const panels=first?58:96;
-    $('pool').innerHTML='<b>'+meta.cohort+' · '+fmt(meta.n)+' unique sequences</b> · '+panels+' Pfam panels + Cohort0 · One global search · '+meta.pairs.length+' model pairs';
+    $('pool').innerHTML='<b>'+meta.cohort+' · '+fmt(meta.n)+' unique sequences · k = 10</b> · '+panels+' Pfam panels + Cohort0 · One global search · '+meta.pairs.length+' model pairs';
     $('guide').innerHTML='The <b>mKNN score</b> above each chart averages all proteins. Each bar shows <b>P(mKNN)</b>, the fraction of the '+fmt(meta.n)+' proteins with the score on the x-axis. Select a chart to explore its proteins.';
     $('methodPool').textContent=meta.cohort+' combines '+(first?'118,751 distinct sequences from 58 panels with 1,964 additional sequences from Cohort0.':'152,899 distinct sequences from 96 panels with 1,951 additional sequences from Cohort0.')+' A protein can have neighbors from any family. The neighborhood can change when the cohort grows.';
     $('download').href=root+'histograms.csv';
-    $('heat-download').href='figures/'+c+'-heatmap.png';
-    $('figure').href='figures/'+c+'.png?v=scores3';
+    $('heat-download').href='figures/'+c+'-heatmap.png?v=k10';
+    $('figure').href='figures/'+c+'.png?v=k10';
     $('status').textContent=''; $('report').hidden=false;
     overview();
     heatmap();
@@ -62,7 +62,7 @@ async function openPair(q,p){
   $('pair').textContent=label(pair);
   const tailN=pair.counts.slice(5).reduce((a,b)=>a+b,0);
   $('stats').innerHTML='<strong>mKNN score '+pair.mean.toFixed(5)+'</strong> · '+(100*pair.counts[0]/meta.n).toFixed(2)+'% share none · '+(100*tailN/meta.n).toFixed(2)+'% share at least five · '+fmt(pair.counts[10])+(pair.counts[10]===1?' shares':' share')+' all ten';
-  $('exact').innerHTML='Both panels use all <b>'+fmt(meta.n)+' proteins</b> from the first tie draw. The upper tail uses a smaller y-axis scale.';
+  $('exact').innerHTML='<b>k = 10</b> · Both panels use all <b>'+fmt(meta.n)+' proteins</b> from the first tie draw. The upper tail uses a smaller y-axis scale.';
   $('score').replaceChildren(new Option('All scores','-1'),...items(0,10).map(k=>new Option(score(k)+'  ·  '+fmt(pair.counts[k])+' proteins',k)));
   $('score').value=String(bucket);
   $('csv').disabled=true; $('matches').textContent='Loading proteins…';
