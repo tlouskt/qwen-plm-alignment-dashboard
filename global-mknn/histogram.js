@@ -3,8 +3,21 @@ const $ = id => document.getElementById(id);
 const fmt = n => n.toLocaleString('en-US');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const params = new URLSearchParams(location.search);
-const root='data/k1179/', cohort='cohort001';
-const K=1179, BINS=50, PAGE=15;
+const K=params.get('k')==='590'?590:1179, BINS=50, PAGE=15;
+const root='data/k'+K+'/', cohort='cohort001', tailMin=Math.floor(K/2)+1;
+const figures='figures/k'+K+'/';
+document.querySelectorAll('[data-size]').forEach(el=>el.textContent=fmt(K));
+$('possible-scores').textContent=fmt(K+1);
+$('bin-max').textContent=fmt(Math.floor(K/BINS));
+$('tail-min').textContent=fmt(tailMin);
+$('score-example').textContent=K===590
+  ?'For example, 295 shared IDs give a score of 295 / 590 = 0.5.'
+  :'For example, 393 shared IDs give a score of 393 / 1,179 = 1/3.';
+for (const [id,path] of Object.entries({'scores-download':root+'model_pair_scores.csv',download:root+'histograms.csv',figure:figures+'cross.png','within-figure':figures+'within.png','heat-download':figures+'heatmap.png'})) {
+  $(id).setAttribute('href',path);
+  $(id).download='Cohort001-k'+K+'-'+path.split('/').pop();
+}
+document.querySelector('#k-options a[data-k="'+K+'"]').setAttribute('aria-current','page');
 const score = k => (k/K).toFixed(6);
 const pval = x => x === 0 ? '0' : x.toFixed(x < .0001 ? 7 : 5);
 const items = (a,b) => Array.from({length:b-a+1},(_,i)=>a+i);
@@ -21,6 +34,10 @@ function updateUrl(){
   if(bucket>=0)query.set('bin',bucket);
   if(exact>=0)query.set('shared',exact);
   history.replaceState(null,'','?'+query+location.hash);
+  for(const link of document.querySelectorAll('#k-options a')){
+    const other=new URLSearchParams({k:link.dataset.k,q:pair.q,p:pair.p});
+    link.setAttribute('href','?'+other);
+  }
 }
 async function fetchOK(path){
   const res=await fetch(path);
@@ -75,7 +92,7 @@ async function openPair(q,p){
   $('return').href=meta.plm[pair.q]?'#within':'#overview';
   $('return').textContent=meta.plm[pair.q]?'↑ Protein model histograms':'↑ Qwen3 × protein model histograms';
   const tailN=pair.bins.slice(BINS/2+1).reduce((a,b)=>a+b,0);
-  $('stats').innerHTML='<strong>mKNN score '+pair.mean.toFixed(5)+'</strong> · '+fmt(pair.counts[0])+' '+(pair.counts[0]===1?'shares':'share')+' none ('+(100*pair.counts[0]/meta.n).toFixed(pair.counts[0]&&pair.counts[0]<13?4:2)+'%) · '+(100*tailN/meta.n).toFixed(2)+'% share at least 590 · '+fmt(pair.counts[K])+(pair.counts[K]===1?' shares':' share')+' all '+fmt(K);
+  $('stats').innerHTML='<strong>mKNN score '+pair.mean.toFixed(5)+'</strong> · '+fmt(pair.counts[0])+' '+(pair.counts[0]===1?'shares':'share')+' none ('+(100*pair.counts[0]/meta.n).toFixed(pair.counts[0]&&pair.counts[0]<13?4:2)+'%) · '+(100*tailN/meta.n).toFixed(2)+'% share at least '+fmt(tailMin)+' · '+fmt(pair.counts[K])+(pair.counts[K]===1?' shares':' share')+' all '+fmt(K);
   $('exact').innerHTML='<b>k = '+fmt(K)+'</b> · Each bar shows the fraction of all <b>'+fmt(meta.n)+' proteins</b> in an interval. Zero has its own bar. Positive bars include the right endpoint. The upper tail has its own y-axis scale.';
   $('score').replaceChildren(new Option('All scores','-1'),...pair.bins.map((n,b)=>new Option(binLabel(b)+' · '+fmt(n),b)));
   $('score').value=String(bucket);

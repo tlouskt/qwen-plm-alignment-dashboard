@@ -7,10 +7,10 @@
 <title>Global mKNN histograms · Protein alignment research</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="../assets/plot-menu.css?v=dates1"><script defer src="../assets/report-order.js?v=dates1"></script>
-<link rel="stylesheet" href="histogram.css?v=k1179-matrix">
+<link rel="stylesheet" href="histogram.css?v=two-k-1">
 <script defer src="../assets/pako_inflate.min.js"></script>
-<script defer src="neighbors.js"></script>
-<script defer src="histogram.js?v=k1179-matrix"></script>
+<script defer src="neighbors.js?v=two-k-1"></script>
+<script defer src="histogram.js?v=two-k-1"></script>
 </head>
 <body>
 <main>
@@ -24,33 +24,39 @@
     </div></details>
     <a href="../">All reports</a>
   </nav>
-  <h1>Distribution of per-protein mKNN scores</h1>
-  <p class="intro">If you pick one protein at random from the cohort, how many of its 1,179 nearest neighbors do the two models share?</p>
+  <div class="row title-row">
+    <h1>Distribution of per-protein mKNN scores</h1>
+    <div id="k-options" role="navigation" aria-label="Neighborhood size">
+      <a href="?k=590" data-k="590">k = 590</a>
+      <a href="?k=1179" data-k="1179">k = 1,179</a>
+    </div>
+  </div>
+  <p class="intro">If you pick one protein at random from the cohort, how many of its <span data-size></span> nearest neighbors do the two models share?</p>
   <div id="status" role="status">Loading histograms…</div>
   <div id="report" hidden>
     <section id="overview" aria-labelledby="overview-title">
       <div class="row info">
         <p class="population" id="pool"></p>
-        <div class="downloads"><a href="#within">Protein models ↓</a><a href="#heatmap">Heatmap ↓</a><a href="data/k1179/model_pair_scores.csv" download>mKNN scores · CSV</a><a id="download" href="data/k1179/histograms.csv" download>Probabilities · CSV</a></div>
+        <div class="downloads"><a href="#within">Protein models ↓</a><a href="#heatmap">Heatmap ↓</a><a id="scores-download" download>mKNN scores · CSV</a><a id="download" download>Probabilities · CSV</a></div>
       </div>
       <p class="guide" id="guide">The <b>mKNN score</b> above each chart averages all proteins. Each bar shows <b>P(mKNN)</b>, the fraction of proteins in that interval. Zero has its own bar. The remaining 50 bars cover (0, 0.02], (0.02, 0.04], …, (0.98, 1]. Select a chart to explore its proteins.</p>
       <div class="row section-heading">
-        <h2 id="overview-title">Qwen3 × protein model · k = 1,179</h2>
-        <a id="figure" href="figures/k1179/cross.png" download>Histograms · PNG</a>
+        <h2 id="overview-title">Qwen3 × protein model · k = <span data-size></span></h2>
+        <a id="figure" download>Histograms · PNG</a>
       </div>
       <div class="hist-grid" id="grid"></div>
     </section>
     <section id="within" aria-labelledby="within-title">
       <div class="row section-heading">
-        <h2 id="within-title">Protein model × protein model · k = 1,179</h2>
-        <a id="within-figure" href="figures/k1179/within.png" download>Histograms · PNG</a>
+        <h2 id="within-title">Protein model × protein model · k = <span data-size></span></h2>
+        <a id="within-figure" download>Histograms · PNG</a>
       </div>
       <p class="guide">Each of the 15 pairs appears once. The bins use the same intervals as above, with a separate bar for zero. All 120,715 proteins contribute to every chart.</p>
       <div class="hist-grid" id="within-grid"></div>
     </section>
     <section class="panel heatmap" id="heatmap" aria-labelledby="heat-title">
       <div class="row">
-        <div class="row"><h2 id="heat-title">mKNN score by model pair · k = 1,179</h2><a id="heat-download" href="figures/k1179/heatmap.png" download>Heatmap · PNG</a></div>
+        <div class="row"><h2 id="heat-title">mKNN score by model pair · k = <span data-size></span></h2><a id="heat-download" download>Heatmap · PNG</a></div>
         <div class="heat-legend"><span>mKNN score</span><div><div class="ramp"></div><div class="scale"></div></div></div>
       </div>
       <p class="heat-note" id="heat-note">Each score averages all 120,715 proteins, including zeros. The 45 pairs appear in both directions on one color scale. Blank cells mark Qwen3 × Qwen3 and self-comparisons. Select a score to explore its proteins.</p>
@@ -81,22 +87,22 @@
       <div id="columns"><span>Protein name and UniProt ID</span><span>mKNN</span><span>Range</span><span>Same score</span></div>
       <div id="proteins"></div>
       <div class="row" id="pages"><button id="prev">← Previous</button><span id="page"></span><button id="next">Next →</button></div>
-      <p class="hint">Open a protein to see the shared IDs and both sets of 1,179 neighbors. The range shows its lowest and highest scores across 32 draws. “Same score” counts draws matching the first draw, even if the neighbor IDs changed.</p>
+      <p class="hint">Open a protein to see the shared IDs and both sets of <span data-size></span> neighbors. The range shows its lowest and highest scores across 32 draws. “Same score” counts draws matching the first draw, even if the neighbor IDs changed.</p>
     </section>
     <section class="panel" id="method"><h2>How are scores and probabilities calculated?</h2>
       <h3>One search across the full cohort</h3>
       <p id="methodPool"></p>
       <p>One UniProt ID represents each distinct full amino acid sequence. If several IDs have the same sequence, we prefer an ID from a Pfam panel and choose the alphabetically first eligible ID. Different sequences can have the same name. We keep them all.</p>
-      <p>Qwen3 uses the original protein name prompt and S/512 settings. Each protein model uses the amino acid sequence. In each model we compare a protein against every other protein in the cohort by cosine similarity in float32, exclude the protein itself and keep 1,179 distinct IDs.</p>
+      <p>Qwen3 uses the original protein name prompt and S/512 settings. Each protein model uses the amino acid sequence. In each model we compare a protein against every other protein in the cohort by cosine similarity in float32, exclude the protein itself and keep <span data-size></span> distinct IDs.</p>
       <p>The four smaller ESM2 models combine December family embeddings with 1,964 additional September sequences. The archived checkpoint revisions agree. The 75 matching sequences had cosine similarities of at least 0.999934 between runs, with some small neighbor differences. The September run did not record its actual batch size or loaded weight hashes.</p>
       <h3>One score per protein</h3>
-      <p class="formula">s<sub>i</sub> = mKNN(<i>i</i>) = |A<sub>i</sub> ∩ B<sub>i</sub>| / 1,179</p>
-      <p>A and B are the two sets of 1,179 neighbor IDs. For example, 393 shared IDs give a score of 393 / 1,179 = 1/3. Each query counts once in the model-pair average, including queries with no shared neighbors.</p>
+      <p class="formula">s<sub>i</sub> = mKNN(<i>i</i>) = |A<sub>i</sub> ∩ B<sub>i</sub>| / <span data-size></span></p>
+      <p>A and B are the two sets of <span data-size></span> neighbor IDs. <span id="score-example"></span> Each query counts once in the model-pair average, including queries with no shared neighbors.</p>
       <p class="formula">mKNN score = (s<sub>1</sub> + … + s<sub>N</sub>) / <i>N</i></p>
       <h3>Probability for a histogram bar</h3>
       <p class="formula">Pr(mKNN ∈ <i>B</i>) = |{<i>i</i> ∶ s<sub>i</sub> ∈ <i>B</i>}| / <i>N</i></p>
-      <p>There are 1,180 possible scores. Each bar shows the probability that a randomly selected protein scores in a particular interval B. The first bar contains exactly zero. Each positive interval excludes its lower endpoint and includes its upper endpoint. For example, the first positive interval contains 1 to 23 shared neighbors.</p>
-      <p>The 51 bars sum to 1. The upper-tail plot uses the same denominator, so its bars sum to the fraction of proteins sharing at least 590 neighbors. The explorer also lets you filter by exact count.</p>
+      <p>There are <span id="possible-scores"></span> possible scores. Each bar shows the probability that a randomly selected protein scores in a particular interval B. The first bar contains exactly zero. Each positive interval excludes its lower endpoint and includes its upper endpoint. For example, the first positive interval contains 1 to <span id="bin-max"></span> shared neighbors.</p>
+      <p>The 51 bars sum to 1. The upper-tail plot uses the same denominator, so its bars sum to the fraction of proteins sharing at least <span id="tail-min"></span> neighbors. The explorer also lets you filter by exact count.</p>
       <h3>Why ties matter</h3>
       <p>Many sequences have the same protein name. Qwen3 can give them identical vectors, leaving several candidates tied for the last available place. Within each model we sample uniformly without replacement among exact cutoff ties, using reproducible random draws with seed 20261216. Each model uses the same list across its comparisons for a given draw.</p>
       <p>The bars, means, protein list and neighbor sets use draw 1. We repeat tie-breaking for 32 draws in total. Each protein’s score range shows sensitivity to these choices.</p>

@@ -1,6 +1,7 @@
 (() => {
   'use strict';
-  const root='data/k1179/', N=120715, K=1179, blockSize=1024;
+  // K and root are set once per page in histogram.js before any neighbor request.
+  const N=120715, blockSize=1024;
   const widths=[30,236,1887,15090];
   const blocks=new Map();
   const popcount=new Uint8Array(256);
