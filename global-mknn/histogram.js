@@ -49,17 +49,18 @@ async function openCohort(){
     $('figure').href='figures/'+c+'.png';
     $('status').textContent=''; $('report').hidden=false;
     overview();
+    heatmap();
     await openPair(requested?.q||'qwen3_14b',requested?.p||'prott5');
-    if(location.hash==='#focus'||location.hash==='#explorer')$(location.hash.slice(1)).scrollIntoView();
+    if(['#focus','#explorer','#heatmap'].includes(location.hash))$(location.hash.slice(1)).scrollIntoView();
   } catch(e){showError($('status'),e)}
 }
 async function openPair(q,p){
   const g=++generation;
   pair=meta.pairs.find(r=>r.q===q&&r.p===p); scores=null; page=0;
-  document.querySelectorAll('.mini').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.q===q&&b.dataset.p===p)));
+  document.querySelectorAll('.mini,.heat-cell').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.q===q&&b.dataset.p===p)));
   $('pair').textContent=label(pair);
   const tailN=pair.counts.slice(5).reduce((a,b)=>a+b,0);
-  $('stats').innerHTML='<strong>Mean mKNN '+pair.mean.toFixed(5)+'</strong> · '+(100*pair.counts[0]/meta.n).toFixed(2)+'% share none · '+(100*tailN/meta.n).toFixed(2)+'% share at least five · '+fmt(pair.counts[10])+' share all ten';
+  $('stats').innerHTML='<strong>Mean mKNN '+pair.mean.toFixed(5)+'</strong> · '+(100*pair.counts[0]/meta.n).toFixed(2)+'% share none · '+(100*tailN/meta.n).toFixed(2)+'% share at least five · '+fmt(pair.counts[10])+(pair.counts[10]===1?' shares':' share')+' all ten';
   $('exact').innerHTML='Both panels use all <b>'+fmt(meta.n)+' proteins</b> from the first tie draw. The upper tail uses a smaller y-axis scale.';
   $('score').replaceChildren(new Option('All scores','-1'),...items(0,10).map(k=>new Option(score(k)+'  ·  '+fmt(pair.counts[k])+' proteins',k)));
   $('score').value=String(bucket);
@@ -143,6 +144,44 @@ function histogram(target,zoom){
     el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selectBucket(k);target.querySelector('[data-k="'+k+'"]').focus()}};
   });
 }
+function explorePair(q,p){
+  openPair(q,p);
+  $('focus').scrollIntoView({block:'start'});
+  history.replaceState(null,'',location.search+'#focus');
+}
+function heatmap(){
+  const means=meta.pairs.map(r=>r.mean);
+  const low=Math.floor(Math.min(...means)*1000)/1000;
+  const high=Math.max(low+.001,Math.ceil(Math.max(...means)*1000)/1000);
+  const colors=[[44,39,102],[53,83,143],[39,137,153],[91,202,166],[235,247,154]];
+  $('ramp').style.background='linear-gradient(to right,'+colors.map(rgb=>'rgb('+rgb+')').join(',')+')';
+  $('scale').innerHTML=[low,(low+high)/2,high].map(x=>'<span>'+x.toFixed(4)+'</span>').join('');
+  $('heat-note').textContent='Each cell averages the first-draw scores of all '+fmt(meta.n)+' proteins, including zeros. Select a cell to explore its histogram and proteins.';
+  const table=$('heatmap').querySelector('table');
+  const qs=Object.keys(meta.qwen);
+  table.innerHTML='<thead><tr><th scope="col">Protein model</th>'+qs.map(q=>'<th scope="col">'+esc(meta.qwen[q]).replace('-','<span class="model-hyphen">-</span><wbr>')+'</th>').join('')+'</tr></thead>';
+  const body=table.createTBody();
+  for(const [p,name] of Object.entries(meta.plm)){
+    const row=body.insertRow();
+    row.innerHTML='<th scope="row">'+esc(name)+'</th>';
+    for(const q of qs){
+      const r=meta.pairs.find(x=>x.q===q&&x.p===p);
+      const pos=(colors.length-1)*(r.mean-low)/(high-low);
+      const i=Math.min(Math.floor(pos),colors.length-2);
+      const rgb=colors[i].map((v,k)=>Math.round(v+(colors[i+1][k]-v)*(pos-i)));
+      const light=rgb.map(v=>v/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);
+      const luminance=.2126*light[0]+.7152*light[1]+.0722*light[2];
+      const b=document.createElement('button');
+      b.className='heat-cell'; b.dataset.q=q; b.dataset.p=p;
+      b.textContent=r.mean.toFixed(5);
+      b.setAttribute('aria-label',label(r)+', mean mKNN '+b.textContent+'. Explore proteins');
+      b.style.backgroundColor='rgb('+rgb+')';
+      b.style.color=luminance>.179?'#000':'#fff';
+      b.onclick=()=>explorePair(q,p);
+      row.insertCell().append(b);
+    }
+  }
+}
 function overview(){
   const qs=Object.keys(meta.qwen);
   const max=Math.ceil(5*Math.max(...meta.pairs.map(r=>Math.max(...r.counts)))/meta.n)/5;
@@ -172,11 +211,7 @@ function overview(){
         if(k%2===0)s+='<text x="'+x+'" y="88" text-anchor="middle">'+score(k)+'</text>';
       }
       b.insertAdjacentHTML('beforeend',s+'<text x="126" y="105" text-anchor="middle">mKNN score, x</text></svg>');
-      b.onclick=()=>{
-        openPair(q,p);
-        $('focus').scrollIntoView({block:'start'});
-        history.replaceState(null,'',location.search+'#focus');
-      };
+      b.onclick=()=>explorePair(q,p);
       row.append(b);
     }
     grid.append(row);

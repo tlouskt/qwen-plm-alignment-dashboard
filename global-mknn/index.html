@@ -7,9 +7,9 @@
 <title>Global mKNN histograms · Protein alignment research</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="../assets/plot-menu.css">
-<link rel="stylesheet" href="histogram.css?v=px4">
+<link rel="stylesheet" href="histogram.css?v=means1">
 <script defer src="../assets/pako_inflate.min.js"></script>
-<script defer src="histogram.js?v=px4"></script>
+<script defer src="histogram.js?v=means1"></script>
 </head>
 <body>
 <main>
@@ -34,6 +34,14 @@
       </div>
       <p class="guide" id="guide"></p>
       <div id="grid"></div>
+    </section>
+    <section class="panel" id="heatmap" aria-labelledby="heat-title">
+      <div class="row">
+        <h2 id="heat-title">Mean mKNN by model pair</h2>
+        <div class="heat-legend"><span>Mean mKNN</span><div><div id="ramp"></div><div id="scale"></div></div></div>
+      </div>
+      <p id="heat-note"></p>
+      <div class="heat-wrap"><table aria-labelledby="heat-title" aria-describedby="heat-note"></table></div>
     </section>
     <section class="panel" id="focus">
       <div class="row">
