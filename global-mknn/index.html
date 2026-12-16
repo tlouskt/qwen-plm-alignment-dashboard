@@ -7,9 +7,9 @@
 <title>Global mKNN histograms · Protein alignment research</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="../assets/plot-menu.css">
-<link rel="stylesheet" href="histogram.css?v=1">
+<link rel="stylesheet" href="histogram.css?v=matrix2">
 <script defer src="../assets/pako_inflate.min.js"></script>
-<script defer src="histogram.js?v=1"></script>
+<script defer src="histogram.js?v=matrix2"></script>
 </head>
 <body>
 <main>
@@ -25,20 +25,25 @@
   </nav>
   <h1>Global mKNN histograms</h1>
   <p class="intro">For each protein, how many of its ten nearest neighbors do the two models share?</p>
-  <section class="controls" aria-label="Choose models and cohort">
-    <label>Cohort<select id="cohort"><option value="cohort001">Cohort001</option></select></label>
-    <label>Qwen3 checkpoint<select id="q"></select></label>
-    <label>Protein model<select id="p"></select></label>
-  </section>
-  <div id="status" role="status">Loading the cohort…</div>
+  <div id="status" role="status">Loading histograms…</div>
   <div id="report" hidden>
-    <p class="population" id="pool"></p>
-    <section class="panel">
+    <section id="overview" aria-label="All model pairs">
+      <div class="row info">
+        <p class="population" id="pool"></p>
+        <div class="downloads"><a id="download" download>Probabilities · CSV</a><a id="figure" download>Histograms · PNG</a></div>
+      </div>
+      <p class="guide">Each bar shows the probability of a particular mKNN score. Select a histogram to see its upper tail and explore individual proteins.</p>
+      <div id="grid"></div>
+    </section>
+    <section class="panel" id="focus">
       <div class="row">
         <div><h2 id="pair"></h2><div id="stats"></div></div>
-        <div class="mode" role="group" aria-label="Visible scores"><button id="all" aria-pressed="true">Full range</button><button id="tail" aria-pressed="false">Zoom 0.5–1.0</button></div>
+        <a href="#overview">↑ All histograms</a>
       </div>
-      <div id="plot"></div>
+      <div class="charts">
+        <div><h3>All scores</h3><div id="plot"></div></div>
+        <div><h3>Upper tail · 5 to 10 shared neighbors</h3><div id="zoomPlot"></div></div>
+      </div>
       <div id="readout" aria-live="polite"></div>
       <p class="hint" id="hint"></p>
     </section>
@@ -55,12 +60,7 @@
       <div class="row" id="pages"><button id="prev">← Previous</button><span id="page"></span><button id="next">Next →</button></div>
       <p class="hint">Open a protein to compare both top 10 lists. The range shows its lowest and highest scores across 32 draws. “Same score” counts draws matching the first draw, even if the neighbor IDs changed.</p>
     </section>
-    <details class="panel" id="overview"><summary id="overviewTitle">All model pairs</summary>
-      <p>Each chart shows mKNN score on the horizontal axis and probability on the vertical axis. Select a model pair to explore its proteins.</p>
-      <div class="downloads"><a id="download" download>All probabilities · CSV</a><a id="figure" download>All histograms · PNG</a></div>
-      <div id="grid"></div>
-    </details>
-    <details class="panel" id="method"><summary>How are scores and probabilities calculated?</summary>
+    <section class="panel" id="method"><h2>How are scores and probabilities calculated?</h2>
       <h3>One search across the full cohort</h3>
       <p id="methodPool"></p>
       <p>One UniProt ID represents each distinct full amino acid sequence. If several IDs have the same sequence, we prefer an ID from a Pfam panel and choose the alphabetically first eligible ID. Different sequences can have the same name. We keep them all.</p>
@@ -70,11 +70,11 @@
       <p class="formula">mKNN(i) = |Q<sub>i</sub> ∩ P<sub>i</sub>| / 10</p>
       <p>Q and P are the two lists of ten IDs. Three IDs in common give 0.3, and none give 0.0. The global mean averages these scores over every protein, including zeros.</p>
       <p class="formula">P(mKNN = x) = number of proteins with score x / number of proteins in the cohort</p>
-      <p>Pick one protein uniformly at random. The height of a bar is the probability of getting exactly that score. The eleven probabilities sum to one. The zoom keeps the full cohort as its denominator.</p>
+      <p>Pick one protein uniformly at random. The height of a bar is the probability of getting exactly that score. The eleven probabilities sum to one. The upper-tail chart keeps the full cohort as its denominator.</p>
       <h3>Why ties matter</h3>
       <p>Many sequences have the same protein name. Qwen3 can give them identical vectors, leaving several candidates tied for the last available place. Within each model we sample uniformly without replacement among exact cutoff ties, using reproducible random draws with seed 20261216. Each model uses the same list across its comparisons for a given draw.</p>
       <p>The chart, protein list and top 10 show draw 1. We repeat tie-breaking for 32 draws in total. The range under the chart shows the smallest and largest number of proteins in the chosen bar. It measures sensitivity to ties, not sampling uncertainty.</p>
-    </details>
+    </section>
   </div>
 </main>
 </body>

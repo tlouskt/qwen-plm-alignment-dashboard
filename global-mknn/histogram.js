@@ -4,20 +4,17 @@ const fmt = n => n.toLocaleString('en-US');
 const score = k => (k/10).toFixed(1);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const params = new URLSearchParams(location.search);
-const validOption = (el, value) => Array.from(el.options).some(o => o.value === value);
-const optionList = map => Object.entries(map).map(([id, label]) => new Option(label,id));
+const cohort='cohort001';
 const PAGE = 15;
 let meta, root, pair, roster, keys, scores, ids, offset, ordered, filtered, page = 0;
-let count, lo, hi, same, bucket = -1, zoom = false, generation = 0;
+let count, lo, hi, same, bucket = -1, generation = 0;
 let graphCache = new Map();
 const pval = x => x === 0 ? '0' : x.toFixed(x < .0001 ? 6 : 5);
 const items = (a,b) => Array.from({length:b-a+1},(_,i)=>a+i);
 const label = r => meta.qwen[r.q]+' × '+meta.plm[r.p];
-const selected = () => meta.pairs.find(r => r.q === $('q').value && r.p === $('p').value);
 function updateUrl() {
-  const query = new URLSearchParams({cohort:$('cohort').value,q:pair.q,p:pair.p});
+  const query = new URLSearchParams({cohort,q:pair.q,p:pair.p});
   if(bucket >= 0) query.set('score',score(bucket));
-  if(zoom) query.set('zoom','tail');
   history.replaceState(null,'','?'+query+location.hash);
 }
 async function fetchOK(path){
@@ -34,49 +31,38 @@ function showError(el,e){
   const retry=document.createElement('button');
   retry.textContent='Reload'; retry.onclick=()=>location.reload(); el.append(retry);
 }
-async function openCohort(initial=false){
-  const g=++generation;
-  const c=$('cohort').value;
-  const q=initial?params.get('q'):$('q').value,p=initial?params.get('p'):$('p').value;
+async function openCohort(){
+  const c=cohort;
   root='data/'+c+'/';
-  $('report').hidden=true; $('status').textContent='Loading the cohort…';
-  $('q').disabled=$('p').disabled=true;
-  graphCache=new Map(); scores=roster=null;
   try {
-    const data=await (await fetchOK(root+'summary.json')).json();
-    if(g!==generation)return;
-    meta=data;
-    $('q').replaceChildren(...optionList(meta.qwen));
-    $('p').replaceChildren(...optionList(meta.plm));
-    $('q').value=validOption($('q'),q)?q:'qwen3_14b';
-    $('p').value=validOption($('p'),p)?p:'prott5';
-    $('q').disabled=$('p').disabled=false;
+    meta=await (await fetchOK(root+'summary.json')).json();
+    const q=params.get('q'),p=params.get('p');
+    const requested=meta.pairs.find(r=>r.q===q&&r.p===p);
+    const k=Number(params.get('score'))*10;
+    if(params.has('score')&&Number.isInteger(k)&&k>=0&&k<=10)bucket=k;
     const first=c==='cohort001';
     const panels=first?58:96;
-    $('pool').innerHTML='<b>'+fmt(meta.n)+' unique sequences</b> · '+panels+' Pfam panels + Cohort0 · One global search · '+meta.pairs.length+' model pairs';
+    $('pool').innerHTML='<b>'+meta.cohort+' · '+fmt(meta.n)+' unique sequences</b> · '+panels+' Pfam panels + Cohort0 · One global search · '+meta.pairs.length+' model pairs';
     $('methodPool').textContent=meta.cohort+' combines '+(first?'118,751 distinct sequences from 58 panels with 1,964 additional sequences from Cohort0.':'152,899 distinct sequences from 96 panels with 1,951 additional sequences from Cohort0.')+' A protein can have neighbors from any family. The neighborhood can change when the cohort grows.';
     $('download').href=root+'histograms.csv';
     $('figure').href='figures/'+c+'.png';
-    $('overviewTitle').textContent='Compare all '+meta.pairs.length+' histograms';
     $('status').textContent=''; $('report').hidden=false;
-    if(initial){
-      const k=Number(params.get('score'))*10;
-      if(params.has('score')&&Number.isInteger(k)&&k>=0&&k<=10)bucket=k;
-      zoom=params.get('zoom')==='tail'&&(bucket<0||bucket>=5);
-    }
-    await openPair();
-  } catch(e){if(g===generation)showError($('status'),e)}
+    overview();
+    await openPair(requested?.q||'qwen3_14b',requested?.p||'prott5');
+    if(location.hash==='#focus'||location.hash==='#explorer')$(location.hash.slice(1)).scrollIntoView();
+  } catch(e){showError($('status'),e)}
 }
-async function openPair(){
+async function openPair(q,p){
   const g=++generation;
-  pair=selected(); scores=null; page=0;
+  pair=meta.pairs.find(r=>r.q===q&&r.p===p); scores=null; page=0;
+  document.querySelectorAll('.mini').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.q===q&&b.dataset.p===p)));
   $('pair').textContent=label(pair);
   $('stats').innerHTML='<strong>Mean mKNN '+pair.mean.toFixed(5)+'</strong> · '+(100*pair.counts[0]/meta.n).toFixed(2)+'% share none · '+fmt(pair.counts[10])+' share all ten';
   $('score').replaceChildren(new Option('All scores','-1'),...items(0,10).map(k=>new Option(score(k)+'  ·  '+fmt(pair.counts[k])+' proteins',k)));
   $('score').value=String(bucket);
   $('csv').disabled=true; $('matches').textContent='Loading proteins…';
   $('proteins').replaceChildren(); $('pages').hidden=$('columns').hidden=true;
-  drawChart(); overview(); updateUrl();
+  drawChart(); updateUrl();
   try{
     const [people,raw]=await Promise.all([roster||unzip(root+'roster.bin').then(buf=>JSON.parse(new TextDecoder().decode(buf))),unzip(root+pair.q+'__'+pair.p+'.bin')]);
     if(g!==generation)return;
@@ -106,20 +92,19 @@ function describe(k){
 }
 function selectBucket(k){
   bucket=k; $('score').value=String(k);
-  if(k>=0&&k<5)zoom=false;
   drawChart(); updateUrl(); filter();
-}
-function setZoom(value){
-  zoom=value;
-  if(zoom&&bucket>=0&&bucket<5)selectBucket(-1);
-  else {drawChart();updateUrl()}
 }
 function drawChart(){
   if(!pair||$('report').hidden)return;
-  $('all').setAttribute('aria-pressed',String(!zoom)); $('tail').setAttribute('aria-pressed',String(zoom));
-  const w=$('plot').clientWidth;
+  histogram($('plot'),false);
+  histogram($('zoomPlot'),true);
+  describe(bucket);
+  $('hint').textContent='Select any score to filter the proteins. Both charts use all '+fmt(meta.n)+' proteins as the denominator. Dots mark nonzero bars shorter than two pixels.';
+}
+function histogram(target,zoom){
+  const w=target.clientWidth;
   if(!w)return;
-  const narrow=w<600, h=narrow?300:337;
+  const narrow=w<540, h=innerWidth<1150?278:304;
   const ks=items(zoom?5:0,10);
   const top=26,bottom=h-52,left=zoom?(narrow?65:81):(narrow?47:62),right=w-6;
   const step=(right-left)/ks.length, bw=step*.68;
@@ -145,36 +130,54 @@ function drawChart(){
     if(step>65)s+='<text class="value" x="'+x+'" y="'+(y(v)-10)+'" text-anchor="middle">'+pval(v)+'</text>';
     s+='<text x="'+x+'" y="'+(bottom+20)+'" text-anchor="middle">'+score(k)+'</text></g>';
   });
-  $('plot').innerHTML=s+'</svg>';
-  $('plot').querySelectorAll('.bin').forEach(el=>{
+  target.innerHTML=s+'</svg>';
+  target.querySelectorAll('.bin').forEach(el=>{
     const k=Number(el.dataset.k);
     el.onpointerenter=e=>{if(e.pointerType==='mouse')describe(k)};
     el.onpointerleave=()=>describe(bucket); el.onfocus=()=>describe(k); el.onblur=()=>describe(bucket);
     el.onclick=()=>selectBucket(k);
-    el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selectBucket(k);$('plot').querySelector('[data-k="'+k+'"]').focus()}};
+    el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selectBucket(k);target.querySelector('[data-k="'+k+'"]').focus()}};
   });
-  describe(bucket);
-  $('hint').textContent=(zoom?'Zoomed to 0.5–1.0. Probabilities still use all '+fmt(meta.n)+' proteins. ':'')+'Select a score anywhere in its column. Dots mark nonzero bars shorter than two pixels. Draws vary only how exact ties are broken.';
 }
 function overview(){
-  $('grid').replaceChildren();
-  const max=Math.ceil(5*Math.max(...meta.pairs.map(x=>Math.max(...x.counts)))/meta.n)/5;
-  for(const r of meta.pairs){
-    const b=document.createElement('button');
-    b.className='mini';b.setAttribute('aria-pressed',String(pair===r));
-    b.innerHTML=esc(label(r))+'<span>Mean '+r.mean.toFixed(5)+'</span>';
-    let s='<svg viewBox="0 0 250 103" aria-hidden="true"><path d="M27 8 H247 M27 81 H247" stroke="#465965"/><text x="23" y="13" text-anchor="end">'+max.toFixed(1)+'</text><text x="23" y="85" text-anchor="end">0</text>';
-    r.counts.forEach((n,k)=>{
-      const h=73*n/meta.n/max;
-      s+='<rect x="'+(30+20*k)+'" y="'+(81-h)+'" width="14" height="'+h+'" fill="#82c0f5"/>';
-      if(k%5===0)s+='<text x="'+(37+20*k)+'" y="98" text-anchor="middle">'+score(k)+'</text>';
-    });
-    b.insertAdjacentHTML('beforeend',s+'</svg>');
-    b.onclick=()=>{$('q').value=r.q;$('p').value=r.p;openPair();$('pair').scrollIntoView({block:'start'})};
-    $('grid').append(b);
+  const qs=Object.keys(meta.qwen);
+  const max=Math.ceil(5*Math.max(...meta.pairs.map(r=>Math.max(...r.counts)))/meta.n)/5;
+  const grid=$('grid');
+  grid.innerHTML='<div class="matrix-head"><span>Protein model</span>'+qs.map(q=>'<span>'+esc(meta.qwen[q])+'</span>').join('')+'</div>';
+  for(const p of Object.keys(meta.plm)){
+    const row=document.createElement('section');
+    row.className='matrix-row';
+    row.innerHTML='<h3>'+esc(meta.plm[p])+'</h3>';
+    for(const q of qs){
+      const r=meta.pairs.find(x=>x.q===q&&x.p===p);
+      const b=document.createElement('button');
+      b.className='mini'; b.dataset.q=q; b.dataset.p=p;
+      b.setAttribute('aria-label',label(r)+', mean mKNN '+r.mean.toFixed(5)+'. Explore proteins');
+      b.innerHTML='<span class="mobile-label">'+esc(meta.qwen[q])+'</span><span class="mini-mean">Mean <b>'+r.mean.toFixed(5)+'</b></span>';
+      let s='<svg viewBox="0 0 216 100" aria-hidden="true">';
+      for(const fraction of [0,.5,1]){
+        const y=73-65*fraction;
+        s+='<path d="M39 '+y+' H212" stroke="#405160"/><text x="34" y="'+(y+4)+'" text-anchor="end">'+(fraction*max).toFixed(1)+'</text>';
+      }
+      s+='<text transform="translate(10 41) rotate(-90)" text-anchor="middle">Probability</text>';
+      for(const [k,n] of r.counts.entries()){
+        const x=47+15.7*k, height=65*n/meta.n/max;
+        s+='<g><title>'+esc(label(r))+' · mKNN '+score(k)+' · '+fmt(n)+' proteins · P = '+pval(n/meta.n)+'</title>';
+        s+='<rect x="'+(x-7.8)+'" width="15.6" y="4" height="70" fill="transparent"/>';
+        s+='<rect class="mini-bar" x="'+(x-5.9)+'" y="'+(73-height)+'" width="11.8" height="'+height+'"/></g>';
+        if(k===0||k===10)s+='<text x="'+x+'" y="91" text-anchor="middle">'+score(k)+'</text>';
+      }
+      b.insertAdjacentHTML('beforeend',s+'<text x="126" y="91" text-anchor="middle">mKNN score</text></svg>');
+      b.onclick=()=>{
+        openPair(q,p);
+        $('focus').scrollIntoView({block:'start'});
+        history.replaceState(null,'',location.search+'#focus');
+      };
+      row.append(b);
+    }
+    grid.append(row);
   }
 }
-
 function filter(){
   if(!scores)return;
   const term=$('search').value.toLowerCase().trim();
@@ -253,14 +256,9 @@ function saveFiltered(){
   a.download=[meta.cohort,pair.q,pair.p,bucket<0?'all':score(bucket),$('stable').checked?'stable':'draw1'].join('_')+'.csv';
   a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
 }
-$('cohort').onchange=()=>openCohort();
-$('q').onchange=$('p').onchange=openPair;
 $('score').onchange=()=>selectBucket(Number($('score').value));
-$('all').onclick=()=>setZoom(false);
-$('tail').onclick=()=>setZoom(true);
 $('search').oninput=$('stable').onchange=filter;
 $('prev').onclick=()=>changePage(-1); $('next').onclick=()=>changePage(1);
 $('csv').onclick=saveFiltered;
 new ResizeObserver(drawChart).observe($('plot'));
-if(validOption($('cohort'),params.get('cohort')))$('cohort').value=params.get('cohort');
-openCohort(true);
+openCohort();
