@@ -45,7 +45,7 @@ async function start() {
   const res = await fetch("points.json?v=six-family-models-20261208");
   if (!res.ok) throw new Error("Could not load verified family scores.");
   const data = await res.json();
-  // Sort once per family so the plain and slope-colored lines share the same neighbors on the x-axis.
+  // Each line follows the family’s own PPPL order.
   const families = data.families.map(f => ({...f, points:[...f.points].sort((a,b) => a.x - b.x)}));
   const validFamily = f => f.n === 2048 && f.points.length === models.length &&
     models.every(m => f.points.some(p => p.model === m.key && Number.isFinite(p.x) && p.x >= 1 && p.y >= 0 && p.y <= 1 && Number.isFinite(p.y)));
@@ -64,7 +64,12 @@ async function start() {
   const oppositeFamilies = coefficients.filter(rho => rho > 0).length;
   const zeroFamilies = coefficients.filter(rho => rho === 0).length;
   const undefinedFamilies = coefficients.filter(rho => rho === null).length;
-  makeSlopeKeys(models);
+  const trendGroups = [
+    {label:"Downward", color:"#8495a6", sign:-1, count:inverseFamilies},
+    {label:"Upward", color:"#ff5985", sign:1, count:oppositeFamilies},
+    {label:"No rank trend", color:"#ffffff", sign:0, count:zeroFamilies}
+  ];
+  const groupFor = rho => rho === null ? null : trendGroups.find(g => g.sign === Math.sign(rho));
   const showFamilyVectors = prepareFamilyVectors(families, data.k);
   const esm2SizeOrder = ["ESM2-8M","ESM2-35M","ESM2-150M","ESM2-650M"];
   const trends = families.map(f => {
@@ -186,25 +191,34 @@ async function start() {
     }));
     const visibleFamilies = showAll ? families : families.filter(f => f.name === selector.value);
     const vectorsDraw = showFamilyVectors(showAll ? null : selector.value);
-    const linePoints = visibleFamilies.flatMap(f => [
-      ...f.points,
-      null // Break the path before the next protein family.
-    ]);
-    const familyLines = {
-      type:"scatter", mode:"lines", name:"Within-family connections",
-      x:linePoints.map(p => p?.x ?? null), y:linePoints.map(p => p?.y ?? null),
-      line:{color:"#becbd6",width:showAll ? 2.2 : 3.5,simplify:false},
-      opacity:showAll ? 0.48 : 0.92, connectgaps:false, hoverinfo:"skip", showlegend:false
-    };
+    const legendGroups = showAll ? trendGroups : [groupFor(selectedTrend.rho)].filter(Boolean);
+    document.getElementById("trend-key").replaceChildren(...legendGroups.map(group => {
+      const li = document.createElement("li");
+      li.style.setProperty("--line-color",group.color);
+      li.textContent = group.label + (showAll ? " (" + group.count + ")" : "");
+      return li;
+    }));
+    const familyLines = visibleFamilies.map(f => {
+      const group = groupFor(familyTrends.get(f.name).rho);
+      return {
+        type:"scatter", mode:"lines", name:f.name,
+        x:f.points.map(p => p.x), y:f.points.map(p => p.y),
+        line:{color:group?.color ?? "#8495a6",width:showAll ? 2.2 : 3.5,simplify:false},
+        opacity:showAll && group?.sign === -1 ? 0.74 : 1,
+        connectgaps:false, hoverinfo:"skip", showlegend:false
+      };
+    });
+    // Keep the less common trends visible where many lines cross.
+    familyLines.sort((a,b) => a.opacity - b.opacity);
     const traces = models.map(s => {
       const points = tableRows.filter(p => p.model === s.key);
       return {
         type:"scatter", mode:"markers", name:s.label,
         x:points.map(p => p.x), y:points.map(p => p.y),
-        customdata:points.map(p => [p.family, s.label, p.n]),
+        customdata:points.map(p => [p.family, s.label, p.n, familyTrends.get(p.family).rho]),
         marker:{size:showAll ? 8 : 12,opacity:showAll ? 0.84 : 1,
           color:s.color,symbol:"circle",line:{width:0.8,color:"#12191f"}},
-        hovertemplate:"<b>%{customdata[0]}</b><br>%{customdata[1]}<br>%{customdata[2]:,} proteins<br>(%{x:.4f}, %{y:.4f})<extra></extra>"
+        hovertemplate:"<b>%{customdata[0]}</b><br>%{customdata[1]}<br>%{customdata[2]:,} proteins<br>(%{x:.4f}, %{y:.4f})<br>Family Spearman ρ = %{customdata[3]:.3f}<extra></extra>"
       };
     });
     const axis = {color:"#bdc9d4",gridcolor:"#35414b",zeroline:false,fixedrange:true};
@@ -216,8 +230,7 @@ async function start() {
       yaxis:{...axis,title:{text:"mKNN alignment with Qwen3-14B (k=10)",font:{size:small.matches ? 11 : 13},standoff:12},...(showAll ? {range:[0,yMax],dtick:0.05,tickformat:".2f"} : {autorange:true,nticks:6})},
       hovermode:"closest"
     };
-    const coloredDraw = drawSlopeLines(visibleFamilies, data.k, traces, structuredClone(scatterLayout));
-    const ppplDraw = renderZoomableLines(chart, [familyLines, ...traces], scatterLayout);
+    const ppplDraw = renderZoomableLines(chart, [...familyLines, ...traces], scatterLayout);
     const highlighted = p => p.name === selector.value;
     const displayed = showAll ? pairs : [...pairs].sort((a,b) => Number(highlighted(a)) - Number(highlighted(b)));
     const tickAxis = {...axis,range:[0,pairedMax],dtick:0.05,tickformat:".2f",constrain:"domain"};
@@ -237,7 +250,7 @@ async function start() {
       shapes:[{type:"line",x0:0,y0:0,x1:pairedMax,y1:pairedMax,layer:"below",line:{color:"#a6b4c0",width:1.5,dash:"dash"}}],
       hovermode:"closest"
     }, {displayModeBar:false,responsive:true});
-    return Promise.all([ppplDraw,coloredDraw,pairedDraw,vectorsDraw]);
+    return Promise.all([ppplDraw,pairedDraw,vectorsDraw]);
   }
   selector.addEventListener("change", () => draw().catch(showError));
   // A resize can report the same breakpoint again. Preserve the current zoom in that case.

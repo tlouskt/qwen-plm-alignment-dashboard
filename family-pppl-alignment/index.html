@@ -49,12 +49,11 @@
     @media(max-width:600px){main{padding:20px 12px 36px}.card{padding:12px 8px}select{font-size:14px}#chart{height:330px}th,td{padding:7px 6px}table{font-size:12px;min-width:530px}}
     @media(max-width:600px){table.single-family{min-width:0}table.single-family tr>:first-child{display:none}table.single-family .model-label{white-space:normal}}
     @media(max-width:360px){#paired-chart .xtitle,#paired-chart .ytitle{font-size:10px!important}}
-    .slope-card h2{margin:0 0 5px}
-    .slope-card p{font-size:14px}
-    .slope-figure{display:grid;grid-template-columns:minmax(0,1fr) max-content;align-items:center;gap:12px}
-    #slope-lines{height:490px;width:100%;min-width:0}
+    #trend-key{display:flex;flex-wrap:wrap;gap:6px 22px;margin:0 0 14px;padding:0;list-style:none;font-size:14px}
+    #trend-key li{display:inline-flex;align-items:center;gap:8px}
+    #trend-key li::before{content:"";width:28px;border-top:3px solid var(--line-color);border-radius:3px}
     .card.expanded{position:relative;left:50%;transform:translateX(-50%);width:min(1480px,calc(100vw - 12px))}
-    .card.expanded :is(#chart,#slope-lines){height:max(660px,74vh)}
+    .card.expanded #chart{height:max(660px,74vh)}
     .zoom-tools{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 12px;color:var(--muted);font-size:13px}
     .zoom-tools button{border:1px solid #637583;border-radius:5px;padding:6px 12px;background:#25303b;color:var(--text);font:inherit;cursor:pointer}
     .zoom-tools button:focus-visible{outline:3px solid #8fc9ff;outline-offset:2px}
@@ -72,20 +71,12 @@
     #vector-positive-key li{break-inside:avoid;margin:4px 0}
     @media(max-width:600px){#family-vector-overlay{height:420px}}
     @media(max-width:400px){.vector-ticks span:nth-child(2),.vector-ticks span:nth-last-child(2){visibility:hidden}}
-    #slope-scale{display:grid;grid-template-columns:10px 7ch;column-gap:5px;margin:0;color:var(--text);font-size:13px}
-    #slope-scale figcaption{grid-column:1/-1;margin-bottom:12px;font-weight:600}
-    .slope-gradient{height:230px;border-radius:3px}
-    .slope-ticks{position:relative;font-size:12px;font-variant-numeric:tabular-nums}
-    .slope-ticks span{position:absolute;left:0;transform:translateY(50%);white-space:nowrap}
-    #slope-model-key{display:flex;flex-wrap:wrap;gap:5px 15px;padding:0;list-style:none;font-size:13px}
-    #slope-model-key li{display:inline-flex;align-items:center}
-    @media(max-width:600px){.slope-figure{gap:2px}#slope-scale{grid-template-columns:8px 7ch;column-gap:3px;font-size:11px}.slope-gradient{height:200px}#slope-lines{height:385px}.slope-ticks{font-size:11px}.card.expanded :is(#chart,#slope-lines){height:max(480px,70vh)}}
+    @media(max-width:600px){.card.expanded #chart{height:max(480px,70vh)}}
   </style>
   <script src="../assets/plotly.min.js" defer></script>
-  <script src="zoom.js?v=main-zoom-1" defer></script>
-  <script src="slope-plots.js?v=family-pppl-order-1" defer></script>
+  <script src="zoom.js?v=axis-breaks-1" defer></script>
   <script src="vectors.js?v=common-origin-1" defer></script>
-  <script src="chart.js?v=family-lines-2" defer></script>
+  <script src="chart.js?v=family-trends-1" defer></script>
 <link rel="stylesheet" href="../assets/plot-menu.css"></head>
 <body>
 <main>
@@ -97,33 +88,20 @@
     <select id="family" disabled><option>Loading verified family scores…</option></select>
     <h2 id="view-title" aria-live="polite">Matched family scores</h2>
     <p id="coverage" role="status"></p>
-    <p id="family-path-order">Each line connects one family’s six models from lowest to highest median pseudoperplexity (PPPL). Farther left means better prediction of masked amino acids. Higher means more neighbors shared with Qwen3-14B.</p>
+    <p id="family-path-order">Each line connects six models in order of increasing median pseudoperplexity (PPPL). Lower PPPL means better amino acid prediction. Line color shows the family’s overall trend across all six models (Spearman ρ).</p>
+    <ul id="trend-key" aria-label="Family trends by Spearman correlation"></ul>
     <div class="zoom-tools">
       <button id="chart-expand" class="zoom-expand" type="button" aria-controls="chart" aria-pressed="false">Larger axes</button>
       <button id="chart-reset" class="zoom-reset" type="button" aria-controls="chart">Reset zoom</button>
       <span>Drag a box to zoom both axes.</span>
     </div>
-    <figure class="family-figure"><div id="chart" role="img" aria-label="Median sequence pseudoperplexity on the x-axis and mKNN alignment with Qwen3-14B (k=10) on the y-axis. Exact plotted values appear in the table below." aria-describedby="family-path-order"></div>
+    <figure class="family-figure"><div id="chart" role="img" aria-label="Median sequence pseudoperplexity on the x-axis and mKNN alignment with Qwen3-14B (k=10) on the y-axis. Exact plotted values appear in the table below." aria-describedby="family-path-order trend-key"></div>
       <figcaption><ul id="model-legend" aria-label="Protein model colors"></ul></figcaption>
     </figure>
     <p id="family-trend" aria-live="polite"></p>
     <p id="esm2-trend"></p>
     <p id="six-model-coverage"><a href="../pfam-model-summary/family-scores.csv">Download all 348 family scores</a> · <a href="../pfam-model-summary/">See one point per model across all 58 families</a></p>
     <noscript>Enable JavaScript to display the all-family scatter plot and score table.</noscript>
-  </section>
-  <section class="card slope-card" id="family-slope-lines" aria-labelledby="slope-lines-title">
-    <h2 id="slope-lines-title">Family lines colored by segment slope</h2>
-    <p>Each segment connects two models that are next to each other in that family’s PPPL order. Its slope is the change in raw alignment divided by the change in median pseudoperplexity. From left to right, blue slopes down, red slopes up, and gray is flat. The color scale is expanded near zero.</p>
-    <div class="zoom-tools">
-      <button id="slope-expand" class="zoom-expand" type="button" aria-controls="slope-lines" aria-pressed="false">Larger axes</button>
-      <button id="slope-reset" class="zoom-reset" type="button" aria-controls="slope-lines">Reset zoom</button>
-      <span>Drag a box to zoom both axes.</span>
-    </div>
-    <div class="slope-figure">
-      <div id="slope-lines" role="img" aria-label="Each family has five segments joining six model points in increasing PPPL order. Each segment is colored by its own slope."></div>
-      <figure id="slope-scale"><figcaption>Segment slope</figcaption><div class="slope-gradient"></div><div class="slope-ticks"></div></figure>
-    </div>
-    <ul id="slope-model-key" aria-label="Protein model colors"></ul>
   </section>
   <section class="card" id="family-vectors" aria-labelledby="vector-title">
     <h2 id="vector-title">Direction of change by protein family</h2>
