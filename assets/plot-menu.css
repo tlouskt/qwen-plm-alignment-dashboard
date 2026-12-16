@@ -40,3 +40,78 @@ details.plot-menu {
   white-space: normal;
 }
 .plot-menu a:hover, .plot-menu a:focus { background: #334552; }
+
+.report-tools, label.report-sort {
+  display: flex;
+  flex-flow: row wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.report-tools { margin: 24px 0 16px; }
+label.report-sort {
+  width: auto;
+  min-width: 0;
+  color: #bccbda;
+  font: 500 14px/1.4 system-ui, sans-serif;
+  letter-spacing: normal;
+  text-transform: none;
+}
+label.report-sort select {
+  box-sizing: border-box;
+  width: auto;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 35px;
+  padding: 6px 9px;
+  border: 1px solid #587185;
+  border-radius: 6px;
+  background: #23313c;
+  color: #edf3fa;
+  font: 600 14px/1.4 system-ui, sans-serif;
+  cursor: pointer;
+  color-scheme: dark;
+}
+label.report-sort select:focus-visible { outline: 2px solid #95caff; outline-offset: 2px; }
+details.plot-menu[open] { z-index: 90; }
+details.plot-menu > div {
+  box-sizing: border-box;
+  width: min(406px, calc(100vw - 28px));
+  max-width: none;
+  max-height: 68vh;
+  overflow-y: auto;
+  box-shadow: 0 10px 26px #0005;
+}
+.plot-menu .report-sort {
+  margin: 0 4px 4px;
+  padding: 8px 6px 12px;
+  border-bottom: 1px solid #405161;
+}
+details.plot-menu > div > a {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 10px;
+  line-height: 1.38;
+  border-radius: 5px;
+  font-size: 14px;
+}
+details.plot-menu > div > a[aria-current=page] { color: #84e0ce; background: #24403f; }
+.plot-menu time, #reports .card time {
+  color: #b8c9d9;
+  font: 500 12px/1.4 system-ui,sans-serif;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+#reports .card time { display: block; margin-top: 12px; font-size: 13px; color: #91c9f9; }
+#reports .card:focus-visible { outline: 2px solid #95caff; outline-offset: 2px; }
+#reports > div > p { margin: -8px 0 20px 4px; font-size: 14px; }
+@media (max-width: 540px) {
+  main:has(> .report-tools) { padding: 20px 15px 34px; }
+  .report-tools { gap: 8px; }
+  label.report-sort { font-size: 13px; gap: 6px; }
+  label.report-sort select { font-size: 13px; }
+  #reports .card { padding: 17px; }
+  #reports .card h2 { font-size: 19px; }
+}

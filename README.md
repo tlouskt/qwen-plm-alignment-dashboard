@@ -19,3 +19,13 @@ Static browser-side report for a fixed panel of 2,048 proteins, five Qwen checkp
 
 - Plotly.js 3.1.0 is the exact distribution embedded in the frozen report. Its MIT license notice is retained in `assets/plotly.min.js`.
 - pako 1.0.11 is vendored from the existing local runtime solely for gzip decompression. Its MIT/Zlib attribution is in `assets/pako-LICENSE.txt` and the distribution header.
+
+## Dashboard dates
+
+The homepage and Plots menus share the eight reports in `assets/report-order.js`.
+Dates are Pacific calendar dates from the publication history. The first is the
+report's original publication, including the October 2 baseline which later
+moved from the homepage to `baseline.html`. The second tracks the last change
+to the report's figures, methods, text, or data. When publishing a report update,
+change its second date in the same commit. Site navigation edits leave both
+dates unchanged. Sorting runs locally and the browser remembers the selection.
