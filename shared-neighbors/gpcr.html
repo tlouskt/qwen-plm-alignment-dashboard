@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="../assets/plot-menu.css">
   <link rel="stylesheet" href="neighbors.css?v=bio-mknn-1">
   <link rel="stylesheet" href="comparisons.css?v=pppl-bars-1">
-  <script defer src="comparisons.js?v=pppl-bars-1"></script>
+  <script defer src="comparisons.js?v=pppl-key-1"></script>
   <script defer src="neighbors.js?v=bio-toggle-1"></script>
 </head>
 <body data-dataset="gpcr">
@@ -77,8 +77,8 @@
     <figure id="weighted" data-weighted aria-labelledby="breakdown">
       <h2 id="breakdown">Bio-weighted mKNN by protein model</h2>
       <div>
-        <p>Models are evenly spaced from lowest to highest median PPPL. Lower PPPL means better amino acid prediction. Bar totals show raw mKNN. The two bars after the divider lack complete PPPL scores and stay off the line.</p>
-        <div class="stack-key"><span class="bio-key">Bio-weighted mKNN (white line)</span><span>Biological mismatch</span><span>Unscored overlap</span></div>
+        <p>Each bar totals raw mKNN. A shared neighbor with a biological similarity of 0.8 contributes 0.8 to green and 0.2 to blue before averaging. All shared pairs have scores. The two models after the dashed divider lack complete PPPL.</p>
+        <div class="stack-key"><span class="bio-key">Bio-weighted mKNN (white line)</span><span>Mismatch (1 − similarity)</span><span>Unscored overlap</span></div>
       </div>
       <div class="chart"></div><figcaption aria-live="polite"></figcaption>
     </figure>
@@ -111,11 +111,11 @@
     <p>mKNN uses the original top 10 for every starting protein, including proteins with no shared neighbors. An mKNN of 0.20 means two shared neighbors on average.</p>
     <div class="math">mKNN = (1 / 2,048) ∑<sub>i=1</sub><sup>2,048</sup> |Sᵢ| / 10</div>
     <div id="weighted-math" data-weighted>
-      <p>Bio-weighted mKNN uses the same 20,480 slots as ordinary mKNN. For each scorable shared pair, let <i>bᵢⱼ</i> be its weighted GO MF/BP + EC similarity. Unscored pairs contribute only to the unscored component.</p>
+      <p>Bio-weighted mKNN uses the same 20,480 slots as ordinary mKNN. For each scorable shared pair, let <i>bᵢⱼ</i> be its weighted GO MF/BP + EC similarity. Shared pairs without comparable annotations count toward unscored overlap. Neighbors found by only one model fall outside the bar. Their fraction in either top 10 is 1 − raw mKNN.</p>
       <div class="math">Bio-weighted mKNN = ∑ᵢ ∑<sub>j ∈ Vᵢ</sub> bᵢⱼ / 20,480<br>
-        Biological mismatch = ∑ᵢ ∑<sub>j ∈ Vᵢ</sub> (1 − bᵢⱼ) / 20,480<br>
+        Mismatch = ∑ᵢ ∑<sub>j ∈ Vᵢ</sub> (1 − bᵢⱼ) / 20,480<br>
         Unscored overlap = ∑ᵢ (|Sᵢ| − |Vᵢ|) / 20,480<br>
-        Raw mKNN = Bio-weighted mKNN + Biological mismatch + Unscored overlap</div>
+        Raw mKNN = Bio-weighted mKNN + Mismatch + Unscored overlap</div>
       <p>For example, two shared neighbors scoring 1.0 and 0.4 give conditional similarity (1.0 + 0.4) / 2 = 0.70 and bio-weighted mKNN (1.0 + 0.4) / 10 = 0.14 for that protein. Its ordinary mKNN is 0.20.</p>
     </div>
     <div class="math">PPPLᵢ = exp(− ∑<sub>t ∈ Rᵢ</sub> ln p<sub>M</sub>(aᵢₜ | contextᵢₜ) / |Rᵢ|) &nbsp; · &nbsp; x<sub>PPPL</sub> = median<sub>i = 1,…,2048</sub> PPPLᵢ</div>

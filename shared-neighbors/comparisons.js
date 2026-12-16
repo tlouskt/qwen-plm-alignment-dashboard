@@ -139,7 +139,7 @@ function breakdownChart(group,checkpoint,onSelect,pppl) {
     }
     panel.querySelector("figcaption").innerHTML=`<strong>${checkpoint} × ${model}</strong>
       <span>Median PPPL <b>${formatPPPL(model,5)}</b></span>
-      <span>Bio-weighted <b>${p.mknn_bio.toFixed(5)}</b></span>
+      <span>Bio-weighted mKNN <b>${p.mknn_bio.toFixed(5)}</b></span>
       <span>Biological mismatch <b>${p.mknn_dissim.toFixed(5)}</b></span>
       <span>Unscored overlap <b>${p.mknn_unscored.toFixed(5)}</b></span>
       <span>Raw mKNN <b>${p.global_mknn.toFixed(5)}</b></span>${countsHTML(p)}`;
@@ -161,7 +161,8 @@ function breakdownChart(group,checkpoint,onSelect,pppl) {
         <text class="tick y" x="${left-7}" y="${py+4}" text-anchor="end">${value.toFixed(2)}</text>`);
     }
     out.push(`<path class="axis" fill="none" d="M${left} ${top}V${bottom}H${right}"/>
-      <text class="axis-label x" x="${w/2}" y="511" text-anchor="middle">Protein models by median sequence PPPL</text>
+      <text class="tick pppl-label" x="${left-7}" y="${bottom+17}" text-anchor="end">PPPL</text>
+      <text class="axis-label x" x="${w/2}" y="511" text-anchor="middle">Models by median PPPL (lower is better)</text>
       <text class="axis-label y" transform="translate(${compact?12:18} ${(top+bottom)/2}) rotate(-90)" text-anchor="middle">mKNN with ${checkpoint}</text>`);
     if (ranked.length<rows.length) {
       const divider=left+ranked.length*step;
