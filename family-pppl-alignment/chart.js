@@ -65,7 +65,7 @@ async function start() {
   const zeroFamilies = coefficients.filter(rho => rho === 0).length;
   const undefinedFamilies = coefficients.filter(rho => rho === null).length;
   const trendGroups = [
-    {label:"Downward", color:"#8495a6", sign:-1, count:inverseFamilies},
+    {label:"Downward", color:"#00d9ff", sign:-1, count:inverseFamilies},
     {label:"Upward", color:"#ff5985", sign:1, count:oppositeFamilies},
     {label:"No rank trend", color:"#ffffff", sign:0, count:zeroFamilies}
   ];
