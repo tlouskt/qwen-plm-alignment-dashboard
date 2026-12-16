@@ -2,42 +2,6 @@
 .tabs {gap:4px; margin:0 0 20px; display:inline-flex; background:#0e141a; padding:4px; border:1px solid var(--rule); border-radius:10px; }
 .tabs a { color:var(--muted); padding:7px 17px; border-radius:6px; font-weight:600; }
 .tabs [aria-current] { color:var(--text); background:#314254; }
-#common { scroll-margin-top:16px; --gold:#f4c075; }
-#common .note strong { color:var(--text); }
-.common-panels { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; }
-.common-key, #common-detail { display:flex; flex-wrap:wrap; align-items:center; gap:6px 22px; font-size:14px; margin:0 4px 14px; }
-.common-q { color:var(--gold); }
-.common-p { color:var(--sky); }
-.common-s { color:var(--mint); }
-.common-key span::before { content:""; display:inline-block; width:24px; border-top:3px solid currentColor; margin-right:7px; vertical-align:middle; }
-.common-key .common-q::before { border-top:2px dashed currentColor; }
-.common-chart { margin-top:12px; font-variant-numeric:tabular-nums; }
-.common-chart .tick.x { font-size:12px; font-weight:550; fill:#d5dee8; }
-.common-chart .compact .tick.x { font-size:11px; }
-.common-chart .axis-label { font-size:14px; }
-.common-chart .compact .axis-label {font-size:13px;}
-.common-line { stroke:currentColor; stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round; fill:none; }
-.common-line.common-q { stroke-width:2; stroke-dasharray:7 6; }
-.common-point { cursor:pointer; outline:none; }
-.common-point .hit { fill:transparent; }
-.common-point circle { fill:currentColor; stroke:var(--panel); stroke-width:1.5; }
-.common-point .common-full { fill:var(--panel); stroke:currentColor; stroke-width:2.2; }
-.common-guide { stroke:var(--rule); stroke-width:1; stroke-dasharray:3 5; pointer-events:none; }
-.common-point.lit .common-guide { stroke:#afbece; stroke-dasharray:4 4; }
-.common-point.lit .tick.x { fill:white; font-weight:750; }
-.common-point.lit :is(.common-shared,.common-qwen) { stroke:white; stroke-width:1.8; }
-.common-point.lit .common-full { fill:var(--sky); stroke:white; stroke-width:1.8; }
-.common-point:focus-visible .hit { stroke:white; stroke-width:1.5; }
-.common-readout { font-size:13px; gap:4px 13px; }
-.common-readout strong { text-align:center; width:100%; }
-.common-readout b { color:inherit; font-weight:650; }
-#common-detail { margin:12px 2px 0; color:var(--muted); font-variant-numeric:tabular-nums; justify-content:center; }
-#common-detail b, #common-detail strong { color:var(--text); }
-@media(max-width:1090px) { .common-panels { grid-template-columns:minmax(0,1fr); } }
-@media(max-width:550px) {
-  .common-key,#common-detail { font-size:13px; }
-  .common-readout { font-size:12px; gap:4px 10px; }
-}
 header h1 { margin-bottom:7px; }
 header .intro { color:#d5e0e9; line-height:1.55; font-weight:400; margin-top:12px; }
 .coverage, .formula details { margin:10px 0 0; color:var(--muted); font-size:14px; }
@@ -124,31 +88,12 @@ body:not(.show-weighted) .paired-scores { grid-template-columns:minmax(0,1fr); }
 .paired-scores h2 { font-size:clamp(19px,1.55vw,23px); }
 .paired-scores figcaption { align-content:center; }
 .paired-scores .counts { column-gap:12px; }
-/* Keep each PPPL scatter below its own mKNN panel in the two-column view. */
-@media(min-width:1041px) { #weighted-pppl { order:1; } }
+@media(min-width:1041px) { .paired-scores #shared { grid-column:1 / -1; } }
 @media(max-width:1040px) {
   .paired-scores { grid-template-columns:minmax(0,1fr); }
   .paired-scores figure { display:flex; grid-row:auto; }
 }
-#breakdown { scroll-margin-top:36px; }
-#weighted { --dissim:#627da1; --unscored:#c5c7cb; }
-.stack-key { display:flex; flex-wrap:wrap; gap:5px 16px; margin:0 4px 10px; font-size:13px; }
-.stack-key span::before { content:""; display:inline-block; width:14px; height:10px; margin-right:6px; border-radius:2px; background:var(--mint); }
-.stack-key span:nth-child(2)::before { background:var(--dissim); }
-.stack-key span:nth-child(3)::before { background:var(--unscored); }
-.stack { cursor:pointer; outline:none; }
-.stack [data-key="mknn_bio"] { fill:var(--mint); }
-.stack [data-key="mknn_dissim"] { fill:var(--dissim); }
-.stack [data-key="mknn_unscored"] { fill:var(--unscored); }
 .pppl-divider { stroke:#c9d4de; stroke-dasharray:4 4; }
-.bar-value { font:600 13px system-ui,sans-serif; fill:var(--text); font-variant-numeric:tabular-nums; }
-.stack-outline { fill:none; pointer-events:none; }
-.stack:is(.lit,:focus-visible) .stack-outline { stroke:white; stroke-width:2; }
-.stack-score { fill:#102621; font-size:13px; font-weight:700; pointer-events:none; }
-.stack .tick { fill:currentColor; font-size:12px; font-weight:600; }
-.compact .stack :is(.tick,.bar-value,.stack-score) { font-size:11px; }
-@media(max-width:650px) { .stack-key { margin-inline:8px; } }
-#common-detail { gap:6px; }
 #mode-note { font-size:14px; }
 #other-metrics select { max-width:100%; }
 #point-math { margin:18px 4px; }

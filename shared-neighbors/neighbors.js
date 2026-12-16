@@ -22,8 +22,16 @@ const axes = {qwen:"Qwen3 model and size", pppl:"Median sequence PPPL"};
 const dataset = document.body.dataset.dataset;
 const gpcr = dataset === "gpcr";
 // Bounds and tick spacing in thousandths.
-const yLimits = gpcr ? {full:[380,540,20], qwen:[460,510,5], weighted:[110,210,10]}
-                     : {full:[135,175,5], qwen:[165,205,5], weighted:[75,105,5]};
+const yLimits = gpcr ? {full:[380,540,20], qwen:[460,510,5]}
+                     : {full:[135,175,5], qwen:[165,205,5]};
+
+function ppplYLimits(ys) {
+  // Fit only the points with PPPL at this checkpoint. Leave room for the dots at both ends.
+  const low = Math.min(...ys)*1000, high = Math.max(...ys)*1000;
+  const pad = Math.max(1, (high-low)*.05);
+  const step = [2,5,10].find(s => high-low <= 9*s) || 20;
+  return [step*Math.floor((low-pad)/step), step*Math.ceil((high+pad)/step), step];
+}
 const scoreTitle = "Mean biological similarity (weighted GO MF/BP + EC)";
 function scoreLines(spacing) {
   return `<tspan x="0">Mean biological similarity </tspan><tspan x="0" dy="${spacing}">(weighted GO MF/BP + EC)</tspan>`;
@@ -57,7 +65,7 @@ function draw(chart, points, id, show) {
   const xSpan = pppl ? (gpcr ? 7 : 11) : 6*xStep;
   const ys = points.map(p=>p.mean);
   const [min,max,step] = extra ? [10*Math.floor(Math.min(...ys)*100-0.5),
-    10*Math.ceil(Math.max(...ys)*100+0.5),10] : weighted ? yLimits.weighted : yLimits[id] || yLimits.shared;
+    10*Math.ceil(Math.max(...ys)*100+0.5),10] : pppl && !full ? ppplYLimits(ys) : yLimits[id];
   const y = v => bottom - (v * 1000 - min) / (max - min) * (bottom - top);
   // Models without a complete PPPL score sit outside the numeric scale.
   const x = (p,i) => missing && !Number.isFinite(p.x) ? (divider+width)/2 :
@@ -70,7 +78,7 @@ function draw(chart, points, id, show) {
     const py = y(i / 1000);
     const minor = step===5 && i%10!==0 ? " minor" : "";
     out.push(`<path class="grid y${minor}" d="M${axisLeft} ${py}H${gridEnd}"/>
-      <text class="tick y" x="${axisLeft - 8}" y="${py + 4}" text-anchor="end">${(i / 1000).toFixed(step===5?3:2)}</text>`);
+      <text class="tick y" x="${axisLeft - 8}" y="${py + 4}" text-anchor="end">${(i / 1000).toFixed(step<10?3:2)}</text>`);
   }
   const ticks = pppl ? Array.from({length:xSpan+1},(_,i)=>({x:xMin+i})).filter((p,i)=>!compact || i===0 || p.x%2===0) :
     numeric ? Array.from({length:compact?4:7},(_,i)=>({x:xMin+i*xStep*(compact?2:1)})) :
@@ -255,7 +263,7 @@ async function loadDashboard() {
 }
 loadDashboard().catch(error=>{
   console.error(error);
-  for (const chart of document.querySelectorAll(".chart:empty, .common-chart:empty")) {
+  for (const chart of document.querySelectorAll(".chart:empty")) {
     chart.textContent="Could not load these results. Refresh to try again.";
   }
 });
