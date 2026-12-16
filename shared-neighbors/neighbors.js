@@ -51,7 +51,7 @@ function draw(chart, points, id, show) {
   const xTitle = pppl ? axes.pppl : numeric ? "mKNN alignment with "+points[0].qwen : axes[id];
   chart.classList.toggle("compact", compact);
   const axisLeft = extra ? (compact ? 48 : 68) : (compact ? 71 : 88);
-  const missing = full && points.some(p=>!Number.isFinite(p.x));
+  const missing = pppl && points.some(p=>!Number.isFinite(p.x));
   const divider = missing ? width - (compact ? 96 : 130) : width;
   const left = numeric ? axisLeft + 18 : axisLeft;
   const right = missing ? divider-16 : width - (numeric ? 21 : 12);
@@ -154,8 +154,7 @@ function draw(chart, points, id, show) {
     boxes.push(box);
     const tx=box.x+w/2, ty=box.y+fontSize;
     const description = p.model + (noPPPL ? ", median PPPL unavailable" : numeric ? (pppl ? ", median PPPL " : ", mKNN ") + p.x.toFixed(5) : "") +
-      ", " + yTitle + " " + p.mean.toFixed(5) + ", " + p.n + (weighted ? " starting proteins" : " proteins scored") +
-      (id==="shared" ? ", "+p.n_distinct_sequences_scored_cond+" distinct sequences" : "");
+      ", " + yTitle + " " + p.mean.toFixed(5) + ", " + p.n + (weighted ? " starting proteins" : " proteins scored");
     leaders.push(`<path class="leader" stroke="${colors.get(p.model)}" d="M${px} ${py}L${cx} ${cy}"/>`);
     marks.push(`<g class="point" data-model="${p.model}" tabindex="0" role="button" style="color:${colors.get(p.model)}" aria-label="${description}">
       <circle class="halo" cx="${px}" cy="${py}" r="${compact ? 8 : 11}"/>
@@ -193,14 +192,17 @@ function plot(id, data, initial, onSelect) {
   const weighted = id==="weighted-pppl";
   const shared = id==="shared" || pppl || metric!=="bio";
   const reference = metric!=="bio" && document.getElementById("overlap-mode").value==="all";
-  const key = weighted ? "mknn_bio" : metric==="bio" ? "shared_bio_cond_mean" : `shared_${metric}_${reference?"all_overlap":"matched"}_mean`;
+  const controlled = id==="shared" || id==="pppl";
+  const key = controlled ? "shared_bio_cond_common_matched_fixed_qwen_mean" : weighted ? "mknn_bio" : `shared_${metric}_${reference?"all_overlap":"matched"}_mean`;
   const rows = shared ? data.points.map(p=>({
-    ...p, model:p.plm, x:id==="shared"?p.mknn_scored_cond:pppl?data.pppl[p.plm]:p.global_mknn,
-    mean:p[key], n:weighted?2048:reference?p.n_all_overlap:p.n_scored_cond
+    ...p, model:p.plm,
+    x:id==="pppl" ? data.matchedPPPL[p.plm] : id==="shared" ? p.mknn_common_matched_fixed_qwen :
+      weighted ? data.pppl[p.plm] : p.global_mknn,
+    mean:p[key], n:controlled?p.n_common_matched_fixed_qwen:weighted?2048:reference?p.n_all_overlap:p.n_scored_cond
   })) : id==="full" ? data.plms.map(p=>({...p,x:data.pppl[p.model]})) : data.qwen;
-  const points = shared ? rows.filter(p=>Number.isFinite(p.x)).sort((a,b)=>a.x-b.x) :
+  const points = shared && !pppl ? rows.filter(p=>Number.isFinite(p.x)).sort((a,b)=>a.x-b.x) :
     rows.slice().sort((a,b)=>(a.x??Infinity)-(b.x??Infinity) || sizes.get(a.model)-sizes.get(b.model));
-  const expected = id==="qwen" ? 5 : pppl && gpcr ? 6 : 8;
+  const expected = id==="qwen" ? 5 : 8;
   if (points.length!==expected || new Set(points.map(p=>p.model)).size!==expected ||
       points.some(p=>!colors.has(p.model) || !Number.isFinite(p.mean) || !p.n)) {
     throw Error("Incomplete model data for "+id);
@@ -229,12 +231,19 @@ function plot(id, data, initial, onSelect) {
       reading.innerHTML = label+detail+`<span>Mean <b>${p.mean.toFixed(5)}</b></span><span>${p.n.toLocaleString("en-US")} proteins scored</span>`;
       return;
     }
-    const coord = dot ? `<span>${pppl?"Median PPPL":"mKNN"} <b>${p.x.toFixed(5)}</b></span>` :
-      "<span>Complete PPPL unavailable for this model</span>";
+    const coord = Number.isFinite(p.x) ? `<span>${pppl?"Median PPPL":"mKNN"} <b>${p.x.toFixed(5)}</b></span>` :
+      "<span>Median PPPL unavailable</span>";
     if (weighted) {
       reading.innerHTML = label+coord+`<span>Bio-weighted mKNN <b>${p.mknn_bio.toFixed(5)}</b></span>
         <span>Biological mismatch <b>${p.mknn_dissim.toFixed(5)}</b></span>
         <span>Unscored overlap <b>${p.mknn_unscored.toFixed(5)}</b></span>`+countsHTML(p);
+      return;
+    }
+    if (controlled) {
+      reading.innerHTML = label+coord+`<span>Shared mean <b>${p.mean.toFixed(5)}</b></span>
+        <span>Qwen3 full <b>${p.qwen_bio_matched_common_matched_fixed_qwen_mean.toFixed(5)}</b></span>
+        <span>PLM full <b>${p.plm_bio_matched_common_matched_fixed_qwen_mean.toFixed(5)}</b></span>
+        <span>${p.n_pairs_scored_common_matched_fixed_qwen.toLocaleString("en-US")} scorable shared pairs</span>`;
       return;
     }
     const details = reference ?
@@ -242,11 +251,7 @@ function plot(id, data, initial, onSelect) {
       `<span>Qwen3 full <b>${p["qwen_"+metric+"_matched_mean"].toFixed(5)}</b></span>
        <span>PLM full <b>${p["plm_"+metric+"_matched_mean"].toFixed(5)}</b></span>
        <span>${p.n_pairs_scored_cond.toLocaleString("en-US")} scorable shared pairs</span>`;
-    const counts = id==="shared" ?
-      `<span class="point-sample"><span><b data-scored-n>${p.n.toLocaleString("en-US")}</b> starting accessions</span>
-        <span><b data-sequences-n>${p.n_distinct_sequences_scored_cond.toLocaleString("en-US")}</b> distinct sequences</span></span>` :
-      countsHTML(p);
-    reading.innerHTML = label+coord+`<span>Shared mean <b>${p.mean.toFixed(5)}</b></span>`+details+counts;
+    reading.innerHTML = label+coord+`<span>Shared mean <b>${p.mean.toFixed(5)}</b></span>`+details+countsHTML(p);
   }
   const update=(model,pin)=>pin && onSelect ? onSelect(model) : show(model,pin);
   draw(chart, points, id, update);
@@ -266,10 +271,12 @@ async function scores(file) {
   return response.json();
 }
 async function loadDashboard() {
-  const [data,pppl] = await Promise.all([scores(dataset+".json?v=within-dot-1"),scores("pppl.json?v=1")]);
+  const [data,pppl,matchedPPPL] = await Promise.all([
+    scores(dataset+".json?v=within-dot-1"),scores("pppl.json?v=1"),scores("matched-pppl.json?v=1")
+  ]);
   plot("full",{...data,pppl:pppl[dataset]});
   plot("qwen",data);
-  comparisons({...data, pppl:pppl[dataset]});
+  comparisons({...data, pppl:pppl[dataset], matchedPPPL:matchedPPPL[dataset]});
 }
 loadDashboard().catch(error=>{
   console.error(error);
