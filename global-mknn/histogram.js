@@ -4,8 +4,8 @@ const fmt = n => n.toLocaleString('en-US');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const params = new URLSearchParams(location.search);
 const K=params.get('k')==='590'?590:1179, BINS=50, PAGE=15;
-const root='data/k'+K+'/', cohort='cohort001', tailMin=Math.floor(K/2)+1;
-const figures='figures/k'+K+'/';
+const root=cohortPath+'data/k'+K+'/', tailMin=Math.floor(K/2)+1;
+const figures=cohortPath+'figures/k'+K+'/';
 document.querySelectorAll('[data-size]').forEach(el=>el.textContent=fmt(K));
 $('possible-scores').textContent=fmt(K+1);
 $('bin-max').textContent=fmt(Math.floor(K/BINS));
@@ -15,7 +15,7 @@ $('score-example').textContent=K===590
   :'For example, 393 shared IDs give a score of 393 / 1,179 = 1/3.';
 for (const [id,path] of Object.entries({'scores-download':root+'model_pair_scores.csv',download:root+'histograms.csv',figure:figures+'cross.png','within-figure':figures+'within.png','heat-download':figures+'heatmap.png'})) {
   $(id).setAttribute('href',path);
-  $(id).download='Cohort001-k'+K+'-'+path.split('/').pop();
+  $(id).download=cohortLabel+'-k'+K+'-'+path.split('/').pop();
 }
 document.querySelector('#k-options a[data-k="'+K+'"]').setAttribute('aria-current','page');
 const score = k => (k/K).toFixed(6);
@@ -35,7 +35,7 @@ function updateUrl(){
   if(exact>=0)query.set('shared',exact);
   history.replaceState(null,'','?'+query+location.hash);
   for(const link of document.querySelectorAll('#k-options a')){
-    const other=new URLSearchParams({k:link.dataset.k,q:pair.q,p:pair.p});
+    const other=new URLSearchParams({cohort,k:link.dataset.k,q:pair.q,p:pair.p});
     link.setAttribute('href','?'+other+'#histograms');
   }
 }
@@ -53,12 +53,12 @@ function showError(el,e){
   const retry=document.createElement('button');
   retry.textContent='Reload'; retry.onclick=()=>location.reload(); el.append(retry);
 }
-// The score table and histogram explorer use the same ordered Cohort001 roster.
+// The score table and histogram explorer use the same ordered roster for the selected cohort.
 const peopleRequest=unzip(root+'roster.bin').then(buf=>JSON.parse(new TextDecoder().decode(buf)));
 async function openCohort(){
   try{
     meta=await (await fetchOK(root+'summary.json')).json();
-    if(meta.k!==K||meta.n!==120715||meta.draws!==32||meta.pairs.length!==45)throw Error('Unexpected cohort or model count.');
+    if(meta.cohort!==cohortLabel||meta.k!==K||meta.n!==cohortN||meta.draws!==32||meta.pairs.length!==45)throw Error('Unexpected cohort or model count.');
     for(const r of meta.pairs){
       if(r.counts.length!==K+1||r.counts.reduce((a,b)=>a+b,0)!==meta.n)throw Error('Incomplete histogram.');
       const mean=r.counts.reduce((sum,n,k)=>sum+n*k,0)/(K*meta.n);
@@ -72,8 +72,8 @@ async function openCohort(){
     if(params.has('shared')&&Number.isInteger(shared)&&shared>=0&&shared<=K){
       exact=shared; bucket=binIndex(shared);
     }
-    $('pool').innerHTML='<b>'+esc(meta.cohort)+' · '+fmt(meta.n)+' unique sequences · k = '+fmt(K)+'</b> · 58 Pfam panels + Cohort0 · One global search · '+meta.pairs.length+' model pairs';
-    $('methodPool').textContent=meta.cohort+' combines 118,751 distinct sequences from 58 panels with 1,964 additional sequences from Cohort0. A protein can have neighbors from any family.';
+    $('pool').innerHTML='<b>'+esc(meta.cohort)+' · '+fmt(meta.n)+' unique sequences · k = '+fmt(K)+'</b> · '+(isCohort002?96:58)+' Pfam panels + Cohort0 · One global search · '+meta.pairs.length+' model pairs';
+    $('methodPool').textContent=meta.cohort+' combines '+(isCohort002?'152,899 distinct sequences from 96 panels with 1,951':'118,751 distinct sequences from 58 panels with 1,964')+' additional sequences from Cohort0. A protein can have neighbors from any family.';
     $('status').textContent=''; $('report').hidden=false;
     for(const within of [false,true]){
       const pairs=meta.pairs.filter(r=>Boolean(meta.plm[r.q])===within);
@@ -311,6 +311,7 @@ async function expand(box,i){
   const g=generation;
   const div=document.createElement('div'); div.className='expand';box.append(div);
   div.innerHTML='<div class="row"><strong>'+fmt(count[i])+' shared out of '+fmt(K)+' · mKNN '+score(count[i])+'</strong>'+link(i)+'</div>';
+  if(isCohort002)return;
   const full=document.createElement('div');full.innerHTML='<p>Loading both neighbor sets…</p>';div.append(full);
   try{
     const [a,b]=await Promise.all([window.getNeighbors(pair.q,i),window.getNeighbors(pair.p,i)]);

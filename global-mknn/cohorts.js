@@ -1,35 +1,47 @@
-(() => {
-  'use strict';
-  // Keep links to sections of the original combined report working.
-  const sectionCohort = () => document.getElementById(location.hash.slice(1))
-    ?.closest('[data-cohort]')?.dataset.cohort;
-  const requested = new URLSearchParams(location.search).get('cohort');
-  const active = sectionCohort() || (requested === 'cohort002' ? 'cohort002' : 'cohort001');
-  document.title = (active === 'cohort002' ? 'Cohort002' : 'Cohort001') + ' · Global mKNN';
-  document.querySelector('.cohort-switch a[href="?cohort=' + active + '"]').setAttribute('aria-current', 'page');
-  for (const view of document.querySelectorAll('[data-cohort]')) view.hidden = view.dataset.cohort !== active;
-  window.addEventListener('hashchange', () => {
-    const target = sectionCohort();
-    if (target && target !== active) location.replace('?cohort=' + target + location.hash);
-  });
-
-  if (active === 'cohort002') {
-    const families = document.getElementById('families-view');
-    const proteins = document.getElementById('proteins-view');
-    if (location.hash === '#individual') {
-      proteins.loading = 'eager';
-      families.addEventListener('load', () => {
-        if (location.hash === '#individual') document.getElementById('individual').scrollIntoView();
-      }, {once: true});
-    }
-    for (const frame of [families, proteins]) frame.src = frame.dataset.src;
-  } else {
-    // Load the score matrices only when viewing Cohort001, in dependency order.
-    for (const file of ['histogram.js', 'results.js']) {
-      const script = document.createElement('script');
-      script.async = false;
-      script.src = file + '?v=dec16results';
-      document.head.append(script);
-    }
+'use strict';
+// Older links to the 96-family sample did not include a cohort parameter.
+const sampleHash = () => ['#families','#individual'].includes(location.hash);
+const isCohort002 = sampleHash() || new URLSearchParams(location.search).get('cohort') === 'cohort002';
+const cohort = isCohort002 ? 'cohort002' : 'cohort001';
+const cohortLabel = isCohort002 ? 'Cohort002' : 'Cohort001';
+const cohortN = isCohort002 ? 154850 : 120715;
+const cohortPath = isCohort002 ? 'cohort002/' : '';
+document.title = cohortLabel + ' · Global mKNN';
+document.querySelector('.cohort-switch a[href="?cohort=' + cohort + '"]').setAttribute('aria-current', 'page');
+document.querySelector('.result-date').textContent = isCohort002 ? 'December 17, 2026' : 'December 16, 2026';
+for (const view of document.querySelectorAll('[data-only]')) {
+  if (view.dataset.only === cohort) view.hidden = false;
+  else view.remove();
+}
+for (const caption of document.querySelectorAll('[data-cohort-name]')) caption.textContent = cohortLabel;
+for (const size of document.querySelectorAll('[data-cohort-size]')) size.textContent = cohortN.toLocaleString('en-US');
+for (const link of document.querySelectorAll('[data-file]')) {
+  link.href = cohortPath + 'tables/' + cohortLabel + '_' + link.dataset.file;
+}
+for (const link of document.querySelectorAll('#k-options a')) {
+  link.href = '?cohort=' + cohort + '&k=' + link.dataset.k + '#histograms';
+}
+document.getElementById('cohort-report').dataset.cohort = cohort;
+document.getElementById('cohort-report').hidden = false;
+if (isCohort002) {
+  const families = document.getElementById('families-view');
+  const proteins = document.getElementById('proteins-view');
+  if (location.hash === '#individual') {
+    // The frames grow after their data arrive. Restore the anchor after both charts render.
+    families.loading = proteins.loading = 'eager';
+    const align = new ResizeObserver(() => {
+      if (location.hash !== '#individual') return align.disconnect();
+      if ([families, proteins].every(frame => frame.contentDocument?.body?.dataset.ready === 'true')) {
+        document.getElementById('individual').scrollIntoView();
+        align.disconnect();
+      }
+    });
+    align.observe(families);
+    align.observe(proteins);
   }
-})();
+  for (const frame of [families, proteins]) frame.src = frame.dataset.src;
+} else {
+  window.addEventListener('hashchange', () => {
+    if (sampleHash()) location.replace('?cohort=cohort002' + location.hash);
+  });
+}

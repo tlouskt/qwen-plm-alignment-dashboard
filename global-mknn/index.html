@@ -4,22 +4,24 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Global mKNN · Protein scores and plots · December 16, 2026</title>
+<title>Global mKNN · Protein scores and plots</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="../assets/plot-menu.css?v=dates1"><script defer src="../assets/report-order.js?v=cohortTabs1"></script>
+<link rel="stylesheet" href="../assets/plot-menu.css?v=dates1"><script defer src="../assets/report-order.js?v=full002"></script>
 <link rel="stylesheet" href="histogram.css?v=two-k-1">
 <script defer src="../assets/pako_inflate.min.js"></script>
 <script defer src="neighbors.js?v=two-k-1"></script>
 <link rel="stylesheet" href="results.css?v=dec16results">
 <link rel="stylesheet" href="../assets/cohort-switch.css?v=1">
-<script defer src="cohorts.js?v=1"></script>
+<script defer src="cohorts.js?v=full002"></script>
+<script defer src="histogram.js?v=full002"></script>
+<script defer src="results.js?v=full002"></script>
 </head>
 <body>
 <main id="top">
   <nav aria-label="Dashboard">
     <details class="plot-menu"><summary>Plots</summary><div>
       <a href="./">Cohort001 · Scores and histograms</a>
-      <a href="?cohort=cohort002">Cohort002 · Family and protein plots</a>
+      <a href="?cohort=cohort002">Cohort002 · Scores, histograms and family plots</a>
       <a href="../family-pppl-alignment/">2,048 unique sequences per family</a>
       <a href="../cohort0-preview/">Cohort0 · original 2,048 proteins</a>
       <a href="../pfam-model-summary/">58-family Pfam model comparison</a>
@@ -31,25 +33,24 @@
     <div class="result-date">December 16, 2026</div>
     <h1>Protein alignment across models</h1>
     <nav class="cohort-switch" aria-label="Select a cohort">
-      <a href="?cohort=cohort001"><strong>Cohort001</strong><span>Scores &amp; histograms</span></a>
-      <a href="?cohort=cohort002"><strong>Cohort002</strong><span>Family &amp; protein plots</span></a>
+      <a href="?cohort=cohort001"><strong>Cohort001</strong><span>120,715 sequences</span></a>
+      <a href="?cohort=cohort002"><strong>Cohort002</strong><span>154,850 sequences</span></a>
     </nav>
-    <nav class="jump-links" data-cohort="cohort001" aria-label="Cohort001 sections" hidden>
+    <nav class="jump-links" aria-label="Sections in this report">
       <a href="#groups">Protein groups</a><a href="#scores">Local scores</a>
       <a href="#histograms">Histograms</a><a href="#heatmap">Heatmap</a>
-    </nav>
-    <nav class="jump-links" data-cohort="cohort002" aria-label="Cohort002 sections" hidden>
-      <a href="#families">By family</a><a href="#individual">By protein</a>
+      <a href="#families" data-only="cohort002" hidden>By family · sample</a>
+      <a href="#individual" data-only="cohort002" hidden>By protein · sample</a>
     </nav>
   </header>
-  <div data-cohort="cohort001" hidden>
+  <div id="cohort-report" hidden>
   <section id="groups" class="results" aria-labelledby="group-title">
-    <div class="result-kicker">Cohort001 &nbsp; / &nbsp; 120,715 unique sequences</div>
+    <div class="result-kicker"><span data-cohort-name></span> &nbsp; / &nbsp; <span data-cohort-size></span> unique sequences</div>
     <div class="row result-heading">
       <h2 id="group-title">Protein groups</h2>
       <div class="files" aria-label="Download protein groups">
-        <a href="tables/Cohort001_alignment_tails.xlsx" download>Tail lists · Excel</a>
-        <a href="tables/Cohort001_Qwen_PLM_groups.parquet" download>All groups · Parquet</a>
+        <a data-file="alignment_tails.xlsx" download>Tail lists · Excel</a>
+        <a data-file="Qwen_PLM_groups.parquet" download>All groups · Parquet</a>
       </div>
     </div>
     <p>Each protein has 30 local mKNN scores from five Qwen3 checkpoints paired with six protein models. Select a count to see those proteins.</p>
@@ -60,14 +61,14 @@
         <tfoot id="group-total"></tfoot>
       </table>
     </div>
-    <p class="tiny">The never or weakly aligned group includes 37 proteins with no shared neighbors in any pair at k = 590 and 11 at k = 1,179. The last column counts proteins that stayed in the same group at both sizes.</p>
+    <p class="tiny"><span id="no-overlap"></span> The last column counts proteins that stayed in the same group at both sizes.</p>
   </section>
   <section id="scores" class="results panel" aria-labelledby="score-title">
     <div class="row result-heading">
       <h2 id="score-title">Local mKNN scores by protein</h2>
       <div class="files" aria-label="Download local scores">
-        <a href="tables/Cohort001_local_mKNN.xlsx" download>45 pairs · Excel (90 MB)</a>
-        <a href="tables/Cohort001_local_mKNN.parquet" download>45 pairs · Parquet</a>
+        <a href="tables/Cohort001_local_mKNN.xlsx" data-only="cohort001" download>45 pairs · Excel (90 MB)</a>
+        <a data-file="local_mKNN.parquet" download>45 pairs · Parquet</a>
       </div>
     </div>
     <p>Local mKNN is the fraction of a protein’s k neighbors shared by two models. Select a protein to see all 45 pairs, including the 15 protein model comparisons.</p>
@@ -92,7 +93,7 @@
     <p class="tiny">The summary uses only the 30 Qwen3 × protein model scores. The median averages the 15th and 16th scores after sorting. Groups use unrounded scores from the first draw. “Draws in group” shows how often the group stayed the same across 32 random draws to resolve exact ties.</p>
   </section>
   <section class="result-divider" id="histograms">
-    <div class="result-kicker">Cohort001 &nbsp; / &nbsp; 120,715 unique sequences</div>
+    <div class="result-kicker"><span data-cohort-name></span> &nbsp; / &nbsp; <span data-cohort-size></span> unique sequences</div>
   </section>
   <div class="row title-row">
     <h2>Distribution of per-protein mKNN scores</h2>
@@ -121,7 +122,7 @@
         <h2 id="within-title">Protein model × protein model · k = <span data-size></span></h2>
         <a id="within-figure" download>Histograms · PNG</a>
       </div>
-      <p class="guide">Each of the 15 pairs appears once. The bins use the same intervals as above, with a separate bar for zero. All 120,715 proteins contribute to every chart.</p>
+      <p class="guide">Each of the 15 pairs appears once. The bins use the same intervals as above, with a separate bar for zero. All <span data-cohort-size></span> proteins contribute to every chart.</p>
       <div class="hist-grid" id="within-grid"></div>
     </section>
     <section class="panel heatmap" id="heatmap" aria-labelledby="heat-title">
@@ -129,7 +130,7 @@
         <div class="row"><h2 id="heat-title">mKNN score by model pair · k = <span data-size></span></h2><a id="heat-download" download>Heatmap · PNG</a></div>
         <div class="heat-legend"><span>mKNN score</span><div><div class="ramp"></div><div class="scale"></div></div></div>
       </div>
-      <p class="heat-note" id="heat-note">Each score averages all 120,715 proteins, including zeros. The 45 pairs appear in both directions on one color scale. Blank cells mark Qwen3 × Qwen3 and self-comparisons. Select a score to explore its proteins.</p>
+      <p class="heat-note" id="heat-note">Each score averages all <span data-cohort-size></span> proteins, including zeros. The 45 pairs appear in both directions on one color scale. Blank cells mark Qwen3 × Qwen3 and self-comparisons. Select a score to explore its proteins.</p>
       <div class="heat-wrap" tabindex="0" role="region" aria-label="Model pair scores"><table aria-labelledby="heat-title" aria-describedby="heat-note"></table></div>
     </section>
     <section class="panel" id="focus">
@@ -157,14 +158,14 @@
       <div id="columns"><span>Protein name and UniProt ID</span><span>mKNN</span><span>Range</span><span>Same score</span></div>
       <div id="proteins"></div>
       <div class="row" id="pages"><button id="prev">← Previous</button><span id="page"></span><button id="next">Next →</button></div>
-      <p class="hint">Open a protein to see the shared IDs and both sets of <span data-size></span> neighbors. The range shows its lowest and highest scores across 32 draws. “Same score” counts draws matching the first draw, even if the neighbor IDs changed.</p>
+      <p class="hint">Open a protein to see its shared neighbor count and UniProt link.<span data-only="cohort001"> Both sets of <span data-size></span> neighbors are listed with shared IDs first.</span> The range shows its lowest and highest scores across 32 draws. “Same score” counts draws matching the first draw, even if the neighbor IDs changed.</p>
     </section>
     <section class="panel" id="method"><h2>How are scores and probabilities calculated?</h2>
       <h3>One search across the full cohort</h3>
       <p id="methodPool"></p>
       <p>One UniProt ID represents each distinct full amino acid sequence. If several IDs have the same sequence, we prefer an ID from a Pfam panel and choose the alphabetically first eligible ID. Different sequences can have the same name. We keep them all.</p>
       <p>Qwen3 uses the original protein name prompt and S/512 settings. Each protein model uses the amino acid sequence. In each model we compare a protein against every other protein in the cohort by cosine similarity in float32, exclude the protein itself and keep <span data-size></span> distinct IDs.</p>
-      <p>The four smaller ESM2 models combine December family embeddings with 1,964 additional September sequences. The archived checkpoint revisions agree. The 75 matching sequences had cosine similarities of at least 0.999934 between runs, with some small neighbor differences. The September run did not record its actual batch size or loaded weight hashes.</p>
+      <p><span data-only="cohort001">The four smaller ESM2 models combine December family embeddings with 1,964 additional September sequences.</span><span data-only="cohort002" hidden>The four smaller ESM2 models reuse 120,715 embeddings from Cohort001 and add 34,135 newly embedded sequences. The September and December embedding comparison below applies to the reused data.</span> The archived checkpoint revisions agree. The 75 matching sequences had cosine similarities of at least 0.999934 between runs, with some small neighbor differences. The September run did not record its actual batch size or loaded weight hashes.</p>
       <h3>One score per protein</h3>
       <p class="formula">s<sub>i</sub> = mKNN(<i>i</i>) = |A<sub>i</sub> ∩ B<sub>i</sub>| / <span data-size></span></p>
       <p>A and B are the two sets of <span data-size></span> neighbor IDs. <span id="score-example"></span> Each query counts once in the model-pair average, including queries with no shared neighbors.</p>
@@ -175,17 +176,18 @@
       <p>The 51 bars sum to 1. The upper-tail plot uses the same denominator, so its bars sum to the fraction of proteins sharing at least <span id="tail-min"></span> neighbors. The explorer also lets you filter by exact count.</p>
       <h3>Why ties matter</h3>
       <p>Many sequences have the same protein name. Qwen3 can give them identical vectors, leaving several candidates tied for the last available place. Within each model we sample uniformly without replacement among exact cutoff ties, using reproducible random draws with seed 20261216. Each model uses the same list across its comparisons for a given draw.</p>
-      <p>The bars, means, protein list and neighbor sets use draw 1. We repeat tie-breaking for 32 draws in total. Each protein’s score range shows sensitivity to these choices.</p>
+      <p>The bars, means and protein list use draw 1. We repeat tie-breaking for 32 draws in total. Each protein’s score range shows sensitivity to these choices.</p>
     </section>
   </div>
   </div>
-  <div data-cohort="cohort002" hidden>
+  <div data-only="cohort002" hidden>
   <section class="result-divider" id="families" aria-label="Cohort002 family plots">
-    <div class="row"><div class="result-kicker">Cohort002 &nbsp; / &nbsp; 154,850 eligible sequences</div><a href="scatter.html">Open family plots separately ↗</a></div>
-    <iframe title="Cohort002 alignment and pseudoperplexity by family" id="families-view" data-src="scatter.html?inline=1"></iframe>
+    <div class="row"><div class="result-kicker">Cohort002 &nbsp; / &nbsp; 33,312 sampled sequences</div><a href="scatter.html">Open family plots separately ↗</a></div>
+    <p>These plots use 347 sequences from each of 96 Pfam panels. All 154,850 sequences remain eligible as neighbors, with each protein excluded from its own search.</p>
+    <iframe title="Cohort002 alignment and pseudoperplexity by family" id="families-view" loading="lazy" data-src="scatter.html?inline=1"></iframe>
   </section>
   <section class="result-divider" id="individual" aria-label="Cohort002 individual protein plots">
-    <div class="row"><div class="result-kicker">Cohort002 &nbsp; / &nbsp; 154,850 eligible sequences</div><a href="proteins.html">Open protein plots separately ↗</a></div>
+    <div class="row"><div class="result-kicker">Cohort002 &nbsp; / &nbsp; 33,312 sampled sequences</div><a href="proteins.html">Open protein plots separately ↗</a></div>
     <iframe title="Cohort002 alignment and pseudoperplexity by protein" id="proteins-view" loading="lazy" data-src="proteins.html?inline=1"></iframe>
     <a class="back-top" href="#top">↑ Back to cohort selection</a>
   </section>

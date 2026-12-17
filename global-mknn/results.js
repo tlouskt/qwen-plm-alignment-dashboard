@@ -1,6 +1,6 @@
 'use strict';
 (() => {
-  const sizes = [590,1179], N = 120715, pageSize = 12;
+  const sizes = [590,1179], N = cohortN, pageSize = 12;
   const labels = ['Always aligned','Never or weakly aligned','Model-sensitive','Other'];
   const rules = ['All scores ≥ 0.8','All scores ≤ 0.2','Maximum ≥ 0.8 and median ≤ 0.2','All remaining proteins'];
   const kField=$('table-k'), groupField=$('table-group'), searchField=$('table-term');
@@ -18,7 +18,7 @@
     }
   }
   function groupTable(){
-    const counts=sizes.map(()=>[0,0,0,0]), shared=[0,0,0,0];
+    const counts=sizes.map(()=>[0,0,0,0]), shared=[0,0,0,0], zeros=[0,0];
     for(let i=0;i<N;i++){
       for(let j=0;j<sizes.length;j++){
         const k=sizes[j], g=groups[k], at=i*6, code=g[at+5];
@@ -27,6 +27,7 @@
         if(code!==expected || g[at+2]>k || g[at+3]>30 || g[at+4]<1 || g[at+4]>32)
           throw Error('The group classifications could not be verified.');
         counts[j][code]++;
+        if(g[at+2]===0)zeros[j]++;
       }
       if(numberFocus(i,590)===numberFocus(i,1179)) shared[numberFocus(i,590)]++;
     }
@@ -41,6 +42,7 @@
     }
     $('group-counts').innerHTML=labels.map(countRow).join('');
     $('group-total').innerHTML=countRow('Total',-1);
+    $('no-overlap').textContent='The never or weakly aligned group includes '+fmt(zeros[0])+' proteins with no shared neighbors across all 30 pairs at k = 590 and '+fmt(zeros[1])+' at k = 1,179.';
     document.querySelector('.group-grid').onclick=e=>{
       const b=e.target.closest('button');
       if(!b)return;
@@ -53,7 +55,7 @@
     };
   }
   async function readBinary(k,part,width){
-    const buf=await unzip('tables/'+part+'-'+k+'.bin');
+    const buf=await unzip(cohortPath+'tables/'+part+'-'+k+'.bin');
     if(buf.byteLength!==2*N*width)throw Error('Incomplete '+part+' data.');
     return new Uint16Array(buf.buffer,buf.byteOffset,N*width);
   }
