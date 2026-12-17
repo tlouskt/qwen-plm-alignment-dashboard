@@ -4,22 +4,22 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Per-protein pseudoperplexity and mKNN · Cohort001</title>
+<title>Per-protein pseudoperplexity and mKNN · Cohort002</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="../assets/plot-menu.css?v=dates1">
 <link rel="stylesheet" href="scatter.css?v=paths1">
-<script defer src="../assets/report-order.js?v=dates3"></script>
+<script defer src="../assets/report-order.js?v=dates4"></script>
 <script defer src="../assets/pako_inflate.min.js"></script>
-<script defer src="scatter.js?v=paths1"></script>
+<script defer src="scatter.js?v=pf347"></script>
 </head>
 <body>
 <main>
   <nav><details class="plot-menu"><summary>Plots</summary><div></div></details>
-    <a href="scatter.html">By family</a><a href="./">mKNN histograms</a><a href="../">All reports</a></nav>
+    <a href="scatter.html?v=pf347">By family</a><a href="./">mKNN histograms</a><a href="../">All reports</a></nav>
   <header>
-    <div class="eyebrow">Cohort001 &nbsp;·&nbsp; 120,715 unique sequences &nbsp;·&nbsp; 6 protein models</div>
+    <div class="eyebrow">Cohort002 &nbsp;·&nbsp; 33,312 sampled sequences &nbsp;·&nbsp; 6 protein models</div>
     <h1>Sequence pseudoperplexity and mKNN alignment with <span style="white-space:nowrap">Qwen3-14B</span></h1>
-    <p><b>One line per protein in each plot.</b> Each color represents one model. Each line connects the same protein’s six dots from lowest to highest pseudoperplexity.</p>
+    <p><b>One line per sampled protein.</b> Each color represents one model. Each line connects the same protein’s six dots from lowest to highest pseudoperplexity.</p>
   </header>
   <div id="status" role="status">Loading per-protein scores…</div>
   <section id="viewer" hidden aria-label="Alignment across protein models">
@@ -54,8 +54,9 @@
   </section>
   <section class="method">
     <h2>How to read one line</h2>
+    <p>We sampled 347 sequences from each of 96 Pfam families. All 154,850 unique sequences in Cohort002 were eligible as neighbors.</p>
     <p><b>Left to right</b> follows one protein across six models. A model is farther left when it predicts that protein’s amino acids better. The order can change from protein to protein.</p>
-    <p><b>Higher dots</b> mean the protein model and Qwen3-14B share more of that protein’s k nearest neighbors. Each model searches the same 120,714 other sequences across all families. Qwen3-14B uses protein names and the six protein models use sequences.</p>
+    <p><b>Higher dots</b> mean the protein model and Qwen3-14B share more of that protein’s k nearest neighbors. Each model searches the same 154,849 other sequences in the full pool. Qwen3-14B uses protein names and the six protein models use sequences.</p>
     <p>We calculated pseudoperplexity by masking standard amino acids one at a time within the first 511 residues, using the whole sequence if shorter. We exponentiated the average negative log probability of the true amino acids. For mKNN, we divided the shared neighbor count by k, using the first reproducible draw for exact cosine ties.</p>
   </section>
 </main>

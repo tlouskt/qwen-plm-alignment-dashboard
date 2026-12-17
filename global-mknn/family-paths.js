@@ -16,7 +16,7 @@ function draw(v){
   ctx.fillStyle='#111d29';ctx.fillRect(L,T,width,height);
   ctx.strokeStyle='#354757';ctx.lineWidth=.8;ctx.fillStyle='#c4d2e0';
   ctx.font=(w<445?'11':'12')+'px system-ui';ctx.textAlign='right';ctx.textBaseline='middle';
-  for(let i=0;i<=8;i++){
+  for(let i=0;i<=Math.round(data.yMax*10);i++){
     const y=Y(i/10);
     ctx.beginPath();ctx.moveTo(L,y);ctx.lineTo(R,y);ctx.stroke();
     ctx.fillText((i/10).toFixed(1),L-7,y);
@@ -73,7 +73,7 @@ function show(f){
   identity.replaceChildren();values.replaceChildren();
   if(!f)return;
   const name=document.createElement('b');name.textContent=f.name;
-  identity.append(name,document.createTextNode(f.id+' · '+fmt(data.n)+' sequences'));
+  identity.append(name,document.createTextNode(f.id+' · '+fmt(data.n)+' of '+fmt(f.original_n)+' sequences'));
   for(const m of f.order){
     const card=document.createElement('div');
     card.className='score';card.style.setProperty('--model',data.colors[m]);
@@ -91,8 +91,8 @@ function addChart(k){
   const block=byId('chart').content.firstElementChild.cloneNode(true);
   block.querySelector('h2').textContent='k = '+fmt(k);
   const download=block.querySelector('.export');
-  download.href='family-'+k+'.png';
-  download.download='Cohort001-families-k'+k+'.png';
+  download.href='family-'+k+'.png?v=pf347';
+  download.download='Cohort002-families-k'+k+'.png';
   download.setAttribute('aria-label','Download PNG for k = '+fmt(k));
   const canvas=block.querySelector('canvas'),shade=block.querySelector('.selection');
   canvas.setAttribute('aria-label','Median sequence pseudoperplexity versus mean mKNN alignment with Qwen3-14B, k = '+fmt(k)+'. One six-model line per family.');
@@ -141,12 +141,12 @@ function addChart(k){
   canvas.onpointerleave=()=>{if(down===null&&active!==pinned)show(pinned)};
 }
 async function init(){
-  const response=await fetch('family-paths.json?v=1');
+  const response=await fetch('family-paths.json?v=pf347');
   if(!response.ok)throw Error('Missing family scores');
   data=await response.json();
-  if(data.pool!==120715||data.n!==2048||data.reference!=='Qwen3-14B'||data.ks.join()!=='590,1179'||
-     data.models.length!==6||data.colors.length!==6||new Set(data.families.map(f=>f.id)).size!==58||
-     data.families.length!==58)throw Error('Unexpected family roster');
+  if(data.pool!==154850||data.n!==347||data.reference!=='Qwen3-14B'||data.ks.join()!=='590,1179'||
+     data.models.length!==6||data.colors.length!==6||new Set(data.families.map(f=>f.id)).size!==96||
+     data.families.length!==96)throw Error('Unexpected family roster');
   high=data.xMax;
   for(const f of data.families){
     for(const key of ['pppl',...data.ks]){

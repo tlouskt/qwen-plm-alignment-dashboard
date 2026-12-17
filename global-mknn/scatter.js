@@ -2,9 +2,9 @@
 const byId=id=>document.getElementById(id);
 const fmt=x=>x.toLocaleString('en-US');
 const charts=[];
-const order=new Uint8Array(120715*6);
+const order=new Uint8Array(33312*6);
 const scores={};
-let data,people,xs,low=0,high=21,pinned=null,active=null;
+let data,people,xs,low=0,high=22,pinned=null,active=null;
 const cellSize=14;
 
 async function get(path){
@@ -17,8 +17,8 @@ async function inflate(path){
   return pako.ungzip(new Uint8Array(raw));
 }
 async function counts(size,key){
-  const raw=await inflate('data/k'+size+'/qwen3_14b__'+key+'.bin');
-  if(raw.length!==data.n*8)throw Error('Unexpected score count for '+key);
+  const raw=await inflate('sample347/k'+size+'/'+key+'.bin');
+  if(raw.length!==data.n*2)throw Error('Unexpected score count for '+key);
   const count=new Uint16Array(raw.buffer,raw.byteOffset,data.n).slice();
   const stat=data.panels[size+'/'+key];
   let zeros=0,total=0;
@@ -141,7 +141,7 @@ function show(i){
   }
   if(i===null)return;
   const id=document.createElement('b');id.textContent=people[i][0];
-  identity.append(id,document.createTextNode(people[i][1]));
+  identity.append(id,document.createTextNode(people[i].slice(1).join(' · ')));
   for(let j=0;j<6;j++){
     const m=order[i*6+j];
     const node=document.createElement('div');
@@ -201,7 +201,7 @@ function controls(){
     e.preventDefault();
     const query=input.value.trim().toUpperCase();
     const i=people.findIndex(row=>row[0]===query);
-    if(i<0){input.setCustomValidity('Enter a UniProt ID in Cohort001.');input.reportValidity();return}
+    if(i<0){input.setCustomValidity('Enter a UniProt ID from the 33,312 sampled proteins.');input.reportValidity();return}
     if(low!==0||high!==data.xMax){low=0;high=data.xMax;draw()}
     pin(i);
   };
@@ -215,8 +215,8 @@ function addChart(k){
   const block=byId('chart').content.firstElementChild.cloneNode(true);
   block.querySelector('h2').textContent='k = '+fmt(k);
   const download=block.querySelector('.export');
-  download.href=(k===590?'scatter.png':'scatter-1179.png')+'?v=paths1';
-  download.download='Cohort001-PPPL-mKNN-k'+k+'.png';
+  download.href='sample347/'+(k===590?'scatter.png':'scatter-1179.png');
+  download.download='Cohort002-PPPL-mKNN-k'+k+'.png';
   download.setAttribute('aria-label','Download PNG for k = '+fmt(k));
   const markers=block.querySelector('.markers');
   for(let m=0;m<6;m++){
@@ -230,10 +230,10 @@ function addChart(k){
   attach(view);
 }
 async function init(){
-  data=await (await get('scatter.json')).json();
-  const [raw,names]=await Promise.all([inflate('pppl.bin'),inflate('data/k590/roster.bin')]);
+  data=await (await get('sample347/scatter.json')).json();
+  const [raw,names]=await Promise.all([inflate('sample347/pppl.bin'),inflate('sample347/roster.bin')]);
   people=JSON.parse(new TextDecoder().decode(names));
-  if(data.n!==120715||people.length!==data.n||data.keys.length!==6||raw.length!==data.n*8*6)throw Error('Incomplete input');
+  if(data.n!==33312||people.length!==data.n||data.keys.length!==6||raw.length!==data.n*8*6)throw Error('Incomplete input');
   const x=new Float64Array(raw.buffer,raw.byteOffset,6*data.n);
   if(!x.every(t=>Number.isFinite(t)&&t>=1&&t<=data.xMax))throw Error('Invalid pseudoperplexity');
   xs=data.keys.map((_,m)=>x.subarray(m*data.n,(m+1)*data.n));
