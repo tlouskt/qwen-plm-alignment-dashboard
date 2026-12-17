@@ -2,7 +2,7 @@
   'use strict';
   // Publication and last report-content change, in Pacific dates. Navigation edits don't change these.
   const reports = [
-    ['global-mknn/scatter.html', 'Per-protein pseudoperplexity and mKNN', '2026-12-16', '2026-12-16'],
+    ['global-mknn/scatter.html', 'Cohort001 · mKNN by family', '2026-12-16', '2026-12-16'],
     ['global-mknn/', 'Global mKNN histograms', '2026-12-16', '2026-12-16'],
     ['shared-neighbors/', 'Shared protein neighbors', '2026-12-15', '2026-12-15'],
     ['pfam-model-summary/', '58-family Pfam model comparison', '2026-12-05', '2026-12-08'],

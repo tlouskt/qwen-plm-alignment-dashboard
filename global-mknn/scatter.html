@@ -4,59 +4,69 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Per-protein pseudoperplexity and mKNN · Cohort001</title>
+<title>Pseudoperplexity and mKNN by protein family · Cohort001</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="../assets/plot-menu.css?v=dates1">
 <link rel="stylesheet" href="scatter.css?v=paths1">
-<script defer src="../assets/report-order.js?v=dates2"></script>
-<script defer src="../assets/pako_inflate.min.js"></script>
-<script defer src="scatter.js?v=paths1"></script>
+<script defer src="../assets/report-order.js?v=dates3"></script>
+<script defer src="family-paths.js?v=1"></script>
+<style>
+.toolbar{justify-content:flex-start;gap:9px}
+.toolbar label{font-weight:650}
+#family{background:#111e2a;color:var(--ink);font:14px system-ui;border:1px solid #4b6579;border-radius:7px;padding:7px 10px;width:min(490px,55%)}
+#reset{margin-left:auto}
+#legend{margin:16px 0 4px}
+.surface{height:clamp(360px,32vw,525px)}
+#identity{font-weight:650}
+@media(max-width:760px){
+ .toolbar label{width:100%}
+ #family{width:100%}
+ .surface{height:clamp(275px,73vw,390px)}
+ #legend{margin:2px 0}
+ #clear{font-size:13px;padding:5px 11px}
+ #clear:disabled{display:none}
+}
+</style>
 </head>
 <body>
 <main>
   <nav><details class="plot-menu"><summary>Plots</summary><div></div></details>
-    <a href="./">mKNN histograms</a><a href="../">All reports</a></nav>
+    <a href="proteins.html">Individual proteins</a><a href="./">mKNN histograms</a><a href="../">All reports</a></nav>
   <header>
-    <div class="eyebrow">Cohort001 &nbsp;·&nbsp; 120,715 unique sequences &nbsp;·&nbsp; 6 protein models</div>
-    <h1>Sequence pseudoperplexity and mKNN alignment with <span style="white-space:nowrap">Qwen3-14B</span></h1>
-    <p><b>One line per protein in each plot.</b> Each color represents one model. Each line connects the same protein’s six dots from lowest to highest pseudoperplexity.</p>
+    <div class="eyebrow">Cohort001 &nbsp;·&nbsp; 58 Pfam families &nbsp;·&nbsp; 2,048 sequences per family</div>
+    <h1>Pseudoperplexity and mKNN by protein family</h1>
+    <p><b>Each line is one family.</b> Its six dots show how the protein models align with Qwen3-14B, ordered from lowest to highest median pseudoperplexity.</p>
   </header>
-  <div id="status" role="status">Loading per-protein scores…</div>
-  <section id="viewer" hidden aria-label="Alignment across protein models">
-    <div class="row">
-      <div id="legend"></div>
+  <div id="status" role="status">Loading family scores…</div>
+  <section id="viewer" hidden aria-label="Alignment by protein family">
+    <div class="row toolbar">
+      <label for="family">Family</label>
+      <select id="family"><option value="">All 58 families</option></select>
+      <button id="clear" disabled>Show all</button>
       <button id="reset" disabled>Reset zoom</button>
     </div>
+    <div id="legend"></div>
     <div id="pair"></div>
     <template id="chart">
       <div class="chart">
         <div class="row heading"><h2></h2><a class="export" download>PNG ↓</a></div>
         <div class="surface">
           <canvas role="img"></canvas>
-          <svg aria-hidden="true">
-            <g class="focus" visibility="hidden">
-              <rect fill="#101923" opacity=".68"/>
-              <polyline fill="none" stroke="#0b1019" stroke-width="5.5"/>
-              <polyline fill="none" stroke="#fff" stroke-width="2.4"/>
-              <g class="markers"></g>
-            </g>
-          </svg>
           <i class="selection" hidden></i>
         </div>
       </div>
     </template>
     <div class="row foot">
-      <span>Hover to trace one protein in both plots. Click or tap to pin it. Drag horizontally to zoom both plots.</span>
-      <form id="find"><input id="accession" aria-label="UniProt ID" placeholder="UniProt ID" autocomplete="off" spellcheck="false" maxlength="15"><button>Find</button><button type="button" id="clear" disabled>Clear</button></form>
+      <span>Hover over a dot to follow its family in both plots. Click or tap to pin it. Drag horizontally to zoom.</span>
     </div>
     <div id="identity"></div>
     <div id="values"></div>
   </section>
   <section class="method">
-    <h2>How to read one line</h2>
-    <p><b>Left to right</b> follows one protein across six models. A model is farther left when it predicts that protein’s amino acids better. The order can change from protein to protein.</p>
-    <p><b>Higher dots</b> mean the protein model and Qwen3-14B share more of that protein’s k nearest neighbors. Each model searches the same 120,714 other sequences across all families. Qwen3-14B uses protein names and the six protein models use sequences.</p>
-    <p>We calculated pseudoperplexity by masking standard amino acids one at a time within the first 511 residues, using the whole sequence if shorter. We exponentiated the average negative log probability of the true amino acids. For mKNN, we divided the shared neighbor count by k, using the first reproducible draw for exact cosine ties.</p>
+    <h2>How to read a dot</h2>
+    <p>Each dot uses the same 2,048 sequences on both axes. <b>Left to right</b> shows the median of their sequence pseudoperplexities. Lower values mean better amino acid prediction. <b>Height</b> shows the mean fraction of neighbors shared by that protein model and Qwen3-14B.</p>
+    <p>For each sequence, both models searched all 120,714 other sequences in Cohort001. We divided the number of shared neighbors by k, counted zero overlap as zero, then averaged those scores within the family. You can inspect each sequence’s scores in the <a href="proteins.html">individual protein view</a>.</p>
+    <p>Of the 96 Pfam families studied, 58 had a full group of 2,048 sequences. Together they contain 118,751 distinct sequences. Of these, 33 appear in two groups and count once in each. The remaining 1,964 sequences from September stay in the neighbor pool. Each sequence appears only once in that pool.</p>
   </section>
 </main>
 </body>
