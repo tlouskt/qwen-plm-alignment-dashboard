@@ -36,7 +36,7 @@ function updateUrl(){
   history.replaceState(null,'','?'+query+location.hash);
   for(const link of document.querySelectorAll('#k-options a')){
     const other=new URLSearchParams({k:link.dataset.k,q:pair.q,p:pair.p});
-    link.setAttribute('href','?'+other);
+    link.setAttribute('href','?'+other+'#histograms');
   }
 }
 async function fetchOK(path){
@@ -53,6 +53,8 @@ function showError(el,e){
   const retry=document.createElement('button');
   retry.textContent='Reload'; retry.onclick=()=>location.reload(); el.append(retry);
 }
+// The score table and histogram explorer use the same ordered Cohort001 roster.
+const peopleRequest=unzip(root+'roster.bin').then(buf=>JSON.parse(new TextDecoder().decode(buf)));
 async function openCohort(){
   try{
     meta=await (await fetchOK(root+'summary.json')).json();
@@ -101,7 +103,7 @@ async function openPair(q,p){
   $('proteins').replaceChildren(); $('pages').hidden=$('columns').hidden=true;
   drawChart();updateUrl();
   try{
-    const [people,raw]=await Promise.all([roster||unzip(root+'roster.bin').then(buf=>JSON.parse(new TextDecoder().decode(buf))),unzip(root+pair.q+'__'+pair.p+'.bin')]);
+    const [people,raw]=await Promise.all([roster||peopleRequest,unzip(root+pair.q+'__'+pair.p+'.bin')]);
     if(g!==generation)return;
     const n=meta.n;
     if(people.length!==n||raw.byteLength!==8*n)throw Error('Incomplete protein list.');
@@ -371,4 +373,4 @@ $('search').oninput=$('stable').onchange=filter;
 $('prev').onclick=()=>changePage(-1); $('next').onclick=()=>changePage(1);
 $('csv').onclick=saveFiltered;
 new ResizeObserver(drawChart).observe($('plot'));
-openCohort();
+const reportReady=openCohort();

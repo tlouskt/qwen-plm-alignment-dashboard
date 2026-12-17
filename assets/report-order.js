@@ -2,8 +2,7 @@
   'use strict';
   // Publication and last report-content change, in Pacific dates. Navigation edits don't change these.
   const reports = [
-    ['global-mknn/scatter.html', 'Cohort002 · mKNN by family', '2026-12-16', '2026-12-16'],
-    ['global-mknn/', 'Global mKNN histograms', '2026-12-16', '2026-12-16'],
+    ['global-mknn/', 'Global mKNN · protein scores and plots', '2026-12-16', '2026-12-16'],
     ['shared-neighbors/', 'Shared protein neighbors', '2026-12-15', '2026-12-15'],
     ['pfam-model-summary/', '58-family Pfam model comparison', '2026-12-05', '2026-12-08'],
     ['family-pppl-alignment/', '2,048 unique sequences per family', '2026-12-04', '2026-12-15'],
@@ -13,7 +12,8 @@
     ['baseline.html', '2,048 uniformly sampled proteins', '2026-10-02', '2026-12-03']
   ];
   const root = new URL('../', document.currentScript.src);
-  const current = location.pathname.replace(/(?:index|meeting|gpcr)\.html$/, '');
+  const current = location.pathname.replace(/(?:index|meeting|gpcr)\.html$/, '')
+    .replace(/global-mknn\/(?:scatter|proteins)\.html$/, 'global-mknn/');
   const menu = document.querySelector('details.plot-menu');
   const list = menu.querySelector('div');
   const cards = document.getElementById('reports');

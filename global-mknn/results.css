@@ -1,0 +1,116 @@
+/* December 16 report */
+.result-head{margin:23px 0}
+.result-date,.result-kicker{font-size:14px;font-weight:650;color:var(--green)}
+.result-date{margin:0 0 5px}
+.result-head h1{margin:0 0 13px;font-size:clamp(27px,3vw,36px)}
+.jump-links{border-bottom:1px solid var(--stroke);gap:8px 24px;padding-bottom:15px}
+.jump-links a,.files a{font-weight:600;text-decoration:none}
+.jump-links a:hover,.files a:hover{text-decoration:underline}
+.result-heading{margin:5px 0 7px;gap:9px 24px}
+.result-heading h2,.title-row h2{font-size:clamp(21px,2.2vw,25px)}
+.results{scroll-margin-top:15px}
+.results p{font-size:14px;max-width:1200px}
+.files{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px}
+.files a{font-size:13px;padding:6px 10px;background:#203242;border:1px solid #40596e;border-radius:6px}
+.group-wrap{border:1px solid var(--stroke);border-radius:10px;overflow:hidden;background:var(--card);margin:14px 0 10px}
+.group-grid,.detail-table table{border-collapse:collapse;width:100%;line-height:1.35}
+.group-grid th,.group-grid td{text-align:right;padding:7px 19px;font-size:14px}
+.group-grid :is(th,td):first-child,.group-grid :is(th,td):nth-child(2){text-align:left}
+.group-grid thead th{background:#202e3a;color:#c7d4de;font-size:13px;padding-block:11px}
+.group-grid tbody tr,.group-grid tfoot{border-top:1px solid var(--stroke)}
+.group-grid :is(th,td):nth-child(2){color:var(--muted)}
+.group-grid button{background:transparent;color:var(--blue);min-width:76px;min-height:31px;text-align:right;font-weight:650;border:1px solid transparent;padding:4px 9px;margin-inline:-10px;line-height:1.3;font-variant-numeric:tabular-nums}
+.group-grid button[aria-pressed=true]{border-color:var(--green);background:#133937;color:var(--green)}
+.group-grid button:hover{background:#273c4b}
+.group-grid tbody tr:hover{background:#1d2a35}
+.group-grid small{display:none}
+.group-grid tfoot :is(th,td){background:#17212a;font-weight:650;padding-block:11px}
+.group-grid tfoot td:nth-child(2){font-weight:400}
+.group-label{font-weight:670}
+.g0{color:var(--green)}.g1{color:#9dcaff}.g2{color:#ffce83}.g3{color:#c2cfd9}
+.tiny,.results p.tiny{font-size:13px;margin:9px 0 0}
+#scores{margin:23px 0 14px}
+.score-tools{display:grid;grid-template-columns:1fr 1.25fr 1.45fr 1.8fr 1.02fr;gap:12px;margin:14px 0 12px}
+.score-tools>*{min-width:0}
+.score-tools :is(input,select){width:100%;min-width:0;max-width:100%;padding-inline:9px;font-variant-numeric:tabular-nums}
+.score-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 20px;min-height:36px}
+.score-bar #result-count{font-weight:650;font-size:14px;color:var(--green)}
+.score-bar .check{font-size:13px;gap:5px;min-height:30px;cursor:pointer}
+.protein-data{display:grid;grid-template-columns:minmax(240px,1fr) repeat(4,minmax(77px,8.5%)) minmax(105px,11%) minmax(100px,10%);align-items:center;gap:9px;padding:10px 8px;text-align:right;font-size:14px}
+.protein-data>span:first-child{text-align:left}
+.protein-data>span:last-child{color:var(--green);font-weight:650}
+#local-head{font-size:13px;color:var(--muted);padding-top:10px;font-weight:550}
+.local-name{position:relative;padding-left:22px;font-weight:550;overflow-wrap:anywhere}
+.local-name:before{content:"▸";color:var(--blue);position:absolute;left:0;top:0}
+.local-item[open] .local-name:before{content:"▾"}
+.local-item{border-top:1px solid var(--stroke)}
+.local-item summary{list-style:none}
+.local-item summary::-webkit-details-marker{display:none}
+.local-item summary:hover,.local-item[open] summary{background:#253541}
+.local-item small{display:block;color:var(--muted);font-weight:450;font-size:13px}
+.local-detail{background:#141e27;padding:16px 20px 20px;font-size:14px}
+.detail-table{overflow:auto;margin:13px 0 0}
+.detail-table table{min-width:760px;table-layout:fixed}
+.detail-table caption{text-align:left;font-size:15px;font-weight:650;color:var(--text);padding:4px 0}
+.detail-table :is(td,th){border-bottom:1px solid #30404d;font-size:13px;padding:8px;text-align:right}
+.detail-table :is(th:first-child,th[scope=row]){text-align:left;position:sticky;left:0;background:#141e27;width:17%}
+.detail-table th{color:var(--muted);font-weight:580}
+.detail-table .strong-score{color:var(--green);background:#153b38;font-weight:bold}
+.detail-table .absent{background:#131b22}
+#local-pages{border-top:1px solid var(--stroke);padding:12px 0 4px;color:var(--muted);font-size:14px}
+#local-pages button{padding:5px 10px;min-height:32px;font-size:13px}
+.result-divider{scroll-margin-top:8px;border-top:1px solid var(--stroke);margin-top:32px;padding:24px 0 7px;font-size:14px}
+.result-divider iframe{width:100%;height:940px;display:block;border:0;margin:9px 0 0}
+.back-top{display:inline-block;margin-top:20px}
+@media(max-width:1170px){
+ .score-tools{grid-template-columns:1fr 1.3fr 1.3fr}
+ .score-tools label:nth-child(4){grid-column:span 2}
+ .group-grid :is(th,td){padding-inline:14px}
+ .protein-data{font-size:13px;gap:7px}
+}
+@media(max-width:940px){
+ #local-head{display:none}
+ .score-bar{margin:4px 0 8px}
+ .protein-data{grid-template-columns:repeat(6,1fr);text-align:left;gap:8px}
+ .protein-data span:first-child{grid-column:1/-1}
+ .protein-data span[data-caption]:before{content:attr(data-caption);color:var(--muted);font-size:12px;font-weight:480;display:block}
+ .group-grid tr>:nth-child(2){display:none}
+ .group-grid small{display:block;color:var(--muted);font-weight:450;margin-top:3px}
+}
+@media(max-width:720px){
+ .result-head{margin:17px 0}
+ .result-date,.result-kicker{font-size:12px}
+ .jump-links{gap:9px 16px;font-size:13px}
+ .result-heading h2{width:100%}
+ .files{gap:7px}
+ .files a{font-size:12px;padding:6px 8px}
+ .results p{font-size:13px}
+ .group-grid :is(th,td),.group-grid thead th{font-size:12px;padding:10px 6px}
+ .group-grid :is(td,th):first-child{width:42%;padding-left:9px}
+ .group-grid :is(td,th):last-child{max-width:69px;padding-right:9px}
+ .group-grid small{font-size:11px}
+ .group-grid button{font-size:12px;min-width:44px;padding:6px 4px;margin-inline:-5px;min-height:36px}
+ #scores{margin-top:18px}
+ .score-tools{grid-template-columns:1fr 1.3fr;gap:9px}
+ .score-tools label{font-size:12px}
+ .score-tools .text-filter,.score-tools label:nth-child(4){grid-column:1/-1}
+ .score-tools .text-filter{grid-row:3}
+ .score-tools label:nth-child(4){grid-row:2}
+ .score-tools label:last-child{grid-column:1/-1}
+ .score-tools :is(input,select){font-size:14px;padding-inline:6px}
+ .score-tools input[type=search]{font-size:16px}
+ .protein-data{grid-template-columns:repeat(3,1fr);padding:11px 4px;gap:8px 4px;font-size:14px}
+ .protein-data span[data-caption]:before{font-size:11px}
+ .local-name{padding-left:18px}
+ .local-detail{padding:12px 8px}
+ .detail-table table{min-width:700px}
+ #local-pages{gap:6px;font-size:12px}
+ .result-divider iframe{height:1150px}
+ .title-row h2{width:100%}
+}
+@media(max-width:410px){
+ .score-tools{grid-template-columns:minmax(105px,.9fr) minmax(0,1.18fr)}
+ .score-tools select{font-size:13px}
+ .group-grid :is(td,th),.group-grid thead th{padding-inline:4px}
+ .group-grid :is(td,th):first-child{width:38%}
+}
