@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Per-protein pseudoperplexity and mKNN · Cohort001</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../assets/plot-menu.css?v=dates1">
+<link rel="stylesheet" href="scatter.css?v=1">
+<script defer src="../assets/report-order.js?v=dates2"></script>
+<script defer src="../assets/pako_inflate.min.js"></script>
+<script defer src="scatter.js?v=1"></script>
+</head>
+<body>
+<main>
+  <nav><details class="plot-menu"><summary>Plots</summary><div></div></details>
+    <a href="./">mKNN histograms</a><a href="../">All reports</a></nav>
+  <header>
+    <div class="eyebrow">Cohort001 &nbsp;·&nbsp; 120,715 unique sequences per plot</div>
+    <div class="row"><h1>Sequence pseudoperplexity and mKNN alignment with <span style="white-space:nowrap">Qwen3-14B</span></h1>
+      <a href="scatter.png" class="export" download="Cohort001-PPPL-mKNN-k590-k1179.png">Download PNG ↓</a></div>
+    <p>Each dot is one protein. The line connects proteins from lowest to highest pseudoperplexity within each model. A lower value means the model predicted that protein’s amino acids more accurately.</p>
+    <p class="help">Hover or tap to identify a protein in both plots. Drag across the x-axis to zoom in on the same range for both k values. Brighter areas contain more overlapping dots.</p>
+  </header>
+  <div id="status" role="status">Loading per-protein scores…</div>
+  <div id="charts"></div>
+  <section class="method">
+    <h2>How to read one dot</h2>
+    <p><b>Horizontal position</b> shows the protein model’s pseudoperplexity for one sequence. We masked and scored standard amino acids one at a time within the first 511 residues, using the whole sequence if shorter. Pseudoperplexity is the exponential of the average negative log probability assigned to the true amino acids.</p>
+    <p><b>Vertical position</b> shows how many of the protein’s k nearest neighbors the two models share, divided by k. For example, 295 shared neighbors out of 590 gives an mKNN alignment of 0.5. Both models searched the same 120,714 other sequences across all families.</p>
+    <p>Each pair of plots uses the same proteins in the same horizontal order. Qwen3-14B uses protein names and each protein model uses sequences. The displayed neighbors come from the first reproducible draw for exact cosine ties. Equal pseudoperplexity values are ordered by UniProt ID.</p>
+    <p>The line joins individual observations. Adjacent proteins can have very different mKNN scores, so the line can look like a band when many points overlap. Zoom in to see the individual segments.</p>
+  </section>
+</main>
+</body>
+</html>
