@@ -6,19 +6,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Global mKNN · Protein scores and plots · December 16, 2026</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="../assets/plot-menu.css?v=dates1"><script defer src="../assets/report-order.js?v=dec16results"></script>
+<link rel="stylesheet" href="../assets/plot-menu.css?v=dates1"><script defer src="../assets/report-order.js?v=cohortTabs1"></script>
 <link rel="stylesheet" href="histogram.css?v=two-k-1">
 <script defer src="../assets/pako_inflate.min.js"></script>
 <script defer src="neighbors.js?v=two-k-1"></script>
 <link rel="stylesheet" href="results.css?v=dec16results">
-<script defer src="histogram.js?v=dec16results"></script>
-<script defer src="results.js?v=dec16results"></script>
+<link rel="stylesheet" href="../assets/cohort-switch.css?v=1">
+<script defer src="cohorts.js?v=1"></script>
 </head>
 <body>
-<main>
+<main id="top">
   <nav aria-label="Dashboard">
     <details class="plot-menu"><summary>Plots</summary><div>
-      <a href="./" aria-current="page">Global mKNN · protein scores and plots</a>
+      <a href="./">Cohort001 · Scores and histograms</a>
+      <a href="?cohort=cohort002">Cohort002 · Family and protein plots</a>
       <a href="../family-pppl-alignment/">2,048 unique sequences per family</a>
       <a href="../cohort0-preview/">Cohort0 · original 2,048 proteins</a>
       <a href="../pfam-model-summary/">58-family Pfam model comparison</a>
@@ -29,12 +30,19 @@
 <header class="result-head">
     <div class="result-date">December 16, 2026</div>
     <h1>Protein alignment across models</h1>
-    <nav class="jump-links" aria-label="Sections in this report">
+    <nav class="cohort-switch" aria-label="Select a cohort">
+      <a href="?cohort=cohort001"><strong>Cohort001</strong><span>Scores &amp; histograms</span></a>
+      <a href="?cohort=cohort002"><strong>Cohort002</strong><span>Family &amp; protein plots</span></a>
+    </nav>
+    <nav class="jump-links" data-cohort="cohort001" aria-label="Cohort001 sections" hidden>
       <a href="#groups">Protein groups</a><a href="#scores">Local scores</a>
       <a href="#histograms">Histograms</a><a href="#heatmap">Heatmap</a>
+    </nav>
+    <nav class="jump-links" data-cohort="cohort002" aria-label="Cohort002 sections" hidden>
       <a href="#families">By family</a><a href="#individual">By protein</a>
     </nav>
   </header>
+  <div data-cohort="cohort001" hidden>
   <section id="groups" class="results" aria-labelledby="group-title">
     <div class="result-kicker">Cohort001 &nbsp; / &nbsp; 120,715 unique sequences</div>
     <div class="row result-heading">
@@ -170,15 +178,18 @@
       <p>The bars, means, protein list and neighbor sets use draw 1. We repeat tie-breaking for 32 draws in total. Each protein’s score range shows sensitivity to these choices.</p>
     </section>
   </div>
+  </div>
+  <div data-cohort="cohort002" hidden>
   <section class="result-divider" id="families" aria-label="Cohort002 family plots">
     <div class="row"><div class="result-kicker">Cohort002 &nbsp; / &nbsp; 154,850 eligible sequences</div><a href="scatter.html">Open family plots separately ↗</a></div>
-    <iframe title="Cohort002 alignment and pseudoperplexity by family" id="families-view" loading="lazy" src="scatter.html?inline=1"></iframe>
+    <iframe title="Cohort002 alignment and pseudoperplexity by family" id="families-view" data-src="scatter.html?inline=1"></iframe>
   </section>
   <section class="result-divider" id="individual" aria-label="Cohort002 individual protein plots">
     <div class="row"><div class="result-kicker">Cohort002 &nbsp; / &nbsp; 154,850 eligible sequences</div><a href="proteins.html">Open protein plots separately ↗</a></div>
-    <iframe title="Cohort002 alignment and pseudoperplexity by protein" id="proteins-view" loading="lazy" src="proteins.html?inline=1"></iframe>
-    <a class="back-top" href="#groups">↑ Back to protein groups</a>
+    <iframe title="Cohort002 alignment and pseudoperplexity by protein" id="proteins-view" loading="lazy" data-src="proteins.html?inline=1"></iframe>
+    <a class="back-top" href="#top">↑ Back to cohort selection</a>
   </section>
+  </div>
 </main>
 </body>
 </html>

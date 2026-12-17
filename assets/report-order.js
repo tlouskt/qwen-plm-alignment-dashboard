@@ -2,7 +2,8 @@
   'use strict';
   // Publication and last report-content change, in Pacific dates. Navigation edits don't change these.
   const reports = [
-    ['global-mknn/', 'Global mKNN · protein scores and plots', '2026-12-16', '2026-12-16'],
+    ['global-mknn/', 'Cohort001 · Scores and histograms', '2026-12-16', '2026-12-16'],
+    ['global-mknn/?cohort=cohort002', 'Cohort002 · Family and protein plots', '2026-12-16', '2026-12-16'],
     ['shared-neighbors/', 'Shared protein neighbors', '2026-12-15', '2026-12-15'],
     ['pfam-model-summary/', '58-family Pfam model comparison', '2026-12-05', '2026-12-08'],
     ['family-pppl-alignment/', '2,048 unique sequences per family', '2026-12-04', '2026-12-15'],
@@ -14,6 +15,11 @@
   const root = new URL('../', document.currentScript.src);
   const current = location.pathname.replace(/(?:index|meeting|gpcr)\.html$/, '')
     .replace(/global-mknn\/(?:scatter|proteins)\.html$/, 'global-mknn/');
+  const isCohort002 = current.endsWith('/global-mknn/') && (
+    /\/(scatter|proteins)\.html$/.test(location.pathname) ||
+    new URLSearchParams(location.search).get('cohort') === 'cohort002' ||
+    ['#families', '#individual'].includes(location.hash)
+  );
   const menu = document.querySelector('details.plot-menu');
   const list = menu.querySelector('div');
   const cards = document.getElementById('reports');
@@ -33,7 +39,8 @@
     text.textContent = title;
     const date = document.createElement('time');
     link.append(text, date);
-    if (new URL(link.href).pathname === current) link.setAttribute('aria-current', 'page');
+    if (new URL(link.href).pathname === current && path.endsWith('cohort002') === isCohort002)
+      link.setAttribute('aria-current', 'page');
     const card = cards?.querySelector('a.card[href="'+path+'"]');
     const item = card && (card.parentNode === cards ? card : card.parentNode);
     const stamp = document.createElement('time');
