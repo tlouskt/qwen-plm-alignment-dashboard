@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Global mKNN · Protein scores and plots</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="../assets/plot-menu.css?v=dates1"><script defer src="../assets/report-order.js?v=full002"></script>
+<link rel="stylesheet" href="../assets/plot-menu.css?v=dates1"><script defer src="../assets/report-order.js?v=tails1"></script>
 <link rel="stylesheet" href="histogram.css?v=two-k-1">
 <script defer src="../assets/pako_inflate.min.js"></script>
 <script defer src="neighbors.js?v=two-k-1"></script>
@@ -14,7 +14,9 @@
 <link rel="stylesheet" href="../assets/cohort-switch.css?v=1">
 <script defer src="cohorts.js?v=full002"></script>
 <script defer src="histogram.js?v=full002"></script>
-<script defer src="results.js?v=full002"></script>
+<link rel="stylesheet" href="tails.css?v=tails1">
+<script defer src="tails.js?v=tails1"></script>
+<script defer src="results.js?v=tails1"></script>
 </head>
 <body>
 <main id="top">
@@ -38,7 +40,7 @@
     </nav>
     <nav class="jump-links" aria-label="Sections in this report">
       <a href="#groups">Protein groups</a><a href="#scores">Local scores</a>
-      <a href="#histograms">Histograms</a><a href="#heatmap">Heatmap</a>
+      <a href="#histograms">Histograms</a><a href="#heatmap">Heatmap</a><a href="#tails">Histogram tails &amp; unusual scores</a>
       <a href="#families" data-only="cohort002" hidden>By family · sample</a>
       <a href="#individual" data-only="cohort002" hidden>By protein · sample</a>
     </nav>
@@ -108,7 +110,7 @@
     <section id="overview" aria-labelledby="overview-title">
       <div class="row info">
         <p class="population" id="pool"></p>
-        <div class="downloads"><a href="#within">Protein models ↓</a><a href="#heatmap">Heatmap ↓</a><a id="scores-download" download>Pair means · CSV</a><a id="download" download>Probabilities · CSV</a></div>
+        <div class="downloads"><a href="#within">Protein models ↓</a><a href="#heatmap">Heatmap ↓</a><a href="#tails">Tails ↓</a><a id="scores-download" download>Pair means · CSV</a><a id="download" download>Probabilities · CSV</a></div>
       </div>
       <p class="guide" id="guide">The <b>mKNN score</b> above each chart averages all proteins. Each bar shows <b>P(mKNN)</b>, the fraction of proteins in that interval. Zero has its own bar. The remaining 50 bars cover (0, 0.02], (0.02, 0.04], …, (0.98, 1]. Select a chart to explore its proteins.</p>
       <div class="row section-heading">
@@ -159,6 +161,48 @@
       <div id="proteins"></div>
       <div class="row" id="pages"><button id="prev">← Previous</button><span id="page"></span><button id="next">Next →</button></div>
       <p class="hint">Open a protein to see its shared neighbor count and UniProt link.<span data-only="cohort001"> Both sets of <span data-size></span> neighbors are listed with shared IDs first.</span> The range shows its lowest and highest scores across 32 draws. “Same score” counts draws matching the first draw, even if the neighbor IDs changed.</p>
+    </section>
+    <section id="tails" class="result-divider" aria-labelledby="tails-title">
+      <div class="result-kicker"><span data-cohort-name></span> &nbsp; / &nbsp; <span data-cohort-size></span> unique sequences &nbsp; / &nbsp; k = <span data-size></span></div>
+      <div class="row result-heading"><h2 id="tails-title">Histogram tails and unusual scores</h2>
+        <nav id="tail-k" aria-label="Neighborhood size for tails"></nav>
+      </div>
+      <nav class="tail-links"><a href="#tail-cross">Qwen3 × PLM</a><a href="#tail-within">PLM × PLM</a><a href="#tail-cutoffs">1% and 5% cutoffs</a><a href="#tail-proteins">Explore proteins</a></nav>
+      <p>How much higher or lower does a protein score with one model pair than with its other pairs? Each row is one protein. Each column is one model pair.</p>
+      <div class="tail-formula"><b>Gap</b> = protein’s mKNN for this pair − its mean mKNN for the other pairs of the same type</div>
+      <p>For Qwen3 × PLM we average the other 29 pairs. For PLM × PLM we average the other 14. A gap of +0.30 means that the two models share 30 percentage points more of their neighbors than this protein usually does.</p>
+      <div id="tail-status" role="status">Loading the saved scores…</div>
+      <div id="tail-content" hidden>
+        <div class="tail-key"><span>Lower than usual</span><div><div class="tail-ramp"></div><div class="tail-ticks"><span>−1</span><span>−0.5</span><span>0</span><span>+0.5</span><span>+1</span></div></div><span>Higher than usual</span></div>
+        <p class="hint">Outlined cells stayed in the largest 1% of jumps or drops across all 32 random draws used to resolve neighbor ties. We show six of each, taking the largest gaps first and skipping repeated names and repeated pairs in each direction. Select any cell for the scores.</p>
+        <section class="panel" id="tail-cross"></section>
+        <section class="panel" id="tail-within"></section>
+        <section class="panel" id="tail-cutoffs">
+          <div class="row"><h2>Where each histogram’s tails begin</h2><button id="tail-summary">Download all cutoffs · CSV</button></div>
+          <p>The first four columns rank raw mKNN scores. The last four rank each protein’s gap from its other pairs. A protein can score highly with every pair and still have a gap near zero.</p>
+          <p class="hint">Select a cutoff to see its proteins. We take the first or last 1% and 5% of the cohort, round the target count up and include everyone tied at the boundary. We rank exact scores before rounding. The 1% is included in the 5%.</p>
+          <div class="tail-legends"><div>mKNN <span>0</span><i></i><span>1</span></div><div>Gap <span>−1</span><i class="tail-ramp"></i><span>+1</span></div></div>
+          <div class="tail-scroll" role="region" aria-label="Model pair cutoff heatmap" tabindex="0"><table id="tail-map"></table></div>
+        </section>
+        <section class="panel" id="tail-proteins">
+          <div class="row"><h2>Proteins in each tail · k = <span data-size></span></h2><a href="#tail-cutoffs">↑ All cutoffs</a></div>
+          <div class="tail-filters">
+            <label>Model pair<select id="tail-pair"></select></label>
+            <label>Rank proteins by<select id="tail-kind"><option value="jump">Largest jumps</option><option value="drop">Largest drops</option><option value="high">Highest mKNN</option><option value="low">Lowest mKNN</option></select></label>
+            <label>Tail size<select id="tail-level"><option value="1">1%</option><option value="5">5%</option></select></label>
+          </div>
+          <div id="tail-stats"></div>
+          <div class="row tail-actions">
+            <label>Protein name or UniProt ID<input id="tail-search" type="search" placeholder="Search in this tail" autocomplete="off"></label>
+            <span id="tail-found" role="status"></span><button id="tail-save">Download selection · CSV</button>
+          </div>
+          <p class="hint">Select a protein name to see its heatmap across all pairs of the same type. The ID links to UniProt.</p>
+          <div id="tail-inspect" hidden></div>
+          <div class="tail-scroll" role="region" aria-label="Tail proteins" tabindex="0"><table id="tail-list"></table></div>
+          <div class="row" id="tail-pages"><button id="tail-prev">← Previous</button><span id="tail-page"></span><button id="tail-next">Next →</button></div>
+          <p class="hint">“Draws” counts how often the protein remained in this tail when we resolved exact neighbor ties and recalculated the cutoff 32 times. The displayed scores use the same first draw as the histograms. A gap describes the models’ behavior on this protein. It does not establish biological similarity or statistical significance.</p>
+        </section>
+      </div>
     </section>
     <section class="panel" id="method"><h2>How are scores and probabilities calculated?</h2>
       <h3>One search across the full cohort</h3>

@@ -1,0 +1,94 @@
+#tails {font-variant-numeric:tabular-nums;scroll-margin-top:8px}
+#tails .panel {scroll-margin-top:10px}
+#tails h2 {text-wrap:balance}
+#tails .row {gap:12px}
+#tails .tail-links {gap:8px 22px;margin:12px 0 15px}
+#tail-k {gap:6px}
+#tail-k a {text-decoration:none;padding:6px 13px;border:1px solid #435a6c;border-radius:7px}
+#tail-k a[aria-current] {background:#163b35;color:var(--green);border-color:var(--green)}
+.tail-formula {margin:12px 0;padding:10px 15px;background:#1d2a34;border-left:3px solid var(--green);font-size:15px}
+.tail-formula b {color:var(--green)}
+.tail-key {margin:18px 0 10px;display:flex;align-items:flex-start;gap:12px;font-size:13px;font-weight:600}
+.tail-key>div {width:min(380px,50%)}
+#tails .tail-ramp {background:linear-gradient(90deg,#ff965e,#273340,#50e4ce)}
+.tail-key .tail-ramp {height:12px;border-radius:3px;margin:4px 0}
+.tail-ticks {display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
+.tail-scroll {overflow:auto;position:relative;scrollbar-color:#637786 #1a242c;max-width:100%}
+#tails table {width:100%;border-spacing:2px;text-align:center;line-height:1.28}
+#tails th {font-size:12px;font-weight:600;color:var(--muted)}
+#tails thead th {padding:5px 2px}
+#tails td {padding:0}
+#tails table :is(th,td):first-child {text-align:left;position:sticky;left:0;background:var(--card);z-index:1}
+#tails .tail-matrix {min-width:1040px;table-layout:fixed}
+#tail-within .tail-matrix {min-width:850px}
+#tails .tail-matrix thead tr:first-child th {color:var(--text);font-weight:650;font-size:13px}
+#tails .tail-matrix tr>*:first-child {width:clamp(198px,22vw,312px);padding-right:9px}
+#tails .tail-matrix tbody tr:nth-child(7)>* {border-top:8px solid var(--card)}
+#tails .tail-matrix tr .tail-split {border-left:4px solid var(--card)}
+#tails .tail-matrix th a {display:block;font-weight:500;font-size:11px;color:#a6bdd0;text-decoration:none}
+#tails .tail-matrix th a:hover {text-decoration:underline}
+#tails .tail-matrix th span {display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text);font-size:12px}
+#tails .tail-matrix thead tr:last-child th {font-size:11px;font-weight:500;line-height:1.22}
+#tails .tail-cell {display:block;width:100%;min-height:34px;border:0;border-radius:3px;padding:0;font-size:13px;line-height:1.1;font-variant-numeric:tabular-nums}
+#tails .tail-cell.marked {box-shadow:inset 0 0 0 2px white,inset 0 0 0 3px #1b2631}
+#tails .tail-cell:is(:hover,:focus-visible,[aria-pressed=true]) {outline:2px solid #ffdb73;outline-offset:-2px}
+#tails .tail-cell.marked:is(:hover,:focus-visible) {outline:2px solid #ffdb73;outline-offset:0}
+.tail-detail {background:#151e26;padding:12px 16px;border:1px solid #334552;border-radius:7px;font-size:14px;margin-top:13px;min-height:96px}
+.tail-detail .row {justify-content:flex-start;gap:5px 20px!important;color:var(--muted);margin:6px 0 2px}
+.tail-detail .row b {color:var(--text)}
+.tail-detail .row strong {font-size:16px}
+.tail-legends,.tail-legends>div {display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px;font-weight:600}
+.tail-legends {gap:12px 32px;margin:14px 0 10px}
+.tail-legends span {font-weight:450;color:var(--muted)}
+.tail-legends i {width:122px;height:10px;border-radius:3px;background:linear-gradient(90deg,#282c49,#82bfff)}
+#tail-cutoffs .tail-scroll {max-height:min(660px,75svh)}
+#tail-map {min-width:845px;table-layout:fixed}
+#tail-map thead {position:sticky;top:0;background:var(--card);z-index:3}
+#tails #tail-map tr th:first-child {width:clamp(225px,24vw,322px);padding:4px 12px 4px 3px}
+#tails #tail-map thead tr:first-child th {font-size:13px;color:var(--text)}
+#tail-map tr:nth-child(6n+1):nth-child(-n+31) td,#tail-map tr:nth-child(31) th {border-top:6px solid var(--card)}
+#tail-map td:nth-child(6) {border-left:6px solid var(--card)}
+#tail-map tbody th {font-size:13px}
+#tail-map tbody td .tail-cell {font-weight:620;min-height:30px}
+#tail-map td .tail-cell[aria-pressed=true] {box-shadow:inset 0 0 0 3px #101820}
+.tail-filters {display:grid;grid-template-columns: 2fr 1fr .55fr;gap:14px;margin:15px 0}
+.tail-filters label,.tail-filters select {min-width:0}
+#tail-stats {border-block:1px solid var(--stroke);margin:12px 0;padding:8px 0}
+#tail-stats b {color:var(--text)}
+#tail-stats strong {color:var(--green)}
+#tail-stats p {margin:5px 0}
+#tails .tail-actions {margin:14px 0;align-items:end}
+.tail-actions label {width:min(460px,100%)}
+.tail-actions span {margin-right:auto;padding:8px 0;color:var(--muted)}
+#tails #tail-list {min-width:760px;font-size:13px;text-align:right;border-spacing:0}
+#tails #tail-list tr>* {padding:7px 9px;border-bottom:1px solid var(--stroke)}
+#tails #tail-list tr>*:first-child {width:43%;padding-left:0}
+#tail-list a {display:block;font-size:12px;text-decoration:none}
+#tail-list .gap-tag {display:inline-block;padding:5px 9px;border-radius:4px;font-weight:650}
+#tail-pages {margin-top:14px}
+#tail-pages span {color:var(--muted)}
+@media(max-width:720px){
+ #tails .tail-formula {font-size:14px}
+ .tail-key {gap:7px;font-size:12px}
+ .tail-key>div {min-width:145px}
+ .tail-key>span {max-width:72px}
+ .tail-filters {grid-template-columns: 1.4fr .7fr;gap:10px}
+ .tail-filters label:first-child {grid-column:1/-1}
+ #tails .tail-matrix tr>*:first-child {width:132px}
+ #tails #tail-map tr th:first-child {width:147px;font-size:11px}
+ #tails #tail-list tr>*:first-child {width:148px;font-size:12px}
+ #tails .tail-detail {padding:10px 12px}
+ #tails .tail-actions {gap:5px 12px}
+ #tails .tail-matrix th span {font-size:11px}
+ #tails .tail-scroll {border-right:1px solid #465c6e}
+}
+#tails .tail-matrix thead tr:last-child th {white-space:nowrap;padding-inline:0;font-size:clamp(9px,.78vw,12px)}
+#tail-list .inspect-protein {display:block;width:100%;min-height:0;text-align:left;border:0;background:none;padding:1px 0 3px;color:var(--text);font-size:13px;line-height:1.3;overflow-wrap:anywhere}
+#tail-list .inspect-protein:hover {color:var(--green);text-decoration:underline}
+#tail-inspect {background:#151e26;padding:14px;border:1px solid var(--stroke);border-radius:6px;margin-block:11px}
+#tail-inspect h3 {margin:0 0 7px;font-size:15px;line-height:1.4}
+#tail-inspect table {table-layout:fixed;min-width:725px}
+#tails #tail-inspect th:first-child {background:#151e26;width:135px}
+#tail-inspect p {font-size:13px}
+#tail-inspect #inspect-val {color:var(--text);margin:9px 0 0}
+#tail-list th {white-space:nowrap}

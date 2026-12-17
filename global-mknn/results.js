@@ -169,6 +169,7 @@
       compare.add(new Option(label(r),j,false,r.q==='qwen3_14b'&&r.p==='esm3'));
     }
     groupTable();
+    renderTails(people,terms,pairs,fetchMatrix).catch(e=>showError($('tail-status'),e));
     kField.onchange=both.onchange=compare.onchange=sorter.onchange=refresh;
     searchField.oninput=refresh;
     groupField.onchange=chooseGroup;
@@ -178,7 +179,7 @@
     refresh();
     document.body.dataset.scores='ready';
     const hash=location.hash.slice(1);
-    if(['histograms','overview','within','focus','explorer','heatmap','families','individual','scores','groups'].includes(hash))
+    if(['histograms','overview','within','focus','explorer','heatmap','families','individual','scores','groups','tails'].includes(hash))
       $(hash).scrollIntoView();
   }
   init().catch(e=>showError(status,e));
