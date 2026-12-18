@@ -7,8 +7,9 @@
   <title>ESM2 checkpoint alignment · Cohort0 and Cohort001</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="../assets/plot-menu.css?v=dates1">
-  <link rel="stylesheet" href="charts.css?v=cosine-lines">
+  <link rel="stylesheet" href="charts.css?v=prott5-tab1">
   <script defer src="../assets/report-order.js?v=checkpoint1"></script>
+  <script defer src="tabs.js?v=prott5-tab1"></script>
 </head>
 <body>
 <main id="top">
@@ -22,6 +23,12 @@
     <time datetime="2026-12-18">December 18, 2026</time>
   </nav>
 
+  <nav class="comparison-tabs" role="tablist" aria-label="Alignment comparison">
+    <a href="#esm2" role="tab" id="tab-esm2" aria-selected="true" aria-controls="esm2">ESM2 checkpoints</a>
+    <a href="#prott5" role="tab" id="tab-prott5" aria-selected="false" aria-controls="prott5" tabindex="-1">ProtT5-XL reference</a>
+  </nav>
+
+  <div id="esm2" role="tabpanel" aria-labelledby="tab-esm2" tabindex="0">
   <header id="original">
     <h1>ESM2 checkpoint alignment</h1>
     <p>Each line holds one model fixed as ESM2 grows from 8M to 3B parameters.</p>
@@ -70,6 +77,57 @@
     <p><strong>Mean mKNN</strong> averages the fraction of shared top-k neighbors across all starting proteins, including those with zero overlap. Each search excludes only the query itself. Homologs remain eligible.</p>
     <p>The two neighborhood sizes cover about 0.49% and 0.98% of each cohort’s other proteins. The mKNN axes start at different values across cohorts. Select a plot to open its full-size PNG.</p>
   </footer>
+  </div>
+
+  <div id="prott5" role="tabpanel" aria-labelledby="tab-prott5" tabindex="0">
+  <header>
+    <h1>Alignment with ProtT5-XL UniRef50</h1>
+    <p>ProtT5-XL had the lowest median sequence pseudoperplexity (PPPL) among fully scored models in each cohort. Every alignment point compares one model with <strong class="reference">ProtT5-XL</strong> on the same proteins.</p>
+    <div class="tools">
+      <nav class="jump" aria-label="Jump to a ProtT5-XL comparison">
+        <a href="#prott5-pppl">Median PPPL</a>
+        <a href="#prott5-cka">Linear CKA</a>
+        <a href="#prott5-mknn">Cosine mKNN</a>
+      </nav>
+      <div class="downloads">
+        <a href="prott5/ProtT5-comparison.png" download>Combined PNG</a>
+        <a href="prott5/ProtT5-comparison.svg" download>SVG</a>
+        <a href="prott5/individual-plots.zip" download>8 PNGs (.zip)</a>
+        <a href="prott5/scores.csv" download>Scores CSV</a>
+      </div>
+    </div>
+  </header>
+  <section id="prott5-pppl" aria-labelledby="prott5-pppl-title">
+    <h2 id="prott5-pppl-title">Median sequence pseudoperplexity <a href="#prott5">Back to top ↑</a></h2>
+    <p>Lower PPPL means better prediction of masked amino acids. The gold star marks the lowest median in each cohort.</p>
+    <div class="panels">
+      <a href="prott5/Cohort0-pppl.png"><img src="prott5/Cohort0-pppl.png" alt="Cohort0 median PPPL on 2,048 accessions. ProtT5-XL has the lowest median at 3.878 among seven fully scored models." width="1480" height="800"></a>
+      <a href="prott5/Cohort001-pppl.png"><img src="prott5/Cohort001-pppl.png" alt="Cohort001 median PPPL on 120,715 unique sequences. ProtT5-XL has the lowest median at 3.242 among six fully scored models." width="1480" height="800"></a>
+    </div>
+  </section>
+  <section id="prott5-cka" aria-labelledby="prott5-cka-title">
+    <h2 id="prott5-cka-title">Linear CKA with ProtT5-XL <a href="#prott5">Back to top ↑</a></h2>
+    <p>CKA measures how similarly the two models arrange proteins across the cohort. Lines connect models in order of checkpoint size, including across model families.</p>
+    <div class="panels">
+      <a href="prott5/Cohort0-cka.png"><img src="prott5/Cohort0-cka.png" alt="Cohort0 linear CKA with ProtT5-XL. ESM2-150M has the highest score at 0.5883 among eight comparison models." width="1480" height="800"></a>
+      <a href="prott5/Cohort001-cka.png"><img src="prott5/Cohort001-cka.png" alt="Cohort001 linear CKA with ProtT5-XL. ESM2-150M has the highest score at 0.5106 among six comparison models." width="1480" height="800"></a>
+    </div>
+  </section>
+  <section id="prott5-mknn" aria-labelledby="prott5-mknn-title">
+    <h2 id="prott5-mknn-title">Mean cosine mKNN with ProtT5-XL <a href="#prott5">Back to top ↑</a></h2>
+    <p>Each point averages the fraction of a model’s top <em>k</em> neighbors that ProtT5-XL also selects. The two rows cover about 0.49% and 0.98% of each cohort’s candidate pool. The vertical scales differ by cohort.</p>
+    <div class="panels">
+      <a href="prott5/Cohort0-mknn-10.png"><img src="prott5/Cohort0-mknn-10.png" alt="Cohort0 mean cosine mKNN with ProtT5-XL at k = 10. ESM2-650M ranks highest at 0.3414." width="1480" height="800"></a>
+      <a href="prott5/Cohort001-mknn-590.png"><img src="prott5/Cohort001-mknn-590.png" alt="Cohort001 mean cosine mKNN with ProtT5-XL at k = 590. ESM2-3B ranks highest at 0.6145." width="1480" height="800"></a>
+      <a href="prott5/Cohort0-mknn-20.png"><img src="prott5/Cohort0-mknn-20.png" alt="Cohort0 mean cosine mKNN with ProtT5-XL at k = 20. ESM2-650M ranks highest at 0.3400." width="1480" height="800"></a>
+      <a href="prott5/Cohort001-mknn-1179.png"><img src="prott5/Cohort001-mknn-1179.png" alt="Cohort001 mean cosine mKNN with ProtT5-XL at k = 1,179. ESM3 small open ranks highest at 0.6719." width="1480" height="800"></a>
+    </div>
+  </section>
+  <footer>
+    <p>Each plot includes only models with complete scores for that metric. Cohort0 retains all 2,048 original accessions. Cohort001 contains 120,715 unique sequences. The PPPL calculation scores standard amino acids within the first 511 residues of each sequence.</p>
+    <p>Checkpoint size counts model parameters. M means million and B means billion. Select a plot to open its full-size PNG.</p>
+  </footer>
+  </div>
 </main>
 </body>
 </html>
