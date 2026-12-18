@@ -35,3 +35,12 @@
   .cohort-switch strong {font-size: 17px}
   .cohort-switch span {font-size: 12px}
 }
+
+.cohort-switch.featured-reports {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: 950px;
+}
+@media (max-width: 680px) {
+  .cohort-switch.featured-reports { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .featured-reports a:last-child { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; }
+}

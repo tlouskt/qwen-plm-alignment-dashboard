@@ -22,7 +22,7 @@ Static browser-side report for a fixed panel of 2,048 proteins, five Qwen checkp
 
 ## Dashboard dates
 
-The homepage and Plots menus share the eight reports in `assets/report-order.js`.
+The homepage and Plots menus share the reports in `assets/report-order.js`.
 Dates are Pacific calendar dates from the publication history. The first is the
 report's original publication, including the October 2 baseline which later
 moved from the homepage to `baseline.html`. The second tracks the last change

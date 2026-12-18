@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ESM2 checkpoint alignment · Cohort0 and Cohort001</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../assets/plot-menu.css?v=dates1">
+  <link rel="stylesheet" href="charts.css">
+  <script defer src="../assets/report-order.js?v=checkpoint1"></script>
+</head>
+<body>
+<main>
+  <nav class="report-nav" aria-label="Dashboard">
+    <details class="plot-menu"><summary>Plots</summary><div>
+      <a href="./" aria-current="page">ESM2 checkpoint alignment</a>
+      <a href="../global-mknn/?cohort=cohort001">Cohort001</a>
+      <a href="../global-mknn/?cohort=cohort002">Cohort002</a>
+    </div></details>
+    <a href="../">All reports</a>
+    <time datetime="2026-12-18">December 18, 2026</time>
+  </nav>
+  <header>
+    <h1>ESM2 alignment with ProtT5 and ESM3</h1>
+    <p>Each line holds one model fixed while ESM2 grows from 8 million to 3 billion parameters.</p>
+    <div class="tools">
+      <div class="legend">
+        <span><svg width="34" height="16" aria-hidden="true"><path d="M0 8H34" stroke="#6de4c8" stroke-width="3"/><circle cx="17" cy="8" r="5.5" fill="#101820" stroke="#6de4c8" stroke-width="2.5"/></svg>ProtT5-XL UniRef50</span>
+        <span><svg width="34" height="16" aria-hidden="true"><path d="M0 8H34" stroke="#ffb76d" stroke-width="3"/><path d="M17 1L24 8L17 15L10 8Z" fill="#ffb76d"/></svg>ESM3 small open</span>
+      </div>
+      <div class="downloads">
+        <a href="ESM2-alignment-lines.png" download>Combined PNG</a>
+        <a href="six-line-plots.zip" download>Six PNGs (.zip)</a>
+      </div>
+    </div>
+  </header>
+  <div class="columns">
+    <h2>Cohort0 <span>2,048 accessions · 2,039 unique sequences</span></h2>
+    <h2>Cohort001 <span>120,715 unique sequences</span></h2>
+  </div>
+  <div class="charts">
+    <a href="individual/Cohort0-CKA-lines.png" title="Open full-size Cohort0 CKA plot">
+      <img width="1359" height="989" src="individual/Cohort0-CKA-lines.png" alt="Cohort0 linear CKA. Both comparisons peak at ESM2-150M. ESM3 scores nearly the same at 650M.">
+    </a>
+    <a href="individual/Cohort001-CKA-lines.png" title="Open full-size Cohort001 CKA plot">
+      <img width="1359" height="989" src="individual/Cohort001-CKA-lines.png" alt="Cohort001 linear CKA. ProtT5 peaks at ESM2-150M and ESM3 peaks at 650M.">
+    </a>
+    <a href="individual/Cohort0-mKNN-k10-lines.png" title="Open full-size Cohort0 mKNN plot at k = 10">
+      <img width="1359" height="989" src="individual/Cohort0-mKNN-k10-lines.png" alt="Cohort0 mean mKNN at k = 10. ProtT5 peaks at ESM2-650M and ESM3 at 35M.">
+    </a>
+    <a href="individual/Cohort001-mKNN-k590-lines.png" title="Open full-size Cohort001 mKNN plot at k = 590">
+      <img width="1359" height="989" src="individual/Cohort001-mKNN-k590-lines.png" alt="Cohort001 mean mKNN at k = 590. ProtT5 rises to 0.6145 at ESM2-3B. ESM3 stays near 0.58 from 35M onward.">
+    </a>
+    <a href="individual/Cohort0-mKNN-k20-lines.png" title="Open full-size Cohort0 mKNN plot at k = 20">
+      <img width="1359" height="989" src="individual/Cohort0-mKNN-k20-lines.png" alt="Cohort0 mean mKNN at k = 20. ProtT5 peaks at ESM2-650M and ESM3 at 150M.">
+    </a>
+    <a href="individual/Cohort001-mKNN-k1179-lines.png" title="Open full-size Cohort001 mKNN plot at k = 1,179">
+      <img width="1359" height="989" src="individual/Cohort001-mKNN-k1179-lines.png" alt="Cohort001 mean mKNN at k = 1,179. ProtT5 peaks at ESM2-3B and ESM3 peaks at 35M.">
+    </a>
+  </div>
+  <footer>
+    <p>Each shaded number marks the highest score on its line. Select a plot to open its full-size PNG.</p>
+    <p><strong>Linear CKA</strong> compares how the models arrange the full protein set. <strong>Mean mKNN</strong> averages the fraction of the same neighbors among each protein’s k nearest neighbors by cosine similarity. The two cohorts use different k values to cover about 0.49% or 0.98% of the available candidates. The mKNN axes start at different values and use equal tick spacing.</p>
+  </footer>
+</main>
+</body>
+</html>
