@@ -7,11 +7,11 @@
   <title>ESM2 checkpoint alignment · Cohort0 and Cohort001</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="../assets/plot-menu.css?v=dates1">
-  <link rel="stylesheet" href="charts.css">
+  <link rel="stylesheet" href="charts.css?v=euclidean1">
   <script defer src="../assets/report-order.js?v=checkpoint1"></script>
 </head>
 <body>
-<main>
+<main id="top">
   <nav class="report-nav" aria-label="Dashboard">
     <details class="plot-menu"><summary>Plots</summary><div>
       <a href="./" aria-current="page">ESM2 checkpoint alignment</a>
@@ -22,22 +22,56 @@
     <time datetime="2026-12-18">December 18, 2026</time>
   </nav>
   <header>
-    <h1>ESM2 alignment with ProtT5 and ESM3</h1>
-    <p>Each line holds one model fixed while ESM2 grows from 8 million to 3 billion parameters.</p>
+    <h1>ESM2 checkpoint alignment</h1>
+    <p>Read each plot from ESM2-8M to ESM2-3B. Each point compares two models on the same proteins.</p>
+    <nav class="jump" aria-label="Jump to a comparison">
+      <a href="#esmc">ESM-C · Cohort0</a>
+      <a href="#original">ProtT5 &amp; ESM3 · Original plots</a>
+    </nav>
+  </header>
+  <section id="esmc" aria-labelledby="esmc-heading">
+    <h2 id="esmc-heading">ESM-C on Cohort0</h2>
+    <p>2,048 accessions · 2,039 unique sequences. Both ESM-C models peak at ESM2-650M for linear CKA and at ESM2-150M for mKNN, with either distance metric and both values of k.</p>
+    <div class="tools">
+      <div class="legend">
+        <span><svg width="34" height="16" aria-hidden="true"><path d="M0 8H34" stroke="#70dbf4" stroke-width="3"/><circle cx="17" cy="8" r="5.5" fill="#101820" stroke="#70dbf4" stroke-width="2.5"/></svg>ESM-C 300M</span>
+        <span><svg width="34" height="16" aria-hidden="true"><path d="M0 8H34" stroke="#ffb877" stroke-width="3" stroke-dasharray="7 4"/><path d="M17 1L24 8L17 15L10 8Z" fill="#ffb877"/></svg>ESM-C 600M</span>
+      </div>
+      <div class="downloads">
+        <a href="Cohort0-ESM-C.png" download>ESM-C PNG</a>
+        <a href="Cohort0-ESM-C.csv" download>Scores CSV</a>
+      </div>
+    </div>
+    <div class="panels">
+      <a class="wide" href="panels/esmc-cka.png">
+        <picture><source media="(max-width: 900px)" srcset="panels/esmc-cka-small.png">
+          <img src="panels/esmc-cka.png" alt="Cohort0 linear CKA peaks at ESM2-650M with scores of 0.7180 for ESM-C 300M and 0.6822 for 600M.">
+        </picture>
+      </a>
+      <a href="panels/esmc-cosine-10.png"><img src="panels/esmc-cosine-10.png" alt="Cohort0, cosine mKNN at k = 10. Both ESM-C models peak at ESM2-150M."></a>
+      <a href="panels/esmc-euclidean-10.png"><img src="panels/esmc-euclidean-10.png" alt="Cohort0, euclidean mKNN at k = 10. Both ESM-C models peak at ESM2-150M."></a>
+      <a href="panels/esmc-cosine-20.png"><img src="panels/esmc-cosine-20.png" alt="Cohort0, cosine mKNN at k = 20. Both ESM-C models peak at ESM2-150M."></a>
+      <a href="panels/esmc-euclidean-20.png"><img src="panels/esmc-euclidean-20.png" alt="Cohort0, euclidean mKNN at k = 20. Both ESM-C models peak at ESM2-150M."></a>
+
+    </div>
+  </section>
+  <section id="original" aria-labelledby="original-heading">
+    <h2 id="original-heading">ESM2 alignment with ProtT5 and ESM3 <a href="#top">Back to top ↑</a></h2>
+    <p>The original six plots compare the two reference models. Each column shows linear CKA and cosine mKNN at two neighborhood sizes.</p>
     <div class="tools">
       <div class="legend">
         <span><svg width="34" height="16" aria-hidden="true"><path d="M0 8H34" stroke="#6de4c8" stroke-width="3"/><circle cx="17" cy="8" r="5.5" fill="#101820" stroke="#6de4c8" stroke-width="2.5"/></svg>ProtT5-XL UniRef50</span>
         <span><svg width="34" height="16" aria-hidden="true"><path d="M0 8H34" stroke="#ffb76d" stroke-width="3"/><path d="M17 1L24 8L17 15L10 8Z" fill="#ffb76d"/></svg>ESM3 small open</span>
       </div>
       <div class="downloads">
-        <a href="ESM2-alignment-lines.png" download>Combined PNG</a>
+        <a href="ESM2-alignment-lines.png" download>PNG</a>
         <a href="six-line-plots.zip" download>Six PNGs (.zip)</a>
       </div>
     </div>
-  </header>
+
   <div class="columns">
-    <h2>Cohort0 <span>2,048 accessions · 2,039 unique sequences</span></h2>
-    <h2>Cohort001 <span>120,715 unique sequences</span></h2>
+    <h3>Cohort0 <span>2,048 accessions · 2,039 unique sequences</span></h3>
+    <h3>Cohort001 <span>120,715 unique sequences</span></h3>
   </div>
   <div class="charts">
     <a href="individual/Cohort0-CKA-lines.png" title="Open full-size Cohort0 CKA plot">
@@ -59,9 +93,11 @@
       <img width="1359" height="989" src="individual/Cohort001-mKNN-k1179-lines.png" alt="Cohort001 mean mKNN at k = 1,179. ProtT5 peaks at ESM2-3B and ESM3 peaks at 35M.">
     </a>
   </div>
+  </section>
   <footer>
-    <p>Each shaded number marks the highest score on its line. Select a plot to open its full-size PNG.</p>
-    <p><strong>Linear CKA</strong> compares how the models arrange the full protein set. <strong>Mean mKNN</strong> averages the fraction of the same neighbors among each protein’s k nearest neighbors by cosine similarity. The two cohorts use different k values to cover about 0.49% or 0.98% of the available candidates. The mKNN axes start at different values and use equal tick spacing.</p>
+    <p><strong>Linear CKA</strong> compares the overall arrangement of the proteins. It uses the full cohort and does not depend on neighbor selection.</p>
+    <p><strong>Mean mKNN</strong> is the fraction of shared top-k neighbors for each protein, averaged over every starting protein, including zero overlaps. The two k values cover about 0.49% and 0.98% of the other proteins in each cohort.</p>
+    <p>Shading marks each line’s highest score. Open any panel for its full-size PNG. <a href="#top">Back to top ↑</a></p>
   </footer>
 </main>
 </body>

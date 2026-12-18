@@ -20,7 +20,6 @@ p {color: #bbcbd9; margin: 8px 0}
 .columns, .charts {display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px}
 .columns {background: #101820; position: sticky; top: 0; z-index: 2; margin: 16px 0 4px; padding: 13px 0 10px}
 h2 {justify-content: space-between; gap: 2px 12px; margin: 0 2px; font-size: 22px; line-height: 1.35}
-h2 span {font-size: 14px; font-weight: 450; color: #bccddb}
 .charts a {display: block; border-radius: 10px; scroll-margin-top: 96px}
 .charts a:hover {outline: 1px solid #86c4eb}
 .charts img {width: 100%; height: auto; display: block}
@@ -40,4 +39,33 @@ strong {color: #ebf4fb}
   .report-nav time {font-size: 12px}
   .tools {margin-top: 14px}
   .downloads a {font-size: 13px}
+}
+
+.jump {display:flex; flex-wrap:wrap; gap:8px; margin-top:20px}
+.jump a {padding:8px 14px; border:1px solid #496276; border-radius:8px; background:#192b3a; color:#bbddf8; font-size:14px}
+.jump a:hover {background:#25435a; text-decoration:none}
+section {scroll-margin-top:15px; padding:20px 0 8px}
+section + section {border-top:1px solid #344653; margin-top:25px; padding-top:28px}
+section > h2 {font-size:clamp(21px,2.2vw,27px); letter-spacing:-.025em; margin:0}
+section > h2 a {font-size:14px; font-weight:500; letter-spacing:normal; white-space:nowrap}
+section > p {max-width:103ch; font-size:15px}
+.columns h3 {display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:2px 12px; margin:0 2px; font-size:21px; line-height:1.35}
+.columns h3 span {font-size:14px; font-weight:450; color:#bccddb}
+.panels {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px}
+#esmc .panels {margin-top:19px}
+.panels a {display:block; border-radius:10px; scroll-margin-top:90px}
+.panels a:hover {outline:1px solid #86c4eb; text-decoration:none}
+.panels img {display:block; height:auto; width:100%}
+.wide {grid-column:1/-1}
+.mobile-label {display:none}
+#esmc .wide img {aspect-ratio:12.9744/3.5179}
+#esmc .panels a:not(.wide) img {aspect-ratio:6.392/3.5179}
+#distance .panels img {aspect-ratio:6.9384/3.3904}
+@media (max-width:900px) {
+  .jump a {padding:7px 10px; font-size:13px}
+  .panels {grid-template-columns:1fr; gap:14px; margin-top:15px}
+  #esmc .wide img {aspect-ratio:6.392/3.5179}
+  .mobile-label {display:block; color:#c8d9e6; font-size:13px; padding-bottom:6px}
+  section:not(#original) .legend {display:flex; font-size:14px; column-gap:14px}
+  section > h2 a {font-size:13px}
 }
