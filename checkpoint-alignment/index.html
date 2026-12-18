@@ -7,7 +7,7 @@
   <title>ESM2 checkpoint alignment · Cohort0 and Cohort001</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="../assets/plot-menu.css?v=dates1">
-  <link rel="stylesheet" href="charts.css?v=model-lines">
+  <link rel="stylesheet" href="charts.css?v=cosine-lines">
   <script defer src="../assets/report-order.js?v=checkpoint1"></script>
 </head>
 <body>
@@ -35,11 +35,10 @@
       <nav class="jump" aria-label="Jump to a comparison">
         <a href="#cka">Linear CKA</a>
         <a href="#cosine">Cosine mKNN</a>
-        <a href="#euclidean">Euclidean mKNN</a>
       </nav>
       <div class="downloads">
         <a href="combined/ESM2-alignment.png" download>Combined PNG</a>
-        <a href="combined/individual-plots.zip" download>10 PNGs (.zip)</a>
+        <a href="combined/individual-plots.zip" download>6 PNGs (.zip)</a>
         <a href="combined/alignment-scores.csv" download>Scores CSV</a>
       </div>
     </div>
@@ -67,19 +66,8 @@
       <a href="combined/Cohort001-cosine-1179.png"><img src="combined/Cohort001-cosine-1179.png" alt="Cohort001 Cosine mKNN at k = 1,179. Each line compares one of ProtT5-XL and ESM3 small open with ESM2 from 8M to 3B." width="1370" height="803"></a>
     </div>
   </section>
-  <div id="distance"></div>
-  <section id="euclidean" aria-labelledby="euclidean-title">
-    <h2 id="euclidean-title">Euclidean mKNN <a href="#top">Back to top ↑</a></h2>
-    <p>Euclidean distance ranks neighbors by straight-line distance between the original vectors, without scaling them to unit length.</p>
-    <div class="panels">
-      <a href="combined/Cohort0-euclidean-10.png"><img src="combined/Cohort0-euclidean-10.png" alt="Cohort0 Euclidean mKNN at k = 10. Each line compares one of ProtT5-XL, ESM3 small open, ESM-C 300M and ESM-C 600M with ESM2 from 8M to 3B." width="1370" height="803"></a>
-      <a href="combined/Cohort001-euclidean-590.png"><img src="combined/Cohort001-euclidean-590.png" alt="Cohort001 Euclidean mKNN at k = 590. Each line compares one of ProtT5-XL and ESM3 small open with ESM2 from 8M to 3B." width="1370" height="803"></a>
-      <a href="combined/Cohort0-euclidean-20.png"><img src="combined/Cohort0-euclidean-20.png" alt="Cohort0 Euclidean mKNN at k = 20. Each line compares one of ProtT5-XL, ESM3 small open, ESM-C 300M and ESM-C 600M with ESM2 from 8M to 3B." width="1370" height="803"></a>
-      <a href="combined/Cohort001-euclidean-1179.png"><img src="combined/Cohort001-euclidean-1179.png" alt="Cohort001 Euclidean mKNN at k = 1,179. Each line compares one of ProtT5-XL and ESM3 small open with ESM2 from 8M to 3B." width="1370" height="803"></a>
-    </div>
-  </section>
   <footer>
-    <p><strong>Mean mKNN</strong> averages the fraction of shared top-k neighbors across all starting proteins, including those with zero overlap. Both searches exclude only the query itself. Homologs remain eligible.</p>
+    <p><strong>Mean mKNN</strong> averages the fraction of shared top-k neighbors across all starting proteins, including those with zero overlap. Each search excludes only the query itself. Homologs remain eligible.</p>
     <p>The two neighborhood sizes cover about 0.49% and 0.98% of each cohort’s other proteins. The mKNN axes start at different values across cohorts. Select a plot to open its full-size PNG.</p>
   </footer>
 </main>

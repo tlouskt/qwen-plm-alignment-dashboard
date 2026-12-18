@@ -24,8 +24,7 @@ p {color:#bbcbd9;margin:7px 0}
 strong {color:#edf4fa}
 .coverage {font-size:14px;margin:2px 0 0}
 section {scroll-margin-top:12px;margin-top:21px}
-section + section, #distance {border-top:1px solid #344653;margin-top:31px;padding-top:19px}
-#distance + section {margin-top:0}
+section + section {border-top:1px solid #344653;margin-top:31px;padding-top:19px}
 h2 {justify-content:space-between;gap:4px 12px;letter-spacing:-.025em;margin:0;font-size:clamp(21px,2.2vw,26px)}
 h2 a {letter-spacing:normal;font-size:14px;font-weight:550}
 section p {font-size:15px;margin:4px 0 14px}
